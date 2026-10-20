@@ -1,0 +1,12 @@
+import { rateLimit } from './db';
+
+/* Public form protection: conservative fixed windows, keyed per action + email/IP. */
+export const limits = {
+  otp: (email: string) => rateLimit(`otp:${email}`, 5, 3600),
+  otpVerify: (email: string) => rateLimit(`otpv:${email}`, 10, 3600),
+  playSession: (ip: string) => rateLimit(`play:${ip}`, 120, 3600),
+  downloadLog: (ip: string) => rateLimit(`dl:${ip}`, 60, 3600),
+  review: (ip: string) => rateLimit(`rev:${ip}`, 10, 3600),
+  report: (ip: string) => rateLimit(`rep:${ip}`, 10, 3600),
+  adminWrite: (email: string) => rateLimit(`admw:${email}`, Number(process.env.ADMIN_RATE_LIMIT_PER_HOUR ?? 60), 3600)
+};

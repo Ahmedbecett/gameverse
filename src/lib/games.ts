@@ -1,0 +1,56 @@
+import { q, one } from './db';
+
+export type GameRow = {
+  id: number; title: string; slug: string; description: string; long_description: string;
+  category_id: number | null; category_name: string | null; category_slug: string | null;
+  platforms: string[]; game_type: string; play_kind: string | null; engine: string | null; play_url: string | null;
+  download_url: string | null; download_assets: { label: string; url: string; size_bytes?: number }[];
+  cover_image: string; developer: string; license_type: string; source_note: string; version: string;
+  file_size_bytes: number | null; released_at: string | null; requirements: string; instructions: string;
+  status: string; link_status: string; link_checked_at: string | null; created_at: string;
+  play_count: string; rating_avg: string | null; rating_count: string | null;
+};
+
+const SELECT = `
+  SELECT g.*, c.name AS category_name, c.slug AS category_slug,
+         COALESCE(ps.play_count, 0)::text AS play_count,
+         rv.rating_avg::text AS rating_avg, rv.rating_count::text AS rating_count
+    FROM gameverse.games g
+    LEFT JOIN gameverse.categories c ON c.id = g.category_id
+    LEFT JOIN LATERAL (SELECT count(*) AS play_count FROM gameverse.play_sessions p WHERE p.game_id = g.id) ps ON true
+    LEFT JOIN LATERAL (SELECT avg(r.rating) AS rating_avg, count(*) AS rating_count FROM gameverse.reviews r WHERE r.game_id = g.id) rv ON true`;
+
+export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; limit?: number; offset?: number };
+
+export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
+  const where: string[] = [`g.status = 'published'`];
+  const params: unknown[] = [];
+  if (o.q) { params.push(`%${o.q.toLowerCase()}%`); where.push(`(lower(g.title) LIKE $${params.length} OR lower(g.description) LIKE $${params.length})`); }
+  if (o.category) { params.push(o.category); where.push(`c.slug = $${params.length}`); }
+  if (o.platform) { params.push(o.platform); where.push(`$${params.length} = ANY(g.platforms)`); }
+  if (o.type) { params.push(o.type); where.push(`g.game_type = $${params.length}`); }
+  const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
+  const limit = Math.min(Number(o.limit ?? 24) || 24, 48);
+  const offset = Math.max(Number(o.offset ?? 0) || 0, 0);
+  return q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params);
+}
+
+export async function getGame(slug: string): Promise<GameRow | null> {
+  return one<GameRow>(`${SELECT} WHERE g.slug = $1`, [slug]);
+}
+
+export async function relatedGames(g: GameRow, limit = 4): Promise<GameRow[]> {
+  return q<GameRow>(
+    `${SELECT} WHERE g.status='published' AND g.id <> $1 AND (g.category_id = $2 OR $2 IS NULL) ORDER BY play_count::int DESC LIMIT $3`,
+    [g.id, g.category_id, limit]
+  );
+}
+
+export async function homeStats() {
+  return one<{ games: string; sessions: string; downloads: string; users: string }>(
+    `SELECT (SELECT count(*) FROM gameverse.games WHERE status='published')::text AS games,
+            (SELECT count(*) FROM gameverse.play_sessions)::text AS sessions,
+            (SELECT count(*) FROM gameverse.downloads)::text AS downloads,
+            (SELECT count(*) FROM gameverse.users)::text AS users`
+  );
+}

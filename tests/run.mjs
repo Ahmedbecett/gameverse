@@ -1,0 +1,99 @@
+/* Functional production tests — run: node tests/run.mjs https://<deployment> */
+const BASE = (process.argv[2] || process.env.TEST_URL || '').replace(/\/$/, '');
+if (!BASE) { console.error('usage: node tests/run.mjs <base-url>'); process.exit(1); }
+let pass = 0, fail = 0;
+const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, extra); } };
+
+async function get(path, headers = {}) {
+  const r = await fetch(BASE + path, { redirect: 'manual', headers });
+  const text = await r.text();
+  return { status: r.status, text, headers: r.headers };
+}
+async function post(path, body, headers = {}) {
+  const r = await fetch(BASE + path, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const text = await r.text();
+  return { status: r.status, text };
+}
+
+const home = await get('/');
+ok('home 200', home.status === 200);
+ok('home brand', home.text.includes('GameVerse'));
+ok('home shows seeded game', home.text.includes('Mindustry'));
+ok('home real stats line', home.text.includes('data-testid="real-stats"'));
+
+const games = await get('/games');
+ok('library 200', games.status === 200);
+const search = await get('/games?q=mindustry');
+ok('search finds Mindustry', search.status === 200 && search.text.includes('Mindustry'));
+const empty = await get('/games?q=zzzqqxx');
+ok('empty search state', empty.status === 200 && empty.text.includes('data-testid="empty-results"'));
+const racing = await get('/games?category=racing');
+ok('category filter racing', racing.status === 200 && racing.text.includes('SuperTuxKart') && racing.text.includes('Neon Lane'));
+
+const gp = await get('/games/mindustry');
+ok('game page 200', gp.status === 200);
+ok('game page JSON-LD VideoGame', gp.text.includes('application/ld+json') && gp.text.includes('VideoGame'));
+ok('game page license real', gp.text.includes('GPL-3.0'));
+ok('game page canonical', gp.text.includes('rel="canonical"'));
+
+const play = await get('/play/memory-grid');
+ok('play page 200', play.status === 200);
+ok('play page mounts engine canvas', play.text.includes('data-engine="memory-grid"'));
+const playDl = await get('/play/mindustry');
+ok('download-only game has no play page', playDl.status === 404);
+
+const dl = await get('/downloads');
+ok('downloads 200', dl.status === 200);
+ok('downloads real version', dl.text.includes('v160.7'));
+ok('downloads link status badge', dl.text.includes('Link verified'));
+
+const orig = await get('/original-games');
+ok('originals 200 + 4 titles', orig.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => orig.text.includes(t)));
+
+const prof = await get('/profile');
+ok('profile anon shows sign-in only', prof.status === 200 && prof.text.includes('Continue with Google'));
+
+const adminRoot = await get('/admin');
+ok('admin root shows gate', adminRoot.status === 200 && adminRoot.text.includes('Studio sign-in'));
+const adminSub = await get('/admin/games');
+ok('admin subpage 307 for anon', adminSub.status === 307);
+
+const apiGames = await get('/api/games');
+const ag = JSON.parse(apiGames.text);
+ok('api games list', apiGames.status === 200 && Array.isArray(ag.games) && ag.games.length >= 8);
+ok('api games only published', ag.games.every((g) => g.status === 'published'));
+const apiOne = await get('/api/games/mindustry');
+ok('api game by slug', apiOne.status === 200 && JSON.parse(apiOne.text).game.title === 'Mindustry');
+const api404 = await get('/api/games/does-not-exist');
+ok('api unknown slug 404', api404.status === 404);
+const apiCats = await get('/api/categories');
+ok('api categories', apiCats.status === 200 && JSON.parse(apiCats.text).categories.length >= 4);
+
+ok('reviews require auth', (await post('/api/reviews', { gameId: 1, rating: 5 })).status === 401);
+ok('favorites require auth', (await post('/api/favorites', { gameId: 1 })).status === 401);
+ok('reports require auth', (await post('/api/reports', { gameId: 1, reason: 'test report reason' })).status === 401);
+ok('play-sessions invalid 400', (await post('/api/play-sessions', { slug: 'memory-grid', score: -5 })).status === 400);
+const sess = await post('/api/play-sessions', { slug: 'memory-grid', score: 120, durationSec: 42 });
+ok('play-sessions records real session', sess.status === 200);
+const after = await get('/api/games/memory-grid');
+ok('play count reflects session', Number(JSON.parse(after.text).game.play_count) >= 1);
+ok('admin write requires auth', (await post('/api/admin/games', { title: 'x' })).status === 403);
+ok('admin stats requires auth', (await get('/api/admin/stats')).status === 403);
+ok('bad google token rejected', (await post('/api/auth/session', { idToken: 'not-a-token' })).status === 401);
+
+const ads = await get('/ads.txt');
+ok('ads.txt live with publisher', ads.status === 200 && ads.text.includes('pub-6858364141205978'));
+const robots = await get('/robots.txt');
+ok('robots blocks admin', robots.status === 200 && robots.text.includes('/admin'));
+const sitemap = await get('/sitemap.xml');
+ok('sitemap includes game pages', sitemap.status === 200 && sitemap.text.includes('/games/mindustry'));
+
+const ar = await get('/', { Cookie: 'gv_lang=ar' });
+ok('arabic rtl', ar.text.includes('dir="rtl"') && ar.text.includes('lang="ar"'));
+const fr = await get('/', { Cookie: 'gv_lang=fr' });
+ok('french locale', fr.text.includes('lang="fr"'));
+const light = await get('/', { Cookie: 'gv_theme=light' });
+ok('light theme', light.text.includes('data-theme="light"'));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

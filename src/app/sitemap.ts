@@ -1,0 +1,22 @@
+import type { MetadataRoute } from 'next';
+import { site } from '@/lib/seo';
+import { listGames } from '@/lib/games';
+
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const games = await listGames({ limit: 48 });
+  const statics: MetadataRoute.Sitemap = [
+    { url: `${site.url}/`, changeFrequency: 'daily', priority: 1 },
+    { url: `${site.url}/games`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${site.url}/downloads`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${site.url}/original-games`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${site.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${site.url}/terms`, changeFrequency: 'yearly', priority: 0.3 }
+  ];
+  const gameUrls: MetadataRoute.Sitemap = games.flatMap((g) => [
+    { url: `${site.url}/games/${g.slug}`, changeFrequency: 'weekly' as const, priority: 0.8 },
+    ...(g.game_type !== 'download' ? [{ url: `${site.url}/play/${g.slug}`, changeFrequency: 'weekly' as const, priority: 0.7 }] : [])
+  ]);
+  return [...statics, ...gameUrls];
+}
