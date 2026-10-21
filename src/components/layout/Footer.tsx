@@ -45,8 +45,11 @@ export default async function Footer() {
           <Link className="navlink" href="/downloads">{t(lang, 'dl_panel')}</Link>
           <Link className="navlink" href="/original-games">{t(lang, 'originals_title')}</Link>
           <Link className="navlink" href="/leaderboards">{t(lang, 'nav_lead')}</Link>
+          <Link className="navlink" href="/challenges">{t(lang, 'nav_challenges')}</Link>
           <Link className="navlink" href="/categories">{t(lang, 'categories')}</Link>
           <Link className="navlink" href="/news">{t(lang, 'nav_news')}</Link>
+          <Link className="navlink" href="/developers">{t(lang, 'nav_dev')}</Link>
+          <Link className="navlink" href="/about">{t(lang, 'nav_about')}</Link>
         </nav>
         <nav className="flex flex-col gap-2" aria-label={t(lang, 'support_col')}>
           <p className="font-bold" style={{ fontSize: 13 }}>{t(lang, 'support_col')}</p>

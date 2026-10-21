@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { currentUser } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { favoriteSchema } from '@/lib/validation';
+import { evaluateAfterFavorite } from '@/lib/achievements';
 
 export async function POST(req: NextRequest) {
   const user = await currentUser();
@@ -13,5 +14,6 @@ export async function POST(req: NextRequest) {
      ON CONFLICT (user_id, game_id) DO UPDATE SET user_id = EXCLUDED.user_id RETURNING id`,
     [user.id, parsed.data.gameId]
   );
+  await evaluateAfterFavorite(user.id);
   return NextResponse.json({ ok: true, id: row?.id });
 }

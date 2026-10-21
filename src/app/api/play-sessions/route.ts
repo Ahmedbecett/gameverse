@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { one, exec } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 import { playSessionSchema } from '@/lib/validation';
+import { evaluateAfterPlay } from '@/lib/achievements';
 
 /* Records a completed play session with the client-reported score and duration.
    Guests are counted too (user_id null) — these numbers feed the public "most played" lists. */
@@ -20,5 +21,6 @@ export async function POST(req: NextRequest) {
      VALUES ($1, $2, $3, $4, now() - make_interval(secs => $5), now()) RETURNING id`,
     [user?.id ?? null, game.id, d.score ?? null, d.durationSec ?? null, d.durationSec ?? 1]
   );
+  if (user?.id) await evaluateAfterPlay(user.id, d.score ?? null);
   return NextResponse.json({ ok: true, id: row?.id });
 }

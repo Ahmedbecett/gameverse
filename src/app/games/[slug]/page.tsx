@@ -11,6 +11,7 @@ import GameCard from '@/components/games/GameCard';
 import GameActions from '@/components/games/GameActions';
 import GameTabs from '@/components/games/GameTabs';
 import ShareRow from '@/components/games/ShareRow';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
 
@@ -65,7 +66,8 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
             style={{ width: '100%', borderRadius: 16, border: '1px solid var(--line)', aspectRatio: '16 / 9', objectFit: 'cover' }} />
         </div>
         <div>
-          <h1 className="text-3xl font-extrabold">{g.title}</h1>
+          <Breadcrumbs items={[{ href: '/', label: t(lang, 'nav_home') }, { href: '/games', label: t(lang, 'nav_games') }, { label: g.title }]} />
+<h1 className="text-3xl font-extrabold">{g.title}</h1>
           <div className="mt-2 flex flex-wrap gap-2">
             <span className={`badge ${g.game_type !== 'download' ? 'ok' : ''}`}>{g.game_type !== 'download' ? t(lang, 'live_tag') : t(lang, 'dl_tag')}</span>
             {g.category_name ? <span className="badge">{g.category_name}</span> : null}

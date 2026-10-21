@@ -38,6 +38,8 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       <Link className="navlink" href="/games">{labels.games}</Link>
       <Link className="navlink" href="/downloads">{labels.downloads}</Link>
       <Link className="navlink" href="/original-games">{labels.originals}</Link>
+      <Link className="navlink" href="/challenges">{labels.challenges}</Link>
+      <Link className="navlink" href="/developers">{labels.developers}</Link>
       <Link className="navlink" href="/categories">{labels.categories}</Link>
       <Link className="navlink" href="/news">{labels.news}</Link>
     </>

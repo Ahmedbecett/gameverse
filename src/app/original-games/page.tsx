@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { listGames } from '@/lib/games';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import GameCard from '@/components/games/GameCard';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ export default async function OriginalsPage() {
   const [featured, ...rest] = games;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">{t(lang, 'originals_title')}</h1>
+      <Breadcrumbs items={[{ href: '/', label: t(lang, 'nav_home') }, { label: t(lang, 'originals_title') }]} />
+<h1 className="text-2xl font-extrabold">{t(lang, 'originals_title')}</h1>
       <p className="mut mt-2">{t(lang, 'originals_sub')}</p>
 
       {featured ? (

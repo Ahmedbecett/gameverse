@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import CategoryIcon from '@/components/games/CategoryIcon';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,8 @@ export default async function CategoriesPage() {
   );
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-2xl font-extrabold">{t(lang, 'categories')}</h1>
+      <Breadcrumbs items={[{ href: '/', label: t(lang, 'nav_home') }, { label: t(lang, 'categories') }]} />
+<h1 className="text-2xl font-extrabold">{t(lang, 'categories')}</h1>
       <p className="mut mt-2">{t(lang, 'categories_sub')}</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4" data-testid="category-tiles">
         {cats.map((c) => (

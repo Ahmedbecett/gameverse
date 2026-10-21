@@ -36,6 +36,18 @@ export default async function AdminDashboard() {
     `SELECT path, count(*)::int AS n FROM gameverse.pageviews
       WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`
   );
+  /* R103: developer portal + partnership pipeline + real system events */
+  const dev = await one(
+    `SELECT
+       (SELECT count(*) FROM gameverse.dev_submissions WHERE status IN ('submitted','under_review'))::int AS queue,
+       (SELECT count(*) FROM gameverse.dev_submissions WHERE status='approved')::int AS approved,
+       (SELECT count(*) FROM gameverse.dev_submissions WHERE status='published')::int AS published,
+       (SELECT count(*) FROM gameverse.dev_studios)::int AS studios,
+       (SELECT count(*) FROM gameverse.partnership_inquiries WHERE status='new')::int AS inquiries`
+  );
+  const events = await q<{ kind: string; detail: string; created_at: string }>(
+    `SELECT kind, detail::text AS detail, created_at FROM gameverse.system_events ORDER BY id DESC LIMIT 8`
+  );
   const cards = [
     ['Published games', totals?.published_games], ['Pending (draft/review)', totals?.pending_games],
     ['Play sessions', totals?.play_sessions], ['Download clicks', totals?.downloads],
@@ -64,6 +76,32 @@ export default async function AdminDashboard() {
           ))}
         </tbody>
       </table>
+      <h2 className="mt-8 text-lg font-bold">Developer portal & partnerships</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {([
+          ['Review queue', dev?.queue, '/admin/submissions'],
+          ['Approved (unpublished)', dev?.approved, '/admin/submissions'],
+          ['Published community games', dev?.published, '/admin/submissions'],
+          ['Registered studios', dev?.studios, '/admin/submissions'],
+          ['New partnership inquiries', dev?.inquiries, '/admin/partnerships']
+        ] as const).map(([label, value, href]) => (
+          <Link key={label} className="panel no-underline p-4" style={{ color: 'var(--text)' }} href={href}>
+            <p className="mut tiny">{label}</p>
+            <p className="text-2xl font-extrabold" style={{ color: 'var(--violet)' }}>{value ?? 0}</p>
+          </Link>
+        ))}
+      </div>
+      <h2 className="mt-8 text-lg font-bold">System events (audit & monitoring)</h2>
+      {events.length === 0 ? <p className="mut tiny mt-2">No events recorded yet.</p> : (
+        <table className="table mt-3" data-testid="system-events">
+          <thead><tr><th>When</th><th>Event</th><th>Detail</th></tr></thead>
+          <tbody>
+            {events.map((e, i) => (
+              <tr key={i}><td className="mut tiny">{new Date(e.created_at).toISOString().slice(0, 16).replace('T', ' ')}</td><td><span className="badge">{e.kind}</span></td><td className="mut tiny" style={{ maxWidth: 420, overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.detail}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <h2 className="mt-8 text-lg font-bold">Traffic (self-hosted, last 7 days)</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="panel p-4">

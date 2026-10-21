@@ -11,5 +11,9 @@ export const limits = {
   report: (ip: string) => rateLimit(`rep:${ip}`, 10, 3600),
   support: (email: string) => rateLimit(`sup:${email}`, 5, 3600),
   supportIp: (ip: string) => rateLimit(`supip:${ip}`, 10, 3600),
+  devWrite: (email: string) => rateLimit(`dev:${email}`, 60, 3600),
+  devUpload: (email: string) => rateLimit(`devup:${email}`, 20, 3600),
+  partnership: (email: string) => rateLimit(`partner:${email}`, 3, 3600),
+  partnershipIp: (ip: string) => rateLimit(`partnerip:${ip}`, 6, 3600),
   adminWrite: (email: string) => rateLimit(`admw:${email}`, Number(process.env.ADMIN_RATE_LIMIT_PER_HOUR ?? 60), 3600)
 };

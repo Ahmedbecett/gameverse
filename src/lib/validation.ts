@@ -48,3 +48,14 @@ export const adminGameSchema = z.object({
 });
 export const adminGamePatchSchema = adminGameSchema.partial();
 export const adminCategorySchema = z.object({ name: z.string().min(2).max(60), slug: z.string().regex(/^[a-z0-9-]{2,60}$/), description: z.string().max(300).optional() });
+
+/* R103 developer portal — submission draft fields. */
+export const submissionCreateSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  description: z.string().trim().min(10).max(500),
+  instructions: z.string().trim().max(1000).optional().or(z.literal('')),
+  categorySlug: z.string().trim().max(60).optional().or(z.literal('')),
+  devices: z.array(z.enum(['desktop', 'mobile'])).min(1).max(2).optional(),
+  ownership: z.string().trim().min(10).max(1000),
+  playUrl: z.string().trim().url().max(300).optional().or(z.literal(''))
+});

@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { listGames, homeStats, getGame } from '@/lib/games';
-import { q } from '@/lib/db';
+import { q, one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
+import { todaysChallenge } from '@/lib/challenges';
 import GameCard from '@/components/games/GameCard';
 import AdSlot from '@/components/ads/AdSlot';
 import HeroCarousel, { type Slide } from '@/components/layout/HeroCarousel';
@@ -28,6 +29,12 @@ export default async function Home() {
   if (flagship && !dlRows.some((g) => g.id === flagship.id)) dlRows[dlRows.length - 1] = flagship;
   const cats = await q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name LIMIT 8`);
   const stats = await homeStats();
+  const [challenge, devStats] = await Promise.all([
+    todaysChallenge(),
+    one<{ studios: string; published: string }>(
+      `SELECT (SELECT count(*) FROM gameverse.dev_studios)::text AS studios,
+              (SELECT count(*) FROM gameverse.dev_submissions WHERE status='published')::text AS published`)
+  ]);
 
   const slides: Slide[] = [
     { title: t(lang, 'welcome'), sub: t(lang, 'hero_sub2'), cover: top[0]?.cover_image ?? live[0]?.cover_image ?? '', href: '/games', cta: t(lang, 'start_now') },
@@ -163,6 +170,30 @@ export default async function Home() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Link className="chip active" href="/games">{t(lang, 'all')}</Link>
           {cats.map((c) => <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
+        </div>
+      </section>
+
+      {/* Daily challenge + developer portal — both panels show real recorded data only */}
+      <section className="mx-auto max-w-7xl px-4 py-4">
+        <div className="grid gap-4 md:grid-cols-2">
+          {challenge.game ? (
+            <Link href="/challenges" className="panel no-underline p-5" data-testid="challenge-panel" style={{ color: 'var(--text)', background: 'linear-gradient(140deg, color-mix(in srgb, var(--electric) 24%, var(--panel)), var(--panel-2))' }}>
+              <p className="mut tiny">{t(lang, 'challenge_title')} · {t(lang, 'todays_game')}</p>
+              <p className="mt-1 text-xl font-extrabold">🎯 {challenge.game.title}</p>
+              <p className="mut tiny mt-2">
+                {challenge.board.length > 0
+                  ? `${t(lang, 'daily_top')}: ${challenge.board[0].username} — ${challenge.board[0].score.toLocaleString('en-US')} ${t(lang, 'points')}`
+                  : t(lang, 'no_scores_today')}
+              </p>
+            </Link>
+          ) : null}
+          <Link href="/developers" className="panel no-underline p-5" data-testid="dev-panel" style={{ color: 'var(--text)', background: 'linear-gradient(140deg, color-mix(in srgb, var(--violet) 26%, var(--panel)), var(--panel-2))' }}>
+            <p className="mut tiny">{t(lang, 'dev_portal_title')}</p>
+            <p className="mt-1 text-xl font-extrabold">🚀 {t(lang, 'dev_panel_cta')}</p>
+            <p className="mut tiny mt-2" data-testid="dev-panel-stats">
+              {devStats ? `${devStats.studios} ${t(lang, 'studios_registered')} · ${devStats.published} ${t(lang, 'community_games_live')}` : ''}
+            </p>
+          </Link>
         </div>
       </section>
 

@@ -3,6 +3,7 @@ import { createOtp, consumeOtp, createSession, upsertUser } from '@/lib/auth';
 import { consumeCaptcha } from '@/lib/captcha';
 import { limits } from '@/lib/rate-limit';
 import { sendMail } from '@/lib/mail';
+import { award } from '@/lib/achievements';
 import { z } from 'zod';
 
 const emailSchema = z.string().email().max(254);
@@ -36,6 +37,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid or expired code.' }, { status: 401 });
     }
     const user = await upsertUser(email);
+    await award(user.id, 'newcomer');
     await createSession(user);
     return NextResponse.json({ ok: true });
   }

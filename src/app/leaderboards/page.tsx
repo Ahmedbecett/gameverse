@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import { site, langAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +34,8 @@ export default async function LeaderboardsPage() {
   for (const r of boards) byGame.set(r.slug, [...(byGame.get(r.slug) ?? []), r]);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-3xl font-extrabold">{t(lang, 'lead_title')}</h1>
+      <Breadcrumbs items={[{ href: '/', label: t(lang, 'nav_home') }, { label: t(lang, 'lead_title') }]} />
+<h1 className="text-3xl font-extrabold">{t(lang, 'lead_title')}</h1>
       <p className="mut mt-2">{t(lang, 'lead_sub')}</p>
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {games.map((g) => {

@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { one } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 import { reviewSchema } from '@/lib/validation';
+import { award } from '@/lib/achievements';
 
 export async function POST(req: NextRequest) {
   const user = await currentUser();
@@ -19,5 +20,6 @@ export async function POST(req: NextRequest) {
      RETURNING id`,
     [user.id, parsed.data.gameId, parsed.data.rating, parsed.data.comment ?? '']
   );
+  await award(user.id, 'critic');
   return NextResponse.json({ ok: true, id: row?.id });
 }

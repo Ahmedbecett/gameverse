@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import { userAchievements } from '@/lib/achievements';
 import AccountDelete from '@/components/profile/AccountDelete';
 import SettingsPanel from '@/components/profile/SettingsPanel';
 
@@ -16,14 +17,17 @@ export default async function ProfilePage() {
   const { lang } = await prefs();
   const user = await currentUser();
   if (!user) redirect('/login');
-  const [favorites, reviews, sessions, downloads] = await Promise.all([
+  const [favorites, reviews, sessions, downloads, badges] = await Promise.all([
     q<{ id: number; title: string; slug: string; cover_image: string; platforms: string[] }>(`SELECT g.id, g.title, g.slug, g.cover_image, g.platforms FROM gameverse.favorites f JOIN gameverse.games g ON g.id = f.game_id WHERE f.user_id = $1 ORDER BY f.created_at DESC`, [user.id]),
     q<{ title: string; slug: string; rating: number; comment: string }>(`SELECT g.title, g.slug, r.rating, r.comment FROM gameverse.reviews r JOIN gameverse.games g ON g.id = r.game_id WHERE r.user_id = $1 ORDER BY r.created_at DESC`, [user.id]),
     q<{ title: string; score: number | null; completed_at: string }>(`SELECT g.title, p.score, p.completed_at FROM gameverse.play_sessions p JOIN gameverse.games g ON g.id = p.game_id WHERE p.user_id = $1 ORDER BY p.started_at DESC LIMIT 30`, [user.id]),
-    q<{ title: string; source_url: string; created_at: string }>(`SELECT g.title, d.source_url, d.created_at FROM gameverse.downloads d JOIN gameverse.games g ON g.id = d.game_id WHERE d.user_id = $1 ORDER BY d.created_at DESC LIMIT 30`, [user.id])
+    q<{ title: string; source_url: string; created_at: string }>(`SELECT g.title, d.source_url, d.created_at FROM gameverse.downloads d JOIN gameverse.games g ON g.id = d.game_id WHERE d.user_id = $1 ORDER BY d.created_at DESC LIMIT 30`, [user.id]),
+    userAchievements(user.id)
   ]);
   const menu = [
     { href: '#favorites', label: t(lang, 'favorites'), icon: <path d="M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.5 12 20 12 20z" /> },
+    { href: '#achievements', label: t(lang, 'achievements'), icon: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4M17 6h3a2 2 0 0 1-2 4" /> },
+    { href: '/dev', label: t(lang, 'nav_dev'), icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16" /> },
     { href: '#history', label: t(lang, 'play_history'), icon: <path d="M12 7v5l3 3M21 12a9 9 0 1 1-9-9" /> },
     { href: '#downloads', label: t(lang, 'download_history'), icon: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" /> },
     { href: '#reviews', label: t(lang, 'my_reviews'), icon: <path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z" /> },
@@ -57,6 +61,20 @@ export default async function ProfilePage() {
       </aside>
 
       <div className="flex flex-col gap-6">
+        <section id="achievements" className="panel p-5" data-testid="achievements">
+          <h2 className="text-lg font-bold">{t(lang, 'achievements')}</h2>
+          <p className="mut tiny mt-1">{t(lang, 'achievements_sub')}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {badges.length === 0 ? <p className="mut tiny">—</p> : badges.map((b) => (
+              <span key={b.key} className="panel flex items-center gap-2 p-2 tiny" title={`${lang === 'ar' ? b.description_ar : b.description} · ${new Date(b.awarded_at).toISOString().slice(0, 10)}`} data-testid={`badge-${b.key}`}>
+                <span aria-hidden="true" style={{ fontSize: 18 }}>{b.icon}</span>
+                <span><strong className="block" style={{ fontSize: 12 }}>{lang === 'ar' && b.name_ar ? b.name_ar : b.name}</strong>
+                  <span className="mut">{lang === 'ar' && b.description_ar ? b.description_ar : b.description}</span></span>
+              </span>
+            ))}
+          </div>
+        </section>
+
         <section id="favorites" className="panel p-5">
           <h2 className="text-lg font-bold">{t(lang, 'favorites')}</h2>
           {favorites.length === 0 ? <p className="mut tiny mt-2">—</p> : (

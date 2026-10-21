@@ -20,15 +20,16 @@ const SELECT = `
     LEFT JOIN LATERAL (SELECT count(*) AS play_count FROM gameverse.play_sessions p WHERE p.game_id = g.id) ps ON true
     LEFT JOIN LATERAL (SELECT avg(r.rating) AS rating_avg, count(*) AS rating_count FROM gameverse.reviews r WHERE r.game_id = g.id) rv ON true`;
 
-export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; limit?: number; offset?: number };
+export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; original?: boolean; limit?: number; offset?: number };
 
 export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   const where: string[] = [`g.status = 'published'`];
   const params: unknown[] = [];
-  if (o.q) { params.push(`%${o.q.toLowerCase()}%`); where.push(`(lower(g.title) LIKE $${params.length} OR lower(g.description) LIKE $${params.length})`); }
+  if (o.q) { params.push(`%${o.q.toLowerCase()}%`); where.push(`(lower(g.title) LIKE $${params.length} OR lower(g.description) LIKE $${params.length} OR lower(g.developer) LIKE $${params.length})`); }
   if (o.category) { params.push(o.category); where.push(`c.slug = $${params.length}`); }
   if (o.platform) { params.push(o.platform); where.push(`$${params.length} = ANY(g.platforms)`); }
   if (o.type) { params.push(o.type); where.push(`g.game_type = $${params.length}`); }
+  if (o.original) where.push(`g.engine IS NOT NULL`);
   const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
   const limit = Math.min(Number(o.limit ?? 24) || 24, 48);
   const offset = Math.max(Number(o.offset ?? 0) || 0, 0);

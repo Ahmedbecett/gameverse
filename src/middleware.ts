@@ -12,6 +12,13 @@ export function middleware(req: NextRequest) {
     }
     return NextResponse.next();
   }
+  /* Developer dashboard: signed-in users only (the public landing page /developers stays open). */
+  if (path === '/dev' || path.startsWith('/dev/')) {
+    if (!req.cookies.has('gv_session')) {
+      return NextResponse.redirect(new URL('/login?next=/dev', req.url), 307);
+    }
+    return NextResponse.next();
+  }
   const lang = req.nextUrl.searchParams.get('lang');
   if (lang === 'en' || lang === 'ar' || lang === 'fr') {
     const res = NextResponse.next();

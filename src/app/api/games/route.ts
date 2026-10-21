@@ -8,6 +8,8 @@ export async function GET(req: NextRequest) {
     category: sp.get('category') ?? undefined,
     platform: sp.get('platform') ?? undefined,
     sort: sp.get('sort') ?? undefined,
+    type: sp.get('type') ?? undefined,
+    original: sp.get('original') === '1',
     limit: Number(sp.get('limit') ?? 24)
   });
   return NextResponse.json({ games }, { headers: { 'Cache-Control': 'public, max-age=60' } });

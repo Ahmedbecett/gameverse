@@ -19,6 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/games', label: 'Games', icon: <path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z" /> },
     { href: '/admin/games/new', label: '+ New game', icon: <path d="M12 5v14M5 12h14" /> },
     { href: '/admin/categories', label: t(lang, 'categories'), icon: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /> },
+    { href: '/admin/submissions', label: 'Dev submissions', icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16" /> },
+    { href: '/admin/partnerships', label: 'Partnerships', icon: <path d="M8 12l3 3 5-6M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0" /> },
     { href: '/admin/moderation', label: 'Moderation & inbox', icon: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /> },
     { href: '/', label: t(lang, 'view_site'), icon: <path d="M10 14 21 3M21 3h-7M21 3v7M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" /> }
   ];

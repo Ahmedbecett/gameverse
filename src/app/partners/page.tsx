@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import InquiryForm from '@/components/partners/InquiryForm';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Partners & Content Sources',
@@ -72,7 +73,39 @@ export default function PartnersPage() {
         <Row k="GOG" v={<a href="https://www.gog.com/" rel="noopener nofollow">gog.com</a>} />
       </tbody></table>
 
-      <h2 className="mt-6 text-xl font-bold">Report a rights issue</h2>
+      <h2 className="mt-10 text-xl font-bold">Work with GameVerse — partnership & licensing center</h2>
+      <p>
+        GameVerse actively collaborates with independent studios, publishers and game distribution
+        networks. We are interested in: HTML5 browser games, official game embeds, authorized game
+        catalogs, download distribution agreements, original game development, sponsored games
+        (always clearly labeled), exclusive releases, advertising and revenue-share agreements, and
+        cross-promotion / marketing partnerships.
+      </p>
+      <p className="mut tiny mt-2">
+        Outreach priority: legitimate distribution platforms and independent developers first, major
+        publishers only through their official licensing programs.
+      </p>
+
+      <h3 className="mt-6 text-lg font-bold">Research & outreach targets</h3>
+      <p className="mut tiny mt-1" data-testid="outreach-disclaimer">
+        These are research and outreach targets — <strong>not confirmed GameVerse partners</strong>.
+        Their terms and eligibility requirements are checked before any integration, and GameVerse
+        never claims an official partnership without a signed agreement or explicit authorization.
+      </p>
+      <table className="table mt-3"><tbody>
+        <Row k="GameDistribution" v={<a href="https://gamedistribution.com/publishers/" rel="noopener nofollow">gamedistribution.com/publishers</a>} />
+        <Row k="Playtouch" v={<a href="https://playtouch.net/" rel="noopener nofollow">playtouch.net</a>} />
+        <Row k="Poki developers" v={<a href="https://developers.poki.com/" rel="noopener nofollow">developers.poki.com</a>} />
+        <Row k="Atari licensing" v={<a href="https://atari.com/pages/licensing" rel="noopener nofollow">atari.com/pages/licensing</a>} />
+        <Row k="Gameloft licensing" v={<a href="https://www.gameloft.com/licensing-out" rel="noopener nofollow">gameloft.com/licensing-out</a>} />
+        <Row k="Nintendo developer contact" v={<a href="https://developer.nintendo.com/contact" rel="noopener nofollow">developer.nintendo.com/contact</a>} />
+      </tbody></table>
+
+      <div className="mt-8">
+        <InquiryForm />
+      </div>
+
+      <h2 className="mt-10 text-xl font-bold">Report a rights issue</h2>
       <p>
         If you own rights to any content listed here and believe its presentation exceeds its licence,
         contact <a href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a> — takedown or
