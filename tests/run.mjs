@@ -173,6 +173,7 @@ ok('partnership inquiry validates input', (await post('/api/partnerships', { com
 const DEV_COOKIE = process.env.TEST_COOKIE_DEV ?? '';
 const ADMIN_COOKIE = process.env.TEST_COOKIE_ADMIN ?? '';
 const DEL_COOKIE = process.env.TEST_COOKIE_DEL ?? '';
+const SESS_COOKIE = process.env.TEST_COOKIE_SESS ?? '';
 if (AUTHED && DEV_COOKIE && ADMIN_COOKIE) {
   const asReq = async (cookie, path, init = {}) => {
     const r = await fetch(BASE + path, { redirect: 'manual', ...init, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(init.headers || {}) } });
@@ -415,6 +416,27 @@ if (AUTHED) {
   const meJ8 = JSON.parse((await get('/api/profile')).text);
   ok('data export returns complete personal JSON', ex.status === 200 && exj.platform === 'GameVerse' && exj.profile && exj.profile.username === meJ8.user.username && Array.isArray(exj.playSessions) && typeof exj.exportedAt === 'string');
   ok('settings expose export button', (await get('/profile')).text.includes('data-testid="export-data-btn"'));
+}
+
+
+/* ---------- R109: active session management ---------- */
+ok('sessions list requires sign-in', (await fetch(BASE + '/api/sessions')).status === 401);
+
+if (AUTHED) {
+  const s1 = await fetch(BASE + '/api/sessions', { headers: { Cookie: COOKIE } });
+  const s1j = await s1.json();
+  ok('sessions list flags exactly one current', s1.status === 200 && Array.isArray(s1j.sessions) && s1j.sessions.length >= 1 && s1j.sessions.filter((x) => x.current).length === 1);
+  const ro = await fetch(BASE + '/api/sessions/revoke-others', { method: 'POST', headers: { Cookie: COOKIE } });
+  const s2 = await (await fetch(BASE + '/api/sessions', { headers: { Cookie: COOKIE } })).json();
+  ok('revoke-others keeps only current device', ro.status === 200 && s2.sessions.length === 1 && s2.sessions[0].current === true && (await get('/api/profile')).status === 200);
+  ok('profile shows sessions panel', (await get('/profile')).text.includes('data-testid="sessions-panel"'));
+}
+if (SESS_COOKIE) {
+  const sl = await (await fetch(BASE + '/api/sessions', { headers: { Cookie: SESS_COOKIE } })).json();
+  const mine = (sl.sessions || []).find((x) => x.current);
+  const rv = await fetch(BASE + '/api/sessions/revoke', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: SESS_COOKIE }, body: JSON.stringify({ id: mine?.id }) });
+  const after = await fetch(BASE + '/api/profile', { headers: { Cookie: SESS_COOKIE } });
+  ok('revoking my current session kills the cookie', !!mine && rv.status === 200 && after.status === 401 || after.status === 200 && JSON.parse(await after.clone().text())?.user === null);
 }
 
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);

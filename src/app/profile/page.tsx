@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { userAchievements } from '@/lib/achievements';
 import AccountDelete from '@/components/profile/AccountDelete';
 import SettingsPanel from '@/components/profile/SettingsPanel';
+import SessionsPanel from '@/components/profile/SessionsPanel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Profile', robots: { index: false, follow: false } };
@@ -119,6 +120,7 @@ export default async function ProfilePage() {
             </ul>
           )}
         </section>
+          <SessionsPanel labels={{ title: t(lang, 'sessions_title'), current: t(lang, 'current_session'), revoke: t(lang, 'revoke'), revokeOthers: t(lang, 'revoke_others'), none: t(lang, 'no_sessions'), unknown: t(lang, 'session_unknown') }} />
       </div>
     </div>
   );

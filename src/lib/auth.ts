@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { one, exec } from './db';
 
 export const SESSION_COOKIE = 'gv_session';
@@ -32,10 +32,11 @@ export async function upsertUser(email: string, displayName?: string, avatar?: s
 
 export async function createSession(user: SessionUser): Promise<void> {
   const token = crypto.randomBytes(32).toString('hex');
+  const h = await headers();
   await exec(
-    `INSERT INTO gameverse.sessions (email, user_id, token_hash, expires_at)
-     VALUES ($1, $2, $3, now() + interval '30 days')`,
-    [user.email, user.id, sha(token)]
+    `INSERT INTO gameverse.sessions (email, user_id, token_hash, expires_at, user_agent, ip)
+     VALUES ($1, $2, $3, now() + interval '30 days', $4, $5)`,
+    [user.email, user.id, sha(token), (h.get('user-agent') ?? '').slice(0, 200) || null, (h.get('x-forwarded-for') ?? '').split(',')[0].trim().slice(0, 45) || null]
   );
   const store = await cookies();
   store.set(SESSION_COOKIE, token, {
