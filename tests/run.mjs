@@ -357,5 +357,25 @@ if (AUTHED) {
   } else console.log('SKIP deletion (no DEL cookie)');
 }
 
+
+/* ---------- R106: first-party admin analytics + honest public status ---------- */
+const statusPg = await get('/status');
+ok('public status page measures live checks', statusPg.status === 200 && statusPg.text.includes('data-testid="status-page"') && /ms|—/.test(statusPg.text));
+ok('footer exposes status page', (await get('/')).text.includes('href="/status"'));
+ok('sitemap lists status page', (await get('/sitemap.xml')).text.includes('/status'));
+ok('admin analytics hidden from guests', !(await get('/admin/analytics')).text.includes('data-testid="admin-analytics"'));
+
+if (AUTHED) {
+  ok('admin analytics hidden from non-admin players', !(await get('/admin/analytics')).text.includes('data-testid="admin-analytics"'));
+}
+if (ADMIN_COOKIE) {
+  const admReq = async (path) => { const r = await fetch(BASE + path, { headers: { Cookie: ADMIN_COOKIE } }); return { status: r.status, text: await r.text() }; };
+  await fetch(BASE + '/api/pageview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/qa-analytics-probe' }) });
+  const an = await admReq('/admin/analytics');
+  ok('admin analytics renders live first-party traffic', an.status === 200 && an.text.includes('data-testid="admin-analytics"') && an.text.includes('/qa-analytics-probe'));
+  const dash = await admReq('/admin');
+  ok('admin dashboard links to analytics', dash.text.includes('data-testid="admin-analytics-link"'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

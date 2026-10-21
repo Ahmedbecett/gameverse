@@ -23,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/press`, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${site.url}/status`, changeFrequency: 'daily', priority: 0.3 },
     { url: `${site.url}/partners`, changeFrequency: 'monthly', priority: 0.4 }
   ];
   const gameUrls: MetadataRoute.Sitemap = games.flatMap((g) => [

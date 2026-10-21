@@ -230,7 +230,24 @@ const dict = {
   profile_not_public: { en: 'This profile is private.', ar: 'هذا الملف خاص.', fr: 'Ce profil est privé.' },
   delete_confirm: { en: 'Permanently delete your account, reviews, favorites and scores? This cannot be undone.', ar: 'حذف حسابك وتقييماتك ومفضلتك ونتائجك نهائياً؟ لا يمكن التراجع.', fr: 'Supprimer définitivement compte, avis, favoris et scores ? Irréversible.' },
   press_kit: { en: 'Press & media kit', ar: 'الصحافة وحقيبة الوسائط', fr: 'Presse & kit média' },
-  legal_note: { en: 'Official versions: English and Arabic.', ar: 'النسختان الرسميتان: الإنجليزية والعربية.', fr: 'Versions officielles : anglais et arabe.' }
+  legal_note: { en: 'Official versions: English and Arabic.', ar: 'النسختان الرسميتان: الإنجليزية والعربية.', fr: 'Versions officielles : anglais et arabe.' },
+  analytics: { en: 'Traffic analytics', ar: 'تحليلات الزيارات', fr: 'Analytique du trafic' },
+  total_views: { en: 'Total views', ar: 'إجمالي المشاهدات', fr: 'Vues totales' },
+  views_today: { en: 'Today', ar: 'اليوم', fr: "Aujourd'hui" },
+  last_14_days: { en: 'Last 14 days', ar: 'آخر 14 يوماً', fr: '14 derniers jours' },
+  top_paths: { en: 'Top pages (30d)', ar: 'أكثر الصفحات (30 يوماً)', fr: 'Pages principales (30 j)' },
+  top_countries: { en: 'Top countries (30d)', ar: 'أكثر الدول (30 يوماً)', fr: 'Pays principaux (30 j)' },
+  no_data_yet: { en: 'No beacon data yet.', ar: 'لا بيانات beacon بعد.', fr: 'Pas encore de données.' },
+  status_page: { en: 'Platform status', ar: 'حالة المنصة', fr: 'État de la plateforme' },
+  status_note: { en: 'checks run live at render time', ar: 'الفحوص تُنفَّذ لحظياً عند العرض', fr: 'vérifications en direct au rendu' },
+  db_check: { en: 'Database round-trip', ar: 'زمن استجابة قاعدة البيانات', fr: 'Aller-retour base de données' },
+  catalog_check: { en: 'Game catalog', ar: 'فهرس الألعاب', fr: 'Catalogue de jeux' },
+  scores_check: { en: 'Score pipeline', ar: 'خط نتائج اللعب', fr: 'Pipeline des scores' },
+  beacon_check: { en: 'Traffic beacon (last row)', ar: 'بيكون الزيارات (آخر سجل)', fr: 'Beacon trafic (dernier enreg.)' },
+  all_operational: { en: 'All core systems operational', ar: 'كل الأنظمة الأساسية تعمل', fr: 'Tous les systèmes essentiels opérationnels' },
+  degraded: { en: 'Degraded — check details below', ar: 'تدهور جزئي — انظر التفاصيل أدناه', fr: 'Dégradé — voir détails ci-dessous' },
+  games_live: { en: 'published games', ar: 'لعبة منشورة', fr: 'jeux publiés' },
+  status_footer_note: { en: 'No external status vendor: every value on this page is measured from our own database when you load it.', ar: 'لا مزوّد حالة خارجي: كل قيمة هنا تُقاس من قاعدة بياناتنا نحن لحظة تحميل الصفحة.', fr: 'Aucun prestataire externe : chaque valeur est mesurée depuis notre base au chargement.' }
 } as const;
 
 export type DictKey = keyof typeof dict;

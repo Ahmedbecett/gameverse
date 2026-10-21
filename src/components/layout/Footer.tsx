@@ -56,6 +56,7 @@ export default async function Footer() {
           <Link className="navlink" href="/support">{t(lang, 'support_title')}</Link>
           <Link className="navlink" href="/support#faq">{t(lang, 'help_faq')}</Link>
           <Link className="navlink" href="/support#report">{t(lang, 'help_report')}</Link>
+          <Link className="navlink" href="/status">{t(lang, 'status_page')}</Link>
           <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a>
           <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
           <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram — GameVerse | Play More</a>

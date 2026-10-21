@@ -77,6 +77,7 @@ export default async function AdminDashboard() {
         </tbody>
       </table>
       <h2 className="mt-8 text-lg font-bold">Developer portal & partnerships</h2>
+      <Link className="btn ghost small mt-4" href="/admin/analytics" data-testid="admin-analytics-link">Traffic analytics (first-party)</Link>
       <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {([
           ['Review queue', dev?.queue, '/admin/submissions'],
