@@ -29,6 +29,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (d.downloadAssets !== undefined) push('download_assets', JSON.stringify(d.downloadAssets));
   if (d.coverImage !== undefined) push('cover_image', d.coverImage);
   if (d.developer !== undefined) push('developer', d.developer);
+  if (d.publisher !== undefined) push('publisher', d.publisher);
+  if (d.permissionProof !== undefined) push('permission_proof', d.permissionProof);
   if (d.licenseType !== undefined) push('license_type', d.licenseType);
   if (d.sourceNote !== undefined) push('source_note', d.sourceNote);
   if (d.version !== undefined) push('version', d.version);

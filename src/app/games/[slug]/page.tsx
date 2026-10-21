@@ -68,6 +68,8 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
                   <tr><th>{t(lang, 'requirements')}</th><td>{g.requirements || '—'}</td></tr>
                   <tr><th>{t(lang, 'license')}</th><td>{g.license_type || '—'}</td></tr>
                   <tr><th>{t(lang, 'developer')}</th><td>{g.developer || '—'}</td></tr>
+                  {g.publisher ? <tr><th>{t(lang, 'publisher')}</th><td>{g.publisher}</td></tr> : null}
+                  {g.permission_proof ? <tr><th>{t(lang, 'permission')}</th><td>{g.permission_proof}</td></tr> : null}
                   <tr>
                     <th>{t(lang, 'source')}</th>
                     <td>

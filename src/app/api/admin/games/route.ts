@@ -27,14 +27,15 @@ export async function POST(req: NextRequest) {
   const row = await one<{ id: number }>(
     `INSERT INTO gameverse.games
       (title, slug, description, long_description, category_id, platforms, game_type, play_kind, engine, play_url,
-       download_url, download_assets, cover_image, developer, license_type, source_note, version, file_size_bytes,
-       released_at, requirements, instructions, status)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) RETURNING id`,
+       download_url, download_assets, cover_image, developer, publisher, permission_proof, license_type, source_note,
+       version, file_size_bytes, released_at, requirements, instructions, status)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING id`,
     [
       d.title, d.slug, d.description, d.longDescription ?? '', categoryId, d.platforms, d.gameType, d.playKind ?? null,
       d.engine ?? null, d.playUrl ?? null, d.downloadUrl ?? null, JSON.stringify(d.downloadAssets ?? []),
-      d.coverImage ?? '/covers/generic.svg', d.developer ?? '', d.licenseType ?? '', d.sourceNote ?? '',
-      d.version ?? '', d.fileSizeBytes ?? null, d.releasedAt || null, d.requirements ?? '', d.instructions ?? '', d.status
+      d.coverImage ?? '/covers/generic.svg', d.developer ?? '', d.publisher ?? '', d.permissionProof ?? '',
+      d.licenseType ?? '', d.sourceNote ?? '', d.version ?? '', d.fileSizeBytes ?? null, d.releasedAt || null,
+      d.requirements ?? '', d.instructions ?? '', d.status
     ]
   );
   return NextResponse.json({ ok: true, id: row?.id });

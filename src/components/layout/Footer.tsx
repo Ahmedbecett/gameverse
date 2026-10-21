@@ -16,6 +16,7 @@ export default async function Footer() {
         <nav className="flex flex-col gap-2">
           <Link className="navlink" href="/privacy">{t(lang, 'footer_privacy')}</Link>
           <Link className="navlink" href="/terms">{t(lang, 'footer_terms')}</Link>
+          <Link className="navlink" href="/partners">Partners & Sources</Link>
           <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">{t(lang, 'footer_support')}</a>
           <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
         </nav>

@@ -35,6 +35,8 @@ export const adminGameSchema = z.object({
   downloadAssets: z.array(z.object({ label: z.string().max(80), url: z.string().url().max(400), sizeBytes: z.number().int().nonnegative().optional() })).max(10).optional(),
   coverImage: z.string().max(300).optional(),
   developer: z.string().max(120).optional(),
+  publisher: z.string().max(120).optional(),
+  permissionProof: z.string().max(500).optional(),
   licenseType: z.string().max(120).optional(),
   sourceNote: z.string().max(500).optional(),
   version: z.string().max(40).optional(),

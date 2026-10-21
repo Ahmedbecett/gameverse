@@ -18,7 +18,7 @@ export default async function EditGamePage({ params }: { params: Promise<{ id: s
     platforms: (g.platforms ?? []).join(', '), gameType: g.game_type, playKind: g.play_kind, engine: g.engine ?? '',
     playUrl: g.play_url ?? '', downloadUrl: g.download_url ?? '',
     downloadAssetsText: (Array.isArray(g.download_assets) ? g.download_assets : []).map((a: { label: string; url: string; size_bytes?: number }) => `${a.label}|${a.url}|${a.size_bytes ?? ''}`).join('\n'),
-    coverImage: g.cover_image, developer: g.developer, licenseType: g.license_type, sourceNote: g.source_note,
+    coverImage: g.cover_image, developer: g.developer, publisher: g.publisher ?? '', permissionProof: g.permission_proof ?? '', licenseType: g.license_type, sourceNote: g.source_note,
     version: g.version, requirements: g.requirements, instructions: g.instructions, status: g.status
   };
   return (

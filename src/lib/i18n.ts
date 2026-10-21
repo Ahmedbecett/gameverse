@@ -33,6 +33,8 @@ const dict = {
   requirements: { en: 'Requirements', ar: 'متطلبات التشغيل', fr: 'Configuration requise' },
   license: { en: 'License', ar: 'الترخيص', fr: 'Licence' },
   developer: { en: 'Developer', ar: 'المطوّر', fr: 'Développeur' },
+  publisher: { en: 'Publisher', ar: 'الناشر', fr: 'Éditeur' },
+  permission: { en: 'Permission / licence evidence', ar: 'إثبات الإذن / الترخيص', fr: 'Preuve d’autorisation / licence' },
   source: { en: 'Official source', ar: 'المصدر الرسمي', fr: 'Source officielle' },
   link_ok: { en: 'Link verified', ar: 'الرابط مُتحقق منه', fr: 'Lien vérifié' },
   link_broken: { en: 'Link check failed', ar: 'فشل فحص الرابط', fr: 'Échec de vérification du lien' },

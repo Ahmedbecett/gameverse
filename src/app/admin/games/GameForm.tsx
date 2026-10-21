@@ -23,7 +23,7 @@ export default function GameForm({ initial, categories, mode }: { initial: Initi
       const [label, url, size] = line.split('|');
       return { label: label?.trim() ?? '', url: url?.trim() ?? '', sizeBytes: Number(size) || undefined };
     }) : undefined,
-    coverImage: f.coverImage, developer: f.developer, licenseType: f.licenseType, sourceNote: f.sourceNote,
+    coverImage: f.coverImage, developer: f.developer, publisher: f.publisher, permissionProof: f.permissionProof, licenseType: f.licenseType, sourceNote: f.sourceNote,
     version: f.version, requirements: f.requirements, instructions: f.instructions, status: f.status
   });
 
@@ -102,8 +102,9 @@ export default function GameForm({ initial, categories, mode }: { initial: Initi
       </div>
       {field('downloadAssetsText', 'Download assets (one per line: label|url|bytes)', 'textarea')}
       <div className="flex flex-wrap gap-3">
-        {field('developer', 'Developer')}{field('licenseType', 'License')}{field('version', 'Version')}
+        {field('developer', 'Developer')}{field('publisher', 'Publisher')}{field('version', 'Version')}
       </div>
+      {field('permissionProof', 'Permission proof / licence evidence (URL or reference)')}
       {field('sourceNote', 'Source / licensing note')}
       <div className="flex flex-wrap gap-3">
         {field('requirements', 'Requirements')}{field('instructions', 'Controls / instructions')}
