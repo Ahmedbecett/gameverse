@@ -54,7 +54,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
 
       <div className="hidden md:flex items-center gap-2">
         <select className="input" style={{ width: 64, padding: '6px 8px' }} aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
-          <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>
+          <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
         </select>
         <button className="btn ghost small" onClick={toggleTheme} aria-label={labels.theme}>{theme === 'dark' ? labels.light : labels.dark}</button>
         {user ? (
@@ -78,7 +78,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
           <form role="search" action="/search"><input className="input" name="q" placeholder={labels.search} aria-label={labels.search} /></form>
           <div className="flex gap-2">
             <select className="input" aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
-              <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>
+              <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
             </select>
             <button className="btn ghost small" onClick={toggleTheme}>{theme === 'dark' ? labels.light : labels.dark}</button>
           </div>

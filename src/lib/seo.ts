@@ -1,3 +1,5 @@
+import { LANGS } from './i18n';
+
 export const site = {
   name: 'GameVerse',
   tagline: 'Your Games. Your World.',
@@ -9,7 +11,9 @@ export const site = {
 /* hreflang alternates for the cookie+query locale system (R101-A2):
    clean URL = English (x-default), ?lang=xx = other locales. */
 export function langAlternates(path: string): Record<string, string> {
-  return { 'x-default': path, en: path, ar: `${path}?lang=ar`, fr: `${path}?lang=fr` };
+  const out: Record<string, string> = { 'x-default': path, en: path };
+  for (const l of LANGS) if (l !== 'en') out[l] = `${path}?lang=${l}`;
+  return out;
 }
 
 export function websiteJsonLd() {

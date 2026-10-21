@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isLang } from '@/lib/i18n';
 import type { NextRequest } from 'next/server';
 
 /* Server-side gate: anonymous visitors get a clean 307 to the sign-in gate.
@@ -20,7 +21,7 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
   const lang = req.nextUrl.searchParams.get('lang');
-  if (lang === 'en' || lang === 'ar' || lang === 'fr') {
+  if (isLang(lang)) {
     const res = NextResponse.next();
     res.cookies.set('gv_lang', lang, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
     return res;

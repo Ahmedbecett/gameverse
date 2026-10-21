@@ -58,7 +58,7 @@ export default async function ChallengesPage() {
                     {board.map((e, i) => (
                       <tr key={i}>
                         <td style={{ width: 36 }}>{i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</td>
-                        <td>{e.username}</td>
+                        <td><Link className="navlink" href={`/players/${encodeURIComponent(e.username)}`}>{e.username}</Link></td>
                         <td style={{ textAlign: 'end' }}><strong>{e.score.toLocaleString('en-US')}</strong></td>
                       </tr>
                     ))}

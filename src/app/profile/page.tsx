@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { q } from '@/lib/db';
+import { q, one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { userAchievements } from '@/lib/achievements';
@@ -17,6 +17,7 @@ export default async function ProfilePage() {
   const { lang } = await prefs();
   const user = await currentUser();
   if (!user) redirect('/login');
+  const me = await one<{ profile_public: boolean }>(`SELECT profile_public FROM gameverse.users WHERE id = $1`, [user.id]);
   const [favorites, reviews, sessions, downloads, badges] = await Promise.all([
     q<{ id: number; title: string; slug: string; cover_image: string; platforms: string[] }>(`SELECT g.id, g.title, g.slug, g.cover_image, g.platforms FROM gameverse.favorites f JOIN gameverse.games g ON g.id = f.game_id WHERE f.user_id = $1 ORDER BY f.created_at DESC`, [user.id]),
     q<{ title: string; slug: string; rating: number; comment: string }>(`SELECT g.title, g.slug, r.rating, r.comment FROM gameverse.reviews r JOIN gameverse.games g ON g.id = r.game_id WHERE r.user_id = $1 ORDER BY r.created_at DESC`, [user.id]),
@@ -55,7 +56,7 @@ export default async function ProfilePage() {
           ))}
         </nav>
         <div id="settings" className="mt-5 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-          <SettingsPanel lang={lang} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out') }} />
+          <SettingsPanel lang={lang} profilePublic={me?.profile_public ?? true} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out'), profilePublic: t(lang, 'profile_public_label') }} />
           <div className="mt-3"><AccountDelete label={t(lang, 'delete_account')} /></div>
         </div>
       </aside>

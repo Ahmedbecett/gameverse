@@ -281,12 +281,13 @@ if (AUTHED && DEV_COOKIE && ADMIN_COOKIE) {
   const profRes = await asReq(DEV_COOKIE, '/api/profile');
   const badgeKeys = (profRes.json.achievements || []).map((a) => a.key);
   ok('achievements awarded from real play', badgeKeys.includes('first-play') && badgeKeys.includes('scorer-1k'));
+  const devProf2 = await asReq(DEV_COOKIE, '/api/profile');
   const devBoard = await get(`/api/leaderboard?slug=${devSlug}`);
-  ok('community game joins leaderboards', devBoard.status === 200 && devBoard.text.includes('qa-dev-r103'));
+  ok('community game joins leaderboards', devBoard.status === 200 && devBoard.text.includes(devProf2.json.user.username));
   const profilePage2 = await asReq(DEV_COOKIE, '/profile');
   ok('profile shows achievements section', profilePage2.status === 200 && profilePage2.text.includes('data-testid="achievements"') && profilePage2.text.includes('badge-first-play'));
 
-  const inqRes = await asReq('', '/api/partnerships', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ company: 'QA Partner Co', email: `qa-partner-r103@gameverse.local`, website: 'https://qa-partner.example', kind: 'html5-games', message: 'End-to-end test of the partnership inquiry form with a realistic message.' }) });
+  const inqRes = await asReq('', '/api/partnerships', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ company: 'QA Partner Co', email: `qa-partner-${Date.now()}@gameverse.local`, website: 'https://qa-partner.example', kind: 'html5-games', message: 'End-to-end test of the partnership inquiry form with a realistic message.' }) });
   ok('partnership inquiry delivered', inqRes.status === 200 && inqRes.json.id > 0);
   const inqList = await asReq(ADMIN_COOKIE, '/api/admin/partnerships');
   ok('admin: inquiry in pipeline', inqList.status === 200 && inqList.json.inquiries.some((i) => i.company === 'QA Partner Co'));
@@ -302,6 +303,34 @@ if (AUTHED && DEV_COOKIE && ADMIN_COOKIE) {
   ok('dev: removed submission gone from dashboard', afterRemove.status === 200 && !afterRemove.json.submissions.some((s) => s.id === subId));
 } else if (AUTHED) {
   console.log('SKIP R103 dev-portal E2E (set TEST_COOKIE_DEV and TEST_COOKIE_ADMIN)');
+}
+
+/* ---------- R104: bundle B locales + C4 public profiles ---------- */
+for (const [code, needle] of [['es', 'Inicio'], ['pt-BR', 'Início'], ['tr', 'Ana sayfa'], ['id', 'Beranda']]) {
+  const lp = await get(`/?lang=${code}`);
+  ok(`locale ${code} renders localized nav`, lp.status === 200 && lp.text.includes(needle));
+}
+const esGame = await get('/games/shadow-dash?lang=es');
+ok('game description localized (es)', esGame.status === 200 && esGame.text.includes('Corre, salta y atraviesa'));
+ok('hreflang carries all bundle-B locales', esGame.text.includes('?lang=es') && esGame.text.includes('?lang=pt-BR') && esGame.text.includes('?lang=tr') && esGame.text.includes('?lang=id'));
+ok('unknown player profile 404s', (await get('/players/definitely-not-a-player-xyz')).status === 404);
+
+if (AUTHED) {
+  const meJ = JSON.parse((await get('/api/profile')).text);
+  ok('profile api exposes profilePublic flag', meJ.user && typeof meJ.user.profilePublic === 'boolean');
+  const myName = meJ.user.username;
+  await post('/api/play-sessions', { slug: 'shadow-dash', score: 9999999, durationSec: 10 });
+  const lbHtml = await get('/leaderboards');
+  ok('leaderboard links to public profiles', lbHtml.text.includes(`/players/${encodeURIComponent(myName)}`));
+  const pubOn = await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ profilePublic: true }) });
+  ok('profile PATCH accepts privacy setting', pubOn.status === 200);
+  const pubPage = await get(`/players/${encodeURIComponent(myName)}`);
+  ok('public profile renders with real stats', pubPage.status === 200 && pubPage.text.includes('data-testid="player-profile"') && pubPage.text.includes('Shadow Dash'));
+  const priv = await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ profilePublic: false }) });
+  ok('profile can go private', priv.status === 200 && (await get(`/players/${encodeURIComponent(myName)}`)).status === 404);
+  await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ profilePublic: true }) });
+  const profHtml = await get('/profile');
+  ok('profile settings show public toggle', profHtml.status === 200 && profHtml.text.includes('data-testid="profile-public-toggle"'));
 }
 
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);

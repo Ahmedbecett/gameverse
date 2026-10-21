@@ -55,7 +55,7 @@ export default async function LeaderboardsPage() {
                     {rows.map((r, i) => (
                       <tr key={`${r.slug}-${i}`}>
                         <td>{i + 1}</td>
-                        <td>{r.username ?? '—'}</td>
+                        <td>{r.username ? <Link className="navlink" href={`/players/${encodeURIComponent(r.username)}`}>{r.username}</Link> : '—'}</td>
                         <td className="font-bold">{r.score}</td>
                       </tr>
                     ))}

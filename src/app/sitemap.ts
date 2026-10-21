@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/seo';
 import { listGames } from '@/lib/games';
+import { q } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,5 +28,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/games/${g.slug}`, lastModified: new Date(g.updated_at || g.created_at), changeFrequency: 'weekly' as const, priority: 0.8 },
     ...(g.game_type !== 'download' ? [{ url: `${site.url}/play/${g.slug}`, lastModified: new Date(g.updated_at || g.created_at), changeFrequency: 'weekly' as const, priority: 0.7 }] : [])
   ]);
-  return [...statics, ...gameUrls];
+  const profiles = await q<{ username: string }>(
+    `SELECT username FROM gameverse.users WHERE profile_public = true AND username IS NOT NULL ORDER BY created_at LIMIT 100`
+  );
+  const profileUrls: MetadataRoute.Sitemap = profiles.map((p) => ({ url: `${site.url}/players/${encodeURIComponent(p.username)}`, changeFrequency: 'weekly' as const, priority: 0.3 }));
+  return [...statics, ...gameUrls, ...profileUrls];
 }

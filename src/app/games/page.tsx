@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { listGames } from '@/lib/games';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
-import { t } from '@/lib/i18n';
+import { t, type Lang } from '@/lib/i18n';
 import { site } from '@/lib/seo';
 import GameCard from '@/components/games/GameCard';
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return { title, alternates: { canonical: '/games' }, robots: { index: true, follow: true } };
 }
 
-const platformChips = (lang: 'en' | 'ar' | 'fr', type: string, active?: string) => (
+const platformChips = (lang: Lang, type: string, active?: string) => (
   <>
     <Link className={`chip ${!active ? 'active' : ''}`} href={`/games?type=${type}`}>{t(lang, 'chip_all')}</Link>
     <Link className={`chip ${active === 'Windows' ? 'active' : ''}`} href={`/games?type=${type}&platform=Windows`}>{t(lang, 'chip_pc')}</Link>

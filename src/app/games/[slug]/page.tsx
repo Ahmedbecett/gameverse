@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGame, relatedGames } from '@/lib/games';
-import { q } from '@/lib/db';
+import { q, one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
+import { cookies } from 'next/headers';
+import { isLang } from '@/lib/i18n';
 import { t } from '@/lib/i18n';
 import { site, videoGameJsonLd, langAlternates } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
@@ -18,6 +20,10 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const g = await getGame(slug);
+  const langRaw = (await cookies()).get('gv_lang')?.value;
+  const mLang = isLang(langRaw) ? langRaw : 'en';
+  const mLoc = g && mLang !== 'en' ? await one<{ description: string }>(`SELECT description FROM gameverse.games_i18n WHERE game_id = $1 AND lang = $2`, [g.id, mLang]) : null;
+  if (g && mLoc?.description) (g as { description: string }).description = mLoc.description;
   if (!g || g.status !== 'published') return { robots: { index: false, follow: false } };
   return {
     title: g.title,
@@ -41,6 +47,9 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const g = await getGame(slug);
   if (!g || g.status !== 'published') notFound();
   const { lang } = await prefs();
+  const loc = lang !== 'en' ? await one<{ description: string; long_description: string }>(`SELECT description, long_description FROM gameverse.games_i18n WHERE game_id = $1 AND lang = $2`, [g.id, lang]) : null;
+  const desc = loc?.description || g.description;
+  const longDesc = loc?.long_description || g.long_description || desc;
   const [reviews, related, topWeek] = await Promise.all([
     q<{ username: string | null; rating: number; comment: string; created_at: string }>(
       `SELECT u.username, r.rating, r.comment, r.created_at FROM gameverse.reviews r JOIN gameverse.users u ON u.id = r.user_id WHERE r.game_id = $1 ORDER BY r.created_at DESC LIMIT 20`,
@@ -76,7 +85,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
             {g.rating_avg ? <span className="badge ok">★ {Number(g.rating_avg).toFixed(1)} / 5 ({g.rating_count})</span> : null}
           </div>
           <ShareRow slug={g.slug} title={g.title} lang={lang} />
-          <p className="mut mt-3" style={{ lineHeight: 1.7 }}>{g.description}</p>
+          <p className="mut mt-3" style={{ lineHeight: 1.7 }}>{desc}</p>
 
           {reqList.length > 0 ? (
             <section className="mt-4">
@@ -141,7 +150,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           labels={[t(lang, 'tab_desc'), t(lang, 'tab_info'), t(lang, 'tab_reviews')]}
           panels={[
             <div key="desc">
-              <p style={{ lineHeight: 1.8 }}>{g.long_description || g.description}</p>
+              <p style={{ lineHeight: 1.8 }}>{longDesc}</p>
               {g.instructions ? <p className="mut tiny mt-3"><strong>{t(lang, 'controls')}:</strong> {g.instructions}</p> : null}
               <p className="mut tiny mt-3">{g.source_note}</p>
             </div>,

@@ -1,6 +1,8 @@
-export type Lang = 'en' | 'ar' | 'fr';
-export const LANGS: Lang[] = ['en', 'ar', 'fr'];
-export const isLang = (v: string | undefined | null): v is Lang => v === 'en' || v === 'ar' || v === 'fr';
+import { EXTRA_DICT, type ExtraLang } from './i18n-extra';
+
+export type Lang = 'en' | 'ar' | 'fr' | ExtraLang;
+export const LANGS: Lang[] = ['en', 'ar', 'fr', 'es', 'pt-BR', 'tr', 'id'];
+export const isLang = (v: string | undefined | null): v is Lang => LANGS.includes(v as Lang);
 
 const dict = {
   tagline: { en: 'Your Games. Your World.', ar: 'ألعابك. عالمك.', fr: 'Vos jeux. Votre monde.' },
@@ -216,10 +218,22 @@ const dict = {
   filter_sort: { en: 'Sort', ar: 'الترتيب', fr: 'Tri' },
   sort_newest: { en: 'Newest', ar: 'الأحدث', fr: 'Plus récents' },
   sort_plays: { en: 'Most played', ar: 'الأكثر لعباً', fr: 'Les plus joués' },
-  sort_rating: { en: 'Top rated', ar: 'الأعلى تقييماً', fr: 'Mieux notés' }
+  sort_rating: { en: 'Top rated', ar: 'الأعلى تقييماً', fr: 'Mieux notés' },
+  profile_public_label: { en: 'Public player profile (shows username, badges and top scores — never your email)', ar: 'ملف لاعب عام (يعرض الاسم والشارات وأفضل النتائج — لا بريدك أبداً)', fr: 'Profil joueur public (pseudo, badges et meilleurs scores — jamais votre e-mail)' },
+  player_profile: { en: 'Player profile', ar: 'ملف اللاعب', fr: 'Profil du joueur' },
+  joined: { en: 'Joined', ar: 'انضم في', fr: 'Inscrit en' },
+  public_stats_line: { en: 'Real recorded activity', ar: 'نشاط حقيقي مسجل', fr: 'Activité réelle enregistrée' },
+  sessions_played: { en: 'play sessions', ar: 'جلسة لعب', fr: 'sessions de jeu' },
+  games_played: { en: 'games played', ar: 'لعبة مختلفة', fr: 'jeux différents' },
+  reviews_written: { en: 'reviews', ar: 'تقييم', fr: 'avis' },
+  top_scores: { en: 'Best scores', ar: 'أفضل النتائج', fr: 'Meilleurs scores' },
+  profile_not_public: { en: 'This profile is private.', ar: 'هذا الملف خاص.', fr: 'Ce profil est privé.' }
 } as const;
 
 export type DictKey = keyof typeof dict;
 export function t(lang: Lang, key: DictKey): string {
-  return dict[key][lang];
+  const row = dict[key] as unknown as Record<string, string>;
+  if (row[lang]) return row[lang];
+  const extra = (lang === 'es' || lang === 'pt-BR' || lang === 'tr' || lang === 'id') ? EXTRA_DICT[lang] : undefined;
+  return extra?.[key] ?? row.en;
 }
