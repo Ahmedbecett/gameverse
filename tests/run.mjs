@@ -69,7 +69,7 @@ ok('direct artifact buttons present', dl.text.includes('Windows 64 (zip)') && dl
 ok('phone sign-in requires captcha', (await post('/api/auth/phone', { step: 'request', phone: '+213784302071' })).status === 400);
 ok('phone sign-in validates number', (await post('/api/auth/phone', { step: 'request', phone: 'abc', captchaId: 'x', captchaAnswer: 'y' })).status === 400);
 ok('email otp requires captcha', (await post('/api/auth/email', { step: 'request', email: 'player@example.com' })).status === 400);
-ok('email otp validates address', (await post('/api/auth/email', { step: 'request', email: 'not-an-email', captchaId: capJ.id, captchaAnswer: 'ABCD' })).status === 400);
+ok('email otp validates address', (await post('/api/auth/email', { step: 'request', email: 'not-an-email', captchaId: '00000000-0000-4000-8000-000000000000', captchaAnswer: 'ABCD' })).status === 400);
 ok('email otp wrong code 401', (await post('/api/auth/email', { step: 'verify', email: 'player@example.com', code: '000000' })).status === 401);
 const orig = await get('/original-games');
 ok('originals 200 + 4 titles', orig.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => orig.text.includes(t)));
