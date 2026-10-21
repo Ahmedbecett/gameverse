@@ -23,6 +23,19 @@ export default async function AdminDashboard() {
             (SELECT count(*) FROM gameverse.downloads d WHERE d.game_id=g.id)::int AS downloads
        FROM gameverse.games g ORDER BY sessions DESC LIMIT 12`
   );
+  /* R101-A4: real self-hosted traffic (pageviews beacon), last 7 days */
+  const traffic = await one(
+    `SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS week
+       FROM gameverse.pageviews`
+  );
+  const topCountries = await q<{ country: string | null; n: number }>(
+    `SELECT country, count(*)::int AS n FROM gameverse.pageviews
+      WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 6`
+  );
+  const topPaths = await q<{ path: string; n: number }>(
+    `SELECT path, count(*)::int AS n FROM gameverse.pageviews
+      WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`
+  );
   const cards = [
     ['Published games', totals?.published_games], ['Pending (draft/review)', totals?.pending_games],
     ['Play sessions', totals?.play_sessions], ['Download clicks', totals?.downloads],
@@ -51,6 +64,27 @@ export default async function AdminDashboard() {
           ))}
         </tbody>
       </table>
+      <h2 className="mt-8 text-lg font-bold">Traffic (self-hosted, last 7 days)</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="panel p-4">
+          <p className="mut tiny">Pageviews (7d / all-time)</p>
+          <p className="text-2xl font-extrabold" style={{ color: 'var(--electric)' }}>{traffic?.week ?? 0} / {traffic?.total ?? 0}</p>
+        </div>
+        <div className="panel p-4">
+          <p className="mut tiny">Top countries (7d)</p>
+          <p className="mt-1 text-sm font-bold">
+            {topCountries.length === 0 ? 'No data yet' : topCountries.map((c) => `${c.country ?? '??'} ${c.n}`).join(' · ')}
+          </p>
+        </div>
+      </div>
+      <table className="table mt-3">
+        <thead><tr><th>Path</th><th>Views (7d)</th></tr></thead>
+        <tbody>
+          {topPaths.map((p) => (<tr key={p.path}><td>{p.path}</td><td>{p.n}</td></tr>))}
+          {topPaths.length === 0 ? <tr><td colSpan={2}>No pageviews recorded yet.</td></tr> : null}
+        </tbody>
+      </table>
+      <p className="mut tiny mt-3">Traffic figures come from our own first-party beacon — no third-party analytics, no invented numbers.</p>
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
+import { redirect } from 'next/navigation';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import AuthPanel from '@/components/auth/AuthPanel';
 import AccountDelete from '@/components/profile/AccountDelete';
 import SettingsPanel from '@/components/profile/SettingsPanel';
 
@@ -15,17 +15,7 @@ export const metadata: Metadata = { title: 'Profile', robots: { index: false, fo
 export default async function ProfilePage() {
   const { lang } = await prefs();
   const user = await currentUser();
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <div className="panel p-6">
-          <h1 className="text-xl font-extrabold">{t(lang, 'nav_profile')}</h1>
-          <p className="mut tiny mt-2">{t(lang, 'sign_in_hint')}</p>
-          <div className="mt-4"><AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), orMail: t(lang, 'email_or'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), hint: t(lang, 'captcha_hint') }} /></div>
-        </div>
-      </div>
-    );
-  }
+  if (!user) redirect('/login');
   const [favorites, reviews, sessions, downloads] = await Promise.all([
     q<{ id: number; title: string; slug: string; cover_image: string; platforms: string[] }>(`SELECT g.id, g.title, g.slug, g.cover_image, g.platforms FROM gameverse.favorites f JOIN gameverse.games g ON g.id = f.game_id WHERE f.user_id = $1 ORDER BY f.created_at DESC`, [user.id]),
     q<{ title: string; slug: string; rating: number; comment: string }>(`SELECT g.title, g.slug, r.rating, r.comment FROM gameverse.reviews r JOIN gameverse.games g ON g.id = r.game_id WHERE r.user_id = $1 ORDER BY r.created_at DESC`, [user.id]),

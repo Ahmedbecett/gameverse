@@ -1,95 +1,50 @@
 'use client';
 import { useCallback, useState } from 'react';
-import { googleIdToken } from '@/lib/firebase-client';
 import CaptchaBox from './CaptchaBox';
 
-/* Entry choices exactly as the owner's mockup: Google/Gmail or phone code (Brevo SMS),
-   both behind the server-verified robot check. */
-export default function AuthPanel({ labels }: { labels: { google: string; captcha: string; phone: string; send: string; verify: string; or: string; orMail: string; mail: string; mailSend: string; hint: string } }) {
+/* Owner directive: player entry is Gmail-only via Brevo email codes — no phone, no Google.
+   Robot check first, then a 6-digit code proves inbox ownership. */
+export default function AuthPanel({ labels }: { labels: { captcha: string; mail: string; mailSend: string; verify: string; hint: string; back: string } }) {
   const [cap, setCap] = useState<{ id: string; answer: string }>({ id: '', answer: '' });
   const onValid = useCallback((id: string, answer: string) => setCap({ id, answer }), []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [phoneStep, setPhoneStep] = useState<1 | 2>(1);
-  const [phone, setPhone] = useState('');
-  const [code, setCode] = useState('');
-  const [mailStep, setMailStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2>(1);
   const [mail, setMail] = useState('');
-  const [mailCode, setMailCode] = useState('');
+  const [code, setCode] = useState('');
 
   const ready = cap.id !== '' && cap.answer.trim().length >= 4;
-
-  const google = async () => {
-    setBusy(true); setErr('');
-    try {
-      const { token, name, photo } = await googleIdToken();
-      const r = await fetch('/api/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: token, name, photo, captchaId: cap.id, captchaAnswer: cap.answer }) });
-      if (r.ok) window.location.reload();
-      else setErr((await r.json().catch(() => ({})))?.error ?? 'Sign-in failed');
-    } catch { setErr('Google sign-in could not complete (popup blocked or network).'); }
-    finally { setBusy(false); }
-  };
-
-  const phoneRequest = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setErr('');
-    const r = await fetch('/api/auth/phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'request', phone, captchaId: cap.id, captchaAnswer: cap.answer }) });
-    const j = await r.json().catch(() => ({}));
-    setBusy(false);
-    if (r.ok) setPhoneStep(2);
-    else setErr(j.error ?? 'Error');
-  };
-  const phoneVerify = async (e: React.FormEvent) => {
-    e.preventDefault(); setBusy(true); setErr('');
-    const r = await fetch('/api/auth/phone', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'verify', phone, code }) });
-    const j = await r.json().catch(() => ({}));
-    setBusy(false);
-    if (r.ok) window.location.reload();
-    else setErr(j.error ?? 'Error');
-  };
 
   const mailRequest = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
     const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'request', email: mail, captchaId: cap.id, captchaAnswer: cap.answer }) });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (r.ok) setMailStep(2);
+    if (r.ok) setStep(2);
     else setErr(j.error ?? 'Error');
   };
   const mailVerify = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setErr('');
-    const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'verify', email: mail, code: mailCode }) });
+    const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'verify', email: mail, code }) });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (r.ok) window.location.reload();
+    if (r.ok) window.location.href = '/';
     else setErr(j.error ?? 'Error');
   };
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" data-testid="email-only-gate">
       <CaptchaBox label={labels.captcha} onValid={onValid} />
-      <button className="btn" disabled={busy || !ready} onClick={google}>{busy ? '…' : labels.google}</button>
-      <p className="mut tiny" style={{ textAlign: 'center' }}>{labels.or}</p>
-      {phoneStep === 1 ? (
-        <form className="flex flex-wrap gap-2" onSubmit={phoneRequest}>
-          <input className="input" style={{ flex: 1, minWidth: 170 }} type="tel" inputMode="tel" placeholder="+213…" value={phone} onChange={(e) => setPhone(e.target.value)} aria-label={labels.phone} required />
-          <button className="btn ghost" disabled={busy || !ready} type="submit">{labels.send}</button>
-        </form>
-      ) : (
-        <form className="flex flex-wrap gap-2" onSubmit={phoneVerify}>
-          <input className="input" style={{ width: 120 }} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="______" value={code} onChange={(e) => setCode(e.target.value)} aria-label={labels.verify} required />
-          <button className="btn ghost" disabled={busy} type="submit">{labels.verify}</button>
-        </form>
-      )}
-      <p className="mut tiny" style={{ textAlign: 'center' }}>{labels.orMail}</p>
-      {mailStep === 1 ? (
+      {step === 1 ? (
         <form className="flex flex-wrap gap-2" onSubmit={mailRequest}>
-          <input className="input" style={{ flex: 1, minWidth: 170 }} type="email" placeholder="you@email.com" value={mail} onChange={(e) => setMail(e.target.value)} aria-label={labels.mail} required />
-          <button className="btn ghost" disabled={busy || !ready} type="submit">{labels.mailSend}</button>
+          <input className="input" style={{ flex: 1, minWidth: 190 }} type="email" placeholder="your.name@gmail.com" value={mail} onChange={(e) => setMail(e.target.value)} aria-label={labels.mail} required />
+          <button className="btn" disabled={busy || !ready} type="submit">{busy ? '…' : labels.mailSend}</button>
         </form>
       ) : (
         <form className="flex flex-wrap gap-2" onSubmit={mailVerify}>
-          <input className="input" style={{ width: 120 }} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="______" value={mailCode} onChange={(e) => setMailCode(e.target.value)} aria-label={labels.verify} required />
-          <button className="btn ghost" disabled={busy} type="submit">{labels.verify}</button>
+          <input className="input" style={{ width: 130 }} inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="______" value={code} onChange={(e) => setCode(e.target.value)} aria-label={labels.verify} required />
+          <button className="btn" disabled={busy} type="submit">{busy ? '…' : labels.verify}</button>
+          <button className="btn ghost" type="button" onClick={() => setStep(1)}>{labels.back}</button>
         </form>
       )}
       {!ready ? <p className="mut tiny">{labels.hint}</p> : null}

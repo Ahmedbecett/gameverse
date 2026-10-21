@@ -5,11 +5,12 @@ import { getGame, relatedGames } from '@/lib/games';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, videoGameJsonLd } from '@/lib/seo';
+import { site, videoGameJsonLd, langAlternates } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import GameCard from '@/components/games/GameCard';
 import GameActions from '@/components/games/GameActions';
 import GameTabs from '@/components/games/GameTabs';
+import ShareRow from '@/components/games/ShareRow';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,12 +21,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: g.title,
     description: g.description,
-    alternates: { canonical: `/games/${g.slug}` },
-    openGraph: { title: g.title, description: g.description, url: `${site.url}/games/${g.slug}`, type: 'website' }
+    alternates: { canonical: `/games/${g.slug}`, languages: langAlternates(`/games/${g.slug}`) },
+    openGraph: {
+      title: g.title, description: g.description, url: `${site.url}/games/${g.slug}`, type: 'website',
+      images: [{ url: coverUrl(g.cover_image), width: 1280, height: 720, alt: `${g.title} cover art` }]
+    },
+    twitter: { card: 'summary_large_image', title: g.title, description: g.description, images: [coverUrl(g.cover_image)] }
   };
 }
 
 const fmtBytes = (n: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '');
+const coverUrl = (cover: string) => (cover.startsWith('http') ? cover : `${site.url}${cover}`);
 
 /* Mockup game-detail screen: cover left, title/badges/version/requirements + big action
    right, then description/info/reviews tabs and a similar-games row. */
@@ -34,12 +40,18 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   const g = await getGame(slug);
   if (!g || g.status !== 'published') notFound();
   const { lang } = await prefs();
-  const [reviews, related] = await Promise.all([
+  const [reviews, related, topWeek] = await Promise.all([
     q<{ username: string | null; rating: number; comment: string; created_at: string }>(
       `SELECT u.username, r.rating, r.comment, r.created_at FROM gameverse.reviews r JOIN gameverse.users u ON u.id = r.user_id WHERE r.game_id = $1 ORDER BY r.created_at DESC LIMIT 20`,
       [g.id]
     ),
-    relatedGames(g)
+    relatedGames(g),
+    q<{ username: string | null; score: number }>(
+      `SELECT u.username, p.score FROM gameverse.play_sessions p LEFT JOIN gameverse.users u ON u.id = p.user_id
+        WHERE p.game_id = $1 AND p.score IS NOT NULL AND p.completed_at > now() - interval '7 days'
+        ORDER BY p.score DESC LIMIT 5`,
+      [g.id]
+    )
   ]);
   const plays = Number(g.play_count ?? 0);
   const reqList = (g.requirements ?? '').split(/[,;\n·]/).map((r) => r.trim()).filter(Boolean);
@@ -61,6 +73,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
             {g.version ? <span className="badge">{t(lang, 'version')} {g.version}</span> : null}
             {g.rating_avg ? <span className="badge ok">★ {Number(g.rating_avg).toFixed(1)} / 5 ({g.rating_count})</span> : null}
           </div>
+          <ShareRow slug={g.slug} title={g.title} lang={lang} />
           <p className="mut mt-3" style={{ lineHeight: 1.7 }}>{g.description}</p>
 
           {reqList.length > 0 ? (
@@ -101,6 +114,25 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           </table>
         </div>
       </div>
+
+      {g.game_type !== 'download' ? (
+        <section className="panel p-4 mt-8">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">{t(lang, 'top_players')}</h2>
+            <Link className="tiny no-underline" style={{ color: 'var(--electric)' }} href="/leaderboards">{t(lang, 'lead_title')} →</Link>
+          </div>
+          {topWeek.length === 0 ? <p className="mut tiny mt-2">{t(lang, 'no_scores')}</p> : (
+            <table className="table mt-2">
+              <thead><tr><th>#</th><th>{t(lang, 'player')}</th><th>{t(lang, 'score')}</th></tr></thead>
+              <tbody>
+                {topWeek.map((r, i) => (
+                  <tr key={i}><td>{i + 1}</td><td>{r.username ?? '—'}</td><td className="font-bold">{r.score}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      ) : null}
 
       <section className="mt-10">
         <GameTabs

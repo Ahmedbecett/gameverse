@@ -17,6 +17,7 @@ export async function POST(req: NextRequest) {
   const step = String(body.step ?? 'request');
   const email = String(body.email ?? '').trim().toLowerCase();
   if (!emailSchema.safeParse(email).success) return NextResponse.json({ error: 'Invalid email address.' }, { status: 400 });
+  if (!email.endsWith('@gmail.com')) return NextResponse.json({ error: 'Registration is Gmail-only — please use your Gmail address.' }, { status: 400 });
 
   if (step === 'request') {
     if (!(await consumeCaptcha(String(body.captchaId ?? ''), String(body.captchaAnswer ?? '')))) {

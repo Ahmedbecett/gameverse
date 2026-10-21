@@ -29,6 +29,13 @@ export default async function Footer() {
               style={{ width: 36, height: 36, borderRadius: 10 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg>
             </a>
+            <a className="panel flex items-center justify-center no-underline" href="https://t.me/GameVerseGames" rel="noopener" aria-label="Telegram — GameVerse | Play More"
+              style={{ width: 36, height: 36, borderRadius: 10 }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" fill="#229ED9" />
+                <path d="M17.3 7.3 15.9 15c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.3-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9l11.4-4.4c.5-.2 1 .1.8 1.2z" fill="#fff" />
+              </svg>
+            </a>
           </div>
         </div>
         <nav className="flex flex-col gap-2" aria-label={t(lang, 'quick_links')}>
@@ -37,6 +44,7 @@ export default async function Footer() {
           <Link className="navlink" href="/games?type=play">{t(lang, 'live_panel')}</Link>
           <Link className="navlink" href="/downloads">{t(lang, 'dl_panel')}</Link>
           <Link className="navlink" href="/original-games">{t(lang, 'originals_title')}</Link>
+          <Link className="navlink" href="/leaderboards">{t(lang, 'nav_lead')}</Link>
           <Link className="navlink" href="/categories">{t(lang, 'categories')}</Link>
           <Link className="navlink" href="/news">{t(lang, 'nav_news')}</Link>
         </nav>
@@ -47,6 +55,7 @@ export default async function Footer() {
           <Link className="navlink" href="/support#report">{t(lang, 'help_report')}</Link>
           <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a>
           <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
+          <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram — GameVerse | Play More</a>
         </nav>
         <nav className="flex flex-col gap-2" aria-label={t(lang, 'legal_col')}>
           <p className="font-bold" style={{ fontSize: 13 }}>{t(lang, 'legal_col')}</p>

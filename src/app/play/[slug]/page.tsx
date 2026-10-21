@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGame } from '@/lib/games';
+import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
@@ -25,15 +26,15 @@ const fmtBytes = (n: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '
    "game info" rows and a controls keycap panel. */
 export default async function PlayPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const user = await currentUser();
   const g = await getGame(slug);
   if (!g || g.status !== 'published' || g.game_type === 'download') notFound();
   const { lang } = await prefs();
-  const user = await currentUser();
   const labels = {
     score: t(lang, 'score'), restart: t(lang, 'restart'), pause: t(lang, 'pause'), fullscreen: t(lang, 'fullscreen'),
-    game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls')
+    game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls'), sound: t(lang, 'sound')
   };
-  const keys = (g.instructions ?? '').split(/[,·;|]/).map((k) => k.trim()).filter(Boolean).slice(0, 10);
+  const keys = (g.instructions ?? '').split(/[,·;|]/).map((k) => k.trim()).filter((k) => k.length > 0 && k.length <= 42).slice(0, 4);
   const plays = Number(g.play_count ?? 0);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -56,12 +57,12 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_300px]">
         <div id="game">
           {!user ? (
-            /* Entry gate: registered account + solved robot check before any game runs. */
+            /* Owner rule: browsing is public, playing is not — Gmail code gate before any engine runs. */
             <div className="panel glow mx-auto max-w-md p-6" data-testid="play-gate">
               <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
               <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
               <div className="mt-4">
-                <AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), orMail: t(lang, 'email_or'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), hint: t(lang, 'captcha_hint') }} />
+                <AuthPanel labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
               </div>
             </div>
           ) : g.play_kind === 'original' && g.engine ? (

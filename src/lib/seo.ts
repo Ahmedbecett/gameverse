@@ -6,6 +6,12 @@ export const site = {
   locale: 'en_US'
 };
 
+/* hreflang alternates for the cookie+query locale system (R101-A2):
+   clean URL = English (x-default), ?lang=xx = other locales. */
+export function langAlternates(path: string): Record<string, string> {
+  return { 'x-default': path, en: path, ar: `${path}?lang=ar`, fr: `${path}?lang=fr` };
+}
+
 export function websiteJsonLd() {
   return {
     '@context': 'https://schema.org',

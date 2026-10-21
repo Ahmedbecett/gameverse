@@ -7,6 +7,7 @@ export const limits = {
   playSession: (ip: string) => rateLimit(`play:${ip}`, 120, 3600),
   downloadLog: (ip: string) => rateLimit(`dl:${ip}`, 60, 3600),
   review: (ip: string) => rateLimit(`rev:${ip}`, 10, 3600),
+  pageview: (ip: string) => rateLimit(`pv:${ip}`, 240, 3600),
   report: (ip: string) => rateLimit(`rep:${ip}`, 10, 3600),
   support: (email: string) => rateLimit(`sup:${email}`, 5, 3600),
   supportIp: (ip: string) => rateLimit(`supip:${ip}`, 10, 3600),

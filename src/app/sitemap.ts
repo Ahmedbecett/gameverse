@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/original-games`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${site.url}/categories`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${site.url}/news`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${site.url}/leaderboards`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${site.url}/support`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${site.url}/copyright`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
@@ -20,8 +21,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/partners`, changeFrequency: 'monthly', priority: 0.4 }
   ];
   const gameUrls: MetadataRoute.Sitemap = games.flatMap((g) => [
-    { url: `${site.url}/games/${g.slug}`, changeFrequency: 'weekly' as const, priority: 0.8 },
-    ...(g.game_type !== 'download' ? [{ url: `${site.url}/play/${g.slug}`, changeFrequency: 'weekly' as const, priority: 0.7 }] : [])
+    { url: `${site.url}/games/${g.slug}`, lastModified: new Date(g.updated_at || g.created_at), changeFrequency: 'weekly' as const, priority: 0.8 },
+    ...(g.game_type !== 'download' ? [{ url: `${site.url}/play/${g.slug}`, lastModified: new Date(g.updated_at || g.created_at), changeFrequency: 'weekly' as const, priority: 0.7 }] : [])
   ]);
   return [...statics, ...gameUrls];
 }

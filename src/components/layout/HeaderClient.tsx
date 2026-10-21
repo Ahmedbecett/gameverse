@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { googleIdToken } from '@/lib/firebase-client';
 import type { Lang } from '@/lib/i18n';
 
 type Props = {
@@ -18,7 +17,6 @@ function setCookie(name: string, value: string) {
 export default function HeaderClient({ lang, user, labels }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
   const [theme, setTheme] = useState<'dark' | 'light'>(typeof document === 'undefined' ? 'dark' : (document.documentElement.dataset.theme as 'dark' | 'light') ?? 'dark');
 
@@ -30,16 +28,6 @@ export default function HeaderClient({ lang, user, labels }: Props) {
     setTheme(next);
   };
 
-  const signIn = async () => {
-    setBusy(true);
-    try {
-      const { token, name, photo } = await googleIdToken();
-      const r = await fetch('/api/auth/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: token, name, photo }) });
-      if (r.ok) window.location.reload();
-      else alert((await r.json().catch(() => ({})))?.error ?? 'Sign-in failed');
-    } catch { alert('Google sign-in could not complete (popup blocked or network).'); }
-    finally { setBusy(false); }
-  };
   const signOut = async () => {
     await fetch('/api/auth/session', { method: 'DELETE' });
     window.location.reload();
@@ -74,7 +62,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
             <button className="btn ghost small" onClick={signOut}>{labels.signOut}</button>
           </>
         ) : (
-          <button className="btn small" disabled={busy} onClick={signIn}>{busy ? '…' : labels.signIn}</button>
+          <Link className="btn small" href="/login">{labels.signIn}</Link>
         )}
       </div>
 
@@ -98,7 +86,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
               <button className="btn ghost small" onClick={signOut}>{labels.signOut}</button>
             </>
           ) : (
-            <button className="btn small" disabled={busy} onClick={signIn}>{labels.signIn}</button>
+            <Link className="btn small" href="/login">{labels.signIn}</Link>
           )}
         </div>
       ) : null}

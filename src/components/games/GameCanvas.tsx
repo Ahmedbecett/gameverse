@@ -1,15 +1,19 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { EngineHandle, EngineModule } from '@/games/engine-types';
+import { audio } from '@/games/fx';
 
 const MODULES: Record<string, () => Promise<EngineModule>> = {
   'memory-grid': () => import('@/games/engines/memory-grid').then((m) => m.default),
   numfuse: () => import('@/games/engines/numfuse').then((m) => m.default),
   'pixel-trail': () => import('@/games/engines/pixel-trail').then((m) => m.default),
-  'neon-lane': () => import('@/games/engines/neon-lane').then((m) => m.default)
+  'neon-lane': () => import('@/games/engines/neon-lane').then((m) => m.default),
+  'shadow-dash': () => import('@/games/engines/shadow-dash').then((m) => m.default),
+  'jewel-quest': () => import('@/games/engines/jewel-quest').then((m) => m.default),
+  'nitro-street': () => import('@/games/engines/nitro-street').then((m) => m.default)
 };
 
-type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string };
+type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string };
 
 export default function GameCanvas({ engineKey, slug, instructions, labels, touch }: {
   engineKey: string; slug: string; instructions: string; labels: Labels; touch: boolean;
@@ -18,6 +22,8 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
   const handleRef = useRef<EngineHandle | null>(null);
   const [score, setScore] = useState(0);
   const [ended, setEnded] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(audio.isMuted());
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const startedAt = useRef<number>(Date.now());
 
@@ -60,6 +66,16 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
         <p className="font-bold" style={{ fontSize: 15 }}>{labels.score}: <span data-testid="live-score">{score}</span></p>
         <div className="flex gap-2">
           <button className="btn small green" onClick={restart}>{labels.restart}</button>
+          <button className="btn ghost small" aria-pressed={paused} onClick={() => { handleRef.current?.pause?.(); setPaused((p) => !p); }}>
+            {paused ? '▶' : '❚❚'} {labels.pause}
+          </button>
+          <button className="btn ghost small" aria-pressed={muted} aria-label={labels.sound} onClick={() => setMuted(audio.toggle())}>
+            {muted ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="m22 9-6 6M16 9l6 6" /></svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+            )}
+          </button>
           <button className="btn ghost small" onClick={() => { const c = canvasRef.current; if (c) { if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined); else c.requestFullscreen?.().catch(() => undefined); } }}>
             {labels.fullscreen}
           </button>

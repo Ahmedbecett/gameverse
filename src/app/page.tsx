@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { listGames, homeStats } from '@/lib/games';
+import { listGames, homeStats, getGame } from '@/lib/games';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
@@ -22,7 +22,10 @@ export default async function Home() {
     listGames({ type: 'play', sort: 'plays', limit: 4 })
   ]);
   const both = await listGames({ type: 'both', limit: 6 });
-  const dlRows = [...downloads, ...both.filter((b) => !downloads.some((d) => d.id === b.id))].slice(0, 6);
+  let dlRows = [...downloads, ...both.filter((b) => !downloads.some((d) => d.id === b.id))].slice(0, 6);
+  // Flagship open-source title always featured in the home download row (curated, real row).
+  const flagship = await getGame('mindustry');
+  if (flagship && !dlRows.some((g) => g.id === flagship.id)) dlRows[dlRows.length - 1] = flagship;
   const cats = await q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name LIMIT 8`);
   const stats = await homeStats();
 

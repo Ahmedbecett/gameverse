@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cookies, headers } from 'next/headers';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -6,6 +7,8 @@ import { site, websiteJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
 import { prefs } from '@/lib/prefs';
+import ConsentBanner from '@/components/consent/ConsentBanner';
+import PageBeacon from '@/components/layout/PageBeacon';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -20,9 +23,23 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { lang, theme } = await prefs();
   const adsOn = process.env.ADS_ENABLED === '1' && Boolean(process.env.ADSENSE_PUBLISHER);
+  /* R101-A1 — Google Consent Mode v2: EEA/UK visitors without a saved choice get
+     denied-by-default signals + a banner; everyone else (or a saved choice) resolves
+     immediately. The stub runs before the AdSense script in document order. */
+  const EEA = new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'GB', 'CH']);
+  const country = ((await headers()).get('x-vercel-ip-country') ?? '').toUpperCase();
+  const saved = (await cookies()).get('gv_consent')?.value;
+  const needChoice = EEA.has(country) && saved !== 'granted' && saved !== 'denied';
+  const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
+  const cstate = granted ? 'granted' : 'denied';
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'${cstate}',analytics_storage:'${cstate}',ad_user_data:'${cstate}',ad_personalization:'${cstate}',wait_for_update:400});`
+          }}
+        />
         {/* Official AdSense ownership snippet — hoisted by React 19 into every <head> for crawler verification.
             Renders no ad by itself; units stay locked behind env keys until Google approval. */}
         {adsOn ? <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.ADSENSE_PUBLISHER}`} crossOrigin="anonymous" /> : null}
@@ -32,6 +49,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AdSlot slot="footer" />
         <Footer />
         <JsonLd data={websiteJsonLd()} />
+        {needChoice ? <ConsentBanner lang={lang} /> : null}
+        <PageBeacon />
       </body>
     </html>
   );

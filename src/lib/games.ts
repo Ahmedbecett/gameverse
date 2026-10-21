@@ -7,7 +7,7 @@ export type GameRow = {
   download_url: string | null; download_assets: { label: string; url: string; size_bytes?: number }[];
   cover_image: string; developer: string; publisher: string; permission_proof: string; license_type: string; source_note: string; version: string;
   file_size_bytes: number | null; released_at: string | null; requirements: string; instructions: string;
-  status: string; link_status: string; link_checked_at: string | null; created_at: string;
+  status: string; link_status: string; link_checked_at: string | null; created_at: string; updated_at: string;
   play_count: string; rating_avg: string | null; rating_count: string | null;
 };
 

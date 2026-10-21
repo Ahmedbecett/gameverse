@@ -2,12 +2,25 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 /* Server-side gate: anonymous visitors get a clean 307 to the sign-in gate.
-   Admin pages still re-verify the session AND the admin role server-side. */
+   Admin pages still re-verify the session AND the admin role server-side.
+   R101-A2: ?lang=xx sets the locale cookie so hreflang URLs render that locale. */
 export function middleware(req: NextRequest) {
-  if (!req.cookies.has('gv_session')) {
-    return NextResponse.redirect(new URL('/admin', req.url), 307);
+  const path = req.nextUrl.pathname;
+  if (path === '/admin' || path.startsWith('/admin/')) {
+    if (!req.cookies.has('gv_session')) {
+      return NextResponse.redirect(new URL('/admin', req.url), 307);
+    }
+    return NextResponse.next();
+  }
+  const lang = req.nextUrl.searchParams.get('lang');
+  if (lang === 'en' || lang === 'ar' || lang === 'fr') {
+    const res = NextResponse.next();
+    res.cookies.set('gv_lang', lang, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
+    return res;
   }
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/admin/:path+'] };
+export const config = {
+  matcher: ['/admin', '/admin/:path*', '/((?!_next/static|_next/image|favicon.ico|covers|ads.txt|.*\\.(?:png|jpe?g|svg|webp|ico|txt|xml|js|css|map|woff2?)).*)']
+};
