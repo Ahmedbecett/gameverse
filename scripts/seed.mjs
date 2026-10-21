@@ -53,7 +53,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine, art and sounds are original.',
     instructions: 'Tap or click two cards to flip them. Match all pairs. Fewer moves = higher score. Works with mouse and touch.',
-    cover_image: '/covers/memory-grid.svg'
+    cover_image: '/covers/memory-grid.png'
   },
   {
     slug: 'numfuse', title: 'NumFuse', category: 'puzzle',
@@ -63,7 +63,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Original implementation and artwork.',
     instructions: 'Swipe or use arrow keys to slide all tiles. Equal tiles merge into their sum. Reach 2048 to win.',
-    cover_image: '/covers/numfuse.svg'
+    cover_image: '/covers/numfuse.png'
   },
   {
     slug: 'pixel-trail', title: 'Pixel Trail', category: 'adventure',
@@ -73,7 +73,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine and level design are original.',
     instructions: 'Arrow keys / A-D to run, Space or W or on-screen button to jump. On touch screens use the on-screen controls. Collect all cores to open the portal.',
-    cover_image: '/covers/pixel-trail.svg'
+    cover_image: '/covers/pixel-trail.png'
   },
   {
     slug: 'neon-lane', title: 'Neon Lane', category: 'racing',
@@ -83,7 +83,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine and artwork are original.',
     instructions: 'Left/Right arrows or A/D to steer; on touch, tap the left or right half of the play area. Avoid traffic; speed increases over time.',
-    cover_image: '/covers/neon-lane.svg'
+    cover_image: '/covers/neon-lane.png'
   },
   {
     slug: 'mindustry', title: 'Mindustry', category: 'strategy',
@@ -98,7 +98,7 @@ const games = [
     source_note: 'Official GitHub release v160.7 (published 2026-10-08). We link the official artifact only; nothing is re-hosted.',
     version: 'v160.7', file_size_bytes: 88677884, released_at: '2026-10-08T00:20:39Z',
     requirements: 'Java 8+ runtime. 2 GB RAM recommended.',
-    cover_image: '/covers/mindustry.svg'
+    cover_image: '/covers/mindustry.jpg'
   },
   {
     slug: 'unciv', title: 'Unciv', category: 'strategy',
@@ -114,7 +114,7 @@ const games = [
     source_note: 'Official GitHub release 4.22.12 (published 2026-10-18). Official artifacts only; nothing re-hosted.',
     version: '4.22.12', file_size_bytes: 104808662, released_at: '2026-10-18T14:39:16Z',
     requirements: 'Desktop: Java 8+. Android 5.0+. 1 GB RAM.',
-    cover_image: '/covers/unciv.svg'
+    cover_image: '/covers/unciv.jpg'
   },
   {
     slug: 'shattered-pixel-dungeon', title: 'Shattered Pixel Dungeon', category: 'adventure',
@@ -130,7 +130,7 @@ const games = [
     source_note: 'Official GitHub release v4.0.2 (published 2026-10-07). Official artifacts only; nothing re-hosted.',
     version: 'v4.0.2', file_size_bytes: 108216769, released_at: '2026-10-07T16:13:50Z',
     requirements: 'Desktop: Java 8+. Android 4.4+. 1 GB RAM.',
-    cover_image: '/covers/shattered-pixel-dungeon.svg'
+    cover_image: '/covers/shattered-pixel-dungeon.webp'
   },
   {
     slug: 'supertuxkart', title: 'SuperTuxKart', category: 'racing',
@@ -146,7 +146,7 @@ const games = [
     source_note: 'Official GitHub release 1.5 (published 2025-10-20). Official artifacts only; nothing re-hosted.',
     version: '1.5', file_size_bytes: 922430727, released_at: '2025-10-20T16:48:01Z',
     requirements: 'GPU with OpenGL 3.3+. 1 GB RAM. Android 5.0+.',
-    cover_image: '/covers/supertuxkart.svg'
+    cover_image: '/covers/supertuxkart.jpg'
   },
   {
     slug: 'gta-san-andreas', title: 'GTA: San Andreas (official store)', category: 'action',
@@ -158,7 +158,7 @@ const games = [
     developer: 'Rockstar Games', license_type: 'Commercial — official store only',
     source_note: 'Official Rockstar page (verified reachable 2026-10-20). No binaries, keys or modified files are offered here — purchase/download happens on the owner’s official store.',
     version: 'Official store edition', requirements: 'See official store page for platform requirements.',
-    cover_image: '/covers/gta-san-andreas.svg'
+    cover_image: '/covers/gta-san-andreas.png'
   },
   {
     slug: 'minecraft', title: 'Minecraft (official site)', category: 'sandbox',
@@ -170,7 +170,7 @@ const games = [
     developer: 'Mojang Studios', license_type: 'Commercial — official store only',
     source_note: 'Official minecraft.net page. Link check from our build sandbox was network-blocked (status left “unchecked”); verify from the admin panel on a normal connection.',
     version: 'Official launcher', requirements: 'See official site for platform requirements.',
-    cover_image: '/covers/minecraft.svg'
+    cover_image: '/covers/minecraft.png'
   },
   {
     slug: 'luanti', title: 'Luanti (formerly Minetest)', category: 'sandbox',
@@ -178,12 +178,15 @@ const games = [
     long_description: 'Luanti is a free, open-source voxel sandbox engine. Build anything, explore infinite worlds, play thousands of community mods and host multiplayer servers. Community-driven since 2010.',
     platforms: ['Windows', 'macOS', 'Linux', 'Android'], game_type: 'download', play_kind: null,
     download_url: 'https://github.com/luanti-org/luanti/releases/tag/5.17.0',
-    download_assets: [],
+    download_assets: [
+      { label: 'Windows 64 (zip)', url: 'https://github.com/luanti-org/luanti/releases/download/5.17.0/luanti-5.17.0-win64.zip', size_bytes: 17539019 },
+      { label: 'Android arm64 (apk)', url: 'https://github.com/luanti-org/luanti/releases/download/5.17.0/luanti-5.17.0-arm64-v8a.apk', size_bytes: 17515108 }
+    ],
     developer: 'Luanti community', license_type: 'LGPL-2.1 (open source)',
     source_note: 'Official GitHub release 5.17.0 (published 2026-08-20, tag page verified). Artifacts are published by the developers on that page; we re-host nothing.',
-    version: '5.17.0', released_at: '2026-08-20T17:45:51Z',
+    version: '5.17.0', file_size_bytes: 17539019, released_at: '2026-08-20T17:45:51Z',
     requirements: 'OpenGL 2.1+. 1 GB RAM. Android 5.0+.',
-    cover_image: '/covers/luanti.svg'
+    cover_image: '/covers/luanti.jpg'
   },
   {
     slug: 'warzone-2100', title: 'Warzone 2100', category: 'strategy',
@@ -191,12 +194,15 @@ const games = [
     long_description: 'Warzone 2100 is a free, open-source real-time strategy game originally released commercially in 1999 and liberated by its developers since. Design your own vehicles, research technologies, and fight in single-player or multiplayer.',
     platforms: ['Windows', 'macOS', 'Linux'], game_type: 'download', play_kind: null,
     download_url: 'https://github.com/Warzone2100/warzone2100/releases/tag/4.7.0',
-    download_assets: [],
+    download_assets: [
+      { label: 'Ubuntu 22.04 64-bit (deb)', url: 'https://github.com/Warzone2100/warzone2100/releases/download/4.7.0/warzone2100_ubuntu22.04_amd64.deb', size_bytes: 393141150 },
+      { label: 'macOS universal (zip)', url: 'https://github.com/Warzone2100/warzone2100/releases/download/4.7.0/warzone2100_macOS_universal.zip', size_bytes: 1118311765 }
+    ],
     developer: 'Warzone 2100 Project', license_type: 'GPL-2.0 (open source)',
     source_note: 'Official GitHub release 4.7.0 (published 2026-04-07, tag page verified). Official artifacts only; nothing re-hosted.',
-    version: '4.7.0', released_at: '2026-04-07T15:47:54Z',
+    version: '4.7.0', file_size_bytes: 393141150, released_at: '2026-04-07T15:47:54Z',
     requirements: 'OpenGL 2.1+. 1 GB RAM.',
-    cover_image: '/covers/warzone-2100.svg'
+    cover_image: '/covers/warzone-2100.jpg'
   },
   {
     slug: 'openra', title: 'OpenRA', category: 'strategy',
@@ -204,12 +210,15 @@ const games = [
     long_description: 'OpenRA is a free, open-source project that recreates and extends classic real-time-strategy gameplay with modern engines, mod support and online multiplayer. All code is original or freely licensed by its contributors.',
     platforms: ['Windows', 'macOS', 'Linux'], game_type: 'download', play_kind: null,
     download_url: 'https://github.com/OpenRA/OpenRA/releases/tag/release-20250330',
-    download_assets: [],
+    download_assets: [
+      { label: 'Windows 64 installer (exe)', url: 'https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-release-20250330-x64.exe', size_bytes: 61266292 },
+      { label: 'Linux Red Alert (AppImage)', url: 'https://github.com/OpenRA/OpenRA/releases/download/release-20250330/OpenRA-Red-Alert-x86_64.AppImage', size_bytes: 44026360 }
+    ],
     developer: 'OpenRA team', license_type: 'GPL-3.0 (open source)',
     source_note: 'Official GitHub release release-20250330 (published 2025-03-30, tag page verified). Official artifacts only; nothing re-hosted.',
-    version: 'release-20250330', released_at: '2025-03-30T17:36:43Z',
+    version: 'release-20250330', file_size_bytes: 61266292, released_at: '2025-03-30T17:36:43Z',
     requirements: '.NET runtime bundled. 2 GB RAM.',
-    cover_image: '/covers/openra.svg'
+    cover_image: '/covers/openra.jpg'
   }
 ];
 

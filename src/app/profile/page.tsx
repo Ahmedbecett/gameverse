@@ -4,7 +4,7 @@ import { currentUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import SignInButton from '@/components/auth/SignInButton';
+import AuthPanel from '@/components/auth/AuthPanel';
 import AccountDelete from '@/components/profile/AccountDelete';
 
 export const dynamic = 'force-dynamic';
@@ -19,7 +19,7 @@ export default async function ProfilePage() {
         <div className="panel p-6">
           <h1 className="text-xl font-extrabold">{t(lang, 'nav_profile')}</h1>
           <p className="mut tiny mt-2">{t(lang, 'sign_in_hint')}</p>
-          <div className="mt-4"><SignInButton label={t(lang, 'sign_in_google')} captchaLabel={t(lang, 'captcha_label')} /></div>
+          <div className="mt-4"><AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), hint: t(lang, 'captcha_hint') }} /></div>
         </div>
       </div>
     );

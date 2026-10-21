@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import SignInButton from '@/components/auth/SignInButton';
+import AuthPanel from '@/components/auth/AuthPanel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sign in', robots: { index: false, follow: false } };
@@ -18,7 +18,7 @@ export default async function LoginPage() {
         <h1 className="text-2xl font-extrabold">{t(lang, 'login_title')}</h1>
         <p className="mut tiny mt-2">{t(lang, 'login_sub')}</p>
         <div className="mt-5">
-          <SignInButton label={t(lang, 'sign_in_google')} captchaLabel={t(lang, 'captcha_label')} />
+          <AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), hint: t(lang, 'captcha_hint') }} />
         </div>
         <p className="mut tiny mt-4">{t(lang, 'login_note')}</p>
       </div>

@@ -12,19 +12,20 @@ export function isAdminEmail(email: string): boolean {
   return Boolean(admin) && email.toLowerCase().trim() === admin;
 }
 
-/* Upserts the Firebase-authenticated player and returns their row. Role is granted
+/* Upserts the authenticated player and returns their row. Role is granted
    server-side only: admin iff the email equals ADMIN_EMAIL. */
-export async function upsertUser(email: string, displayName?: string, avatar?: string): Promise<SessionUser> {
+export async function upsertUser(email: string, displayName?: string, avatar?: string, phone?: string): Promise<SessionUser> {
   const role = isAdminEmail(email) ? 'admin' : 'user';
   const row = await one<SessionUser>(
-    `INSERT INTO gameverse.users (email, username, avatar, role)
-     VALUES ($1, $2, $3, $4)
+    `INSERT INTO gameverse.users (email, username, avatar, role, phone)
+     VALUES ($1, $2, $3, $4, $5)
      ON CONFLICT (email) DO UPDATE SET
        username = COALESCE(gameverse.users.username, EXCLUDED.username),
        avatar   = COALESCE(EXCLUDED.avatar, gameverse.users.avatar),
+       phone    = COALESCE(EXCLUDED.phone, gameverse.users.phone),
        role     = EXCLUDED.role
      RETURNING id, email, username, role, avatar`,
-    [email.toLowerCase(), displayName ?? email.split('@')[0], avatar ?? null, role]
+    [email.toLowerCase(), displayName ?? email.split('@')[0], avatar ?? null, role, phone ?? null]
   );
   return row!;
 }

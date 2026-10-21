@@ -7,7 +7,7 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { site } from '@/lib/seo';
 import GameCanvas from '@/components/games/GameCanvas';
-import SignInButton from '@/components/auth/SignInButton';
+import AuthPanel from '@/components/auth/AuthPanel';
 import AdSlot from '@/components/ads/AdSlot';
 
 export const dynamic = 'force-dynamic';
@@ -43,7 +43,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
             <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
             <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
             <div className="mt-4">
-              <SignInButton label={t(lang, 'sign_in_google')} captchaLabel={t(lang, 'captcha_label')} />
+              <AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), hint: t(lang, 'captcha_hint') }} />
             </div>
           </div>
         ) : g.play_kind === 'original' && g.engine ? (

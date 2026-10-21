@@ -29,6 +29,14 @@ const search = await get('/games?q=mindustry');
 ok('search finds Mindustry', search.status === 200 && search.text.includes('Mindustry'));
 const empty = await get('/games?q=zzzqqxx');
 ok('empty search state', empty.status === 200 && empty.text.includes('data-testid="empty-results"'));
+const covers1 = await get('/covers/memory-grid.png');
+ok('original cover art served', covers1.status === 200 && covers1.headers.get('content-type')?.includes('image/'));
+const covers2 = await get('/covers/mindustry.jpg');
+ok('oss cover art served', covers2.status === 200 && covers2.headers.get('content-type')?.includes('image/'));
+ok('game cards carry real art', home.text.includes('/covers/memory-grid.png') && home.text.includes('/covers/mindustry.jpg'));
+const sidebar = await get('/games?type=play');
+ok('library sidebar layout', sidebar.status === 200 && sidebar.text.includes('data-testid="games-sidebar"'));
+ok('library live/download split', sidebar.text.includes('Live Play Games') || sidebar.text.includes('ألعاب مباشرة'));
 const racing = await get('/games?category=racing');
 ok('category filter racing', racing.status === 200 && racing.text.includes('SuperTuxKart') && racing.text.includes('Neon Lane'));
 
@@ -57,6 +65,9 @@ ok('action category filter', action.status === 200 && action.text.includes('GTA'
 const sandbox = await get('/games?category=sandbox');
 ok('sandbox category filter', sandbox.status === 200 && sandbox.text.includes('Minecraft') && sandbox.text.includes('Luanti'));
 ok('new oss games in downloads', dl.text.includes('Warzone 2100') && dl.text.includes('OpenRA'));
+ok('direct artifact buttons present', dl.text.includes('Windows 64 (zip)') && dl.text.includes('Windows 64 installer (exe)'));
+ok('phone sign-in requires captcha', (await post('/api/auth/phone', { step: 'request', phone: '+213784302071' })).status === 400);
+ok('phone sign-in validates number', (await post('/api/auth/phone', { step: 'request', phone: 'abc', captchaId: 'x', captchaAnswer: 'y' })).status === 400);
 const orig = await get('/original-games');
 ok('originals 200 + 4 titles', orig.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => orig.text.includes(t)));
 

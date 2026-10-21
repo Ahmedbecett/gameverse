@@ -97,7 +97,19 @@ const dict = {
   view_all: { en: 'View all', ar: 'عرض الكل', fr: 'Tout voir' },
   community_title: { en: 'Join the players community', ar: 'انضم إلى مجتمع اللاعبين', fr: 'Rejoignez la communauté des joueurs' },
   community_sub: { en: 'Save favorites, follow challenges and be part of our community.', ar: 'احفظ ألعابك المفضلة، تابع التحديات، وكن جزءاً من مجتمعنا.', fr: 'Enregistrez vos favoris, suivez les défis et rejoignez notre communauté.' },
-  create_account: { en: 'Create free account', ar: 'إنشاء حساب مجاني', fr: 'Créer un compte gratuit' }
+  create_account: { en: 'Create free account', ar: 'إنشاء حساب مجاني', fr: 'Créer un compte gratuit' },
+  phone_label: { en: 'Phone number', ar: 'رقم الهاتف', fr: 'Numéro de téléphone' },
+  phone_send: { en: 'Send SMS code', ar: 'أرسل رمز SMS', fr: 'Envoyer le code SMS' },
+  phone_verify: { en: 'Verify code', ar: 'تحقق من الرمز', fr: 'Vérifier le code' },
+  phone_or: { en: '— or phone code via SMS —', ar: '— أو رمز عبر SMS —', fr: '— ou code par SMS —' },
+  captcha_hint: { en: 'Solve the code above to enable sign-in.', ar: 'حل الرمز أعلاه لتفعيل تسجيل الدخول.', fr: 'Résolvez le code ci-dessus pour activer la connexion.' },
+  live_tag: { en: 'Live', ar: 'مباشرة', fr: 'En direct' },
+  dl_tag: { en: 'Download', ar: 'تنزيل', fr: 'Téléchargement' },
+  side_home: { en: 'Home', ar: 'الرئيسية', fr: 'Accueil' },
+  side_cats: { en: 'Categories', ar: 'التصنيفات', fr: 'Catégories' },
+  chip_all: { en: 'All', ar: 'الكل', fr: 'Tous' },
+  chip_pc: { en: 'PC', ar: 'كمبيوتر', fr: 'PC' },
+  chip_android: { en: 'Android', ar: 'أندرويد', fr: 'Android' }
 } as const;
 
 export type DictKey = keyof typeof dict;

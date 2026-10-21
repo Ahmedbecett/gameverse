@@ -18,6 +18,7 @@ export default function GameCard({ g, lang }: { g: GameRow; lang: Lang }) {
         </div>
         <p className="mut tiny" style={{ minHeight: 34 }}>{g.description}</p>
         <div className="flex flex-wrap gap-1">
+          <span className={`badge ${g.game_type !== 'download' ? 'ok' : ''}`}>{g.game_type !== 'download' ? t(lang, 'live_tag') : t(lang, 'dl_tag')}</span>
           {g.platforms.slice(0, 3).map((p) => <span key={p} className="badge">{p}</span>)}
           <span className="badge">{plays} {t(lang, 'play_sessions')}</span>
           {g.rating_avg ? <span className="badge ok">★ {Number(g.rating_avg).toFixed(1)} ({g.rating_count})</span> : null}
