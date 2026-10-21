@@ -6,10 +6,12 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import AuthPanel from '@/components/auth/AuthPanel';
 import AccountDelete from '@/components/profile/AccountDelete';
+import SettingsPanel from '@/components/profile/SettingsPanel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Profile', robots: { index: false, follow: false } };
 
+/* Mockup account screen: left menu card (avatar + sections + settings) and row lists on the right. */
 export default async function ProfilePage() {
   const { lang } = await prefs();
   const user = await currentUser();
@@ -25,54 +27,90 @@ export default async function ProfilePage() {
     );
   }
   const [favorites, reviews, sessions, downloads] = await Promise.all([
-    q<{ id: number; title: string; slug: string }>(`SELECT g.id, g.title, g.slug FROM gameverse.favorites f JOIN gameverse.games g ON g.id = f.game_id WHERE f.user_id = $1 ORDER BY f.created_at DESC`, [user.id]),
+    q<{ id: number; title: string; slug: string; cover_image: string; platforms: string[] }>(`SELECT g.id, g.title, g.slug, g.cover_image, g.platforms FROM gameverse.favorites f JOIN gameverse.games g ON g.id = f.game_id WHERE f.user_id = $1 ORDER BY f.created_at DESC`, [user.id]),
     q<{ title: string; slug: string; rating: number; comment: string }>(`SELECT g.title, g.slug, r.rating, r.comment FROM gameverse.reviews r JOIN gameverse.games g ON g.id = r.game_id WHERE r.user_id = $1 ORDER BY r.created_at DESC`, [user.id]),
     q<{ title: string; score: number | null; completed_at: string }>(`SELECT g.title, p.score, p.completed_at FROM gameverse.play_sessions p JOIN gameverse.games g ON g.id = p.game_id WHERE p.user_id = $1 ORDER BY p.started_at DESC LIMIT 30`, [user.id]),
     q<{ title: string; source_url: string; created_at: string }>(`SELECT g.title, d.source_url, d.created_at FROM gameverse.downloads d JOIN gameverse.games g ON g.id = d.game_id WHERE d.user_id = $1 ORDER BY d.created_at DESC LIMIT 30`, [user.id])
   ]);
+  const menu = [
+    { href: '#favorites', label: t(lang, 'favorites'), icon: <path d="M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.5 12 20 12 20z" /> },
+    { href: '#history', label: t(lang, 'play_history'), icon: <path d="M12 7v5l3 3M21 12a9 9 0 1 1-9-9" /> },
+    { href: '#downloads', label: t(lang, 'download_history'), icon: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" /> },
+    { href: '#reviews', label: t(lang, 'my_reviews'), icon: <path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z" /> },
+    { href: '#settings', label: t(lang, 'settings'), icon: <path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" /> },
+    { href: '/privacy', label: t(lang, 'footer_privacy'), icon: <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /> }
+  ];
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <div className="panel flex flex-wrap items-center justify-between gap-4 p-6">
-        <div>
-          <h1 className="text-2xl font-extrabold">{user.username ?? user.email}</h1>
-          <p className="mut tiny">{user.email} · {user.role}</p>
+    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_1fr]">
+      <aside className="panel h-fit p-5" data-testid="profile-side">
+        <div className="flex items-center gap-3">
+          <span className="flex items-center justify-center font-extrabold" style={{ width: 52, height: 52, borderRadius: 999, background: 'linear-gradient(135deg, var(--electric), var(--violet))', color: '#fff', fontSize: 20 }}>
+            {(user.username ?? user.email).slice(0, 1).toUpperCase()}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-extrabold">{user.username ?? user.email}</span>
+            <span className="mut tiny block truncate">{user.email}</span>
+          </span>
         </div>
-        <AccountDelete label={t(lang, 'delete_account')} />
+        <nav className="mt-5 flex flex-col gap-1">
+          {menu.map((m) => (
+            <a key={m.href} className="navlink flex items-center gap-2" href={m.href} style={{ padding: '8px 6px', borderRadius: 8 }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{m.icon}</svg>
+              {m.label}
+            </a>
+          ))}
+        </nav>
+        <div id="settings" className="mt-5 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+          <SettingsPanel lang={lang} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out') }} />
+          <div className="mt-3"><AccountDelete label={t(lang, 'delete_account')} /></div>
+        </div>
+      </aside>
+
+      <div className="flex flex-col gap-6">
+        <section id="favorites" className="panel p-5">
+          <h2 className="text-lg font-bold">{t(lang, 'favorites')}</h2>
+          {favorites.length === 0 ? <p className="mut tiny mt-2">—</p> : (
+            <ul className="mt-3 flex flex-col gap-3">
+              {favorites.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={f.cover_image} alt={`${f.title} cover art`} width={96} height={54} loading="lazy" style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} />
+                  <Link href={`/games/${f.slug}`} className="no-underline" style={{ color: 'var(--text)' }}><strong style={{ fontSize: 14 }}>{f.title}</strong></Link>
+                  <span className="flex gap-1">{f.platforms.slice(0, 2).map((p) => <span key={p} className="badge">{p}</span>)}</span>
+                  <span className="mut ms-auto" aria-hidden="true" style={{ color: 'var(--violet)' }}>♥</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section id="history" className="panel p-5">
+          <h2 className="text-lg font-bold">{t(lang, 'play_history')}</h2>
+          {sessions.length === 0 ? <p className="mut tiny mt-2">—</p> : (
+            <table className="table mt-2"><tbody>
+              {sessions.map((s, i) => <tr key={i}><td>{s.title}</td><td>{s.score ?? '—'}</td><td className="mut tiny">{s.completed_at ? new Date(s.completed_at).toISOString().slice(0, 16).replace('T', ' ') : ''}</td></tr>)}
+            </tbody></table>
+          )}
+        </section>
+
+        <section id="downloads" className="panel p-5">
+          <h2 className="text-lg font-bold">{t(lang, 'download_history')}</h2>
+          {downloads.length === 0 ? <p className="mut tiny mt-2">—</p> : (
+            <table className="table mt-2"><tbody>
+              {downloads.map((d, i) => <tr key={i}><td>{d.title}</td><td className="mut tiny">{d.source_url ? new URL(d.source_url).hostname : ''}</td><td className="mut tiny">{new Date(d.created_at).toISOString().slice(0, 10)}</td></tr>)}
+            </tbody></table>
+          )}
+        </section>
+
+        <section id="reviews" className="panel p-5">
+          <h2 className="text-lg font-bold">{t(lang, 'my_reviews')}</h2>
+          {reviews.length === 0 ? <p className="mut tiny mt-2">—</p> : (
+            <ul className="mt-2 flex flex-col gap-2">
+              {reviews.map((r, i) => <li key={i} className="panel p-3 tiny"><Link className="navlink" href={`/games/${r.slug}`}>{r.title}</Link> ★{r.rating} {r.comment ? <span className="mut">— {r.comment}</span> : null}</li>)}
+            </ul>
+          )}
+        </section>
       </div>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-bold">{t(lang, 'favorites')}</h2>
-        {favorites.length === 0 ? <p className="mut tiny mt-2">—</p> : (
-          <ul className="mt-2 flex flex-wrap gap-2">{favorites.map((f) => <li key={f.id}><Link className="chip" href={`/games/${f.slug}`}>{f.title}</Link></li>)}</ul>
-        )}
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-bold">{t(lang, 'play_history')}</h2>
-        {sessions.length === 0 ? <p className="mut tiny mt-2">—</p> : (
-          <table className="table mt-2"><tbody>
-            {sessions.map((s, i) => <tr key={i}><td>{s.title}</td><td>{s.score ?? '—'}</td><td className="mut tiny">{s.completed_at ? new Date(s.completed_at).toISOString().slice(0, 16).replace('T', ' ') : ''}</td></tr>)}
-          </tbody></table>
-        )}
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-bold">{t(lang, 'download_history')}</h2>
-        {downloads.length === 0 ? <p className="mut tiny mt-2">—</p> : (
-          <table className="table mt-2"><tbody>
-            {downloads.map((d, i) => <tr key={i}><td>{d.title}</td><td className="mut tiny">{new Date(d.created_at).toISOString().slice(0, 10)}</td></tr>)}
-          </tbody></table>
-        )}
-      </section>
-
-      <section className="mt-8">
-        <h2 className="text-lg font-bold">{t(lang, 'my_reviews')}</h2>
-        {reviews.length === 0 ? <p className="mut tiny mt-2">—</p> : (
-          <ul className="mt-2 flex flex-col gap-2">
-            {reviews.map((r, i) => <li key={i} className="panel p-3 tiny"><Link className="navlink" href={`/games/${r.slug}`}>{r.title}</Link> ★{r.rating} {r.comment ? <span className="mut">— {r.comment}</span> : null}</li>)}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

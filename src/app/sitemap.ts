@@ -11,6 +11,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/games`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${site.url}/downloads`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${site.url}/original-games`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${site.url}/categories`, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${site.url}/news`, changeFrequency: 'weekly', priority: 0.5 },
+    { url: `${site.url}/support`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${site.url}/copyright`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/partners`, changeFrequency: 'monthly', priority: 0.4 }

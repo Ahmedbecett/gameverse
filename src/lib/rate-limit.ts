@@ -8,5 +8,7 @@ export const limits = {
   downloadLog: (ip: string) => rateLimit(`dl:${ip}`, 60, 3600),
   review: (ip: string) => rateLimit(`rev:${ip}`, 10, 3600),
   report: (ip: string) => rateLimit(`rep:${ip}`, 10, 3600),
+  support: (email: string) => rateLimit(`sup:${email}`, 5, 3600),
+  supportIp: (ip: string) => rateLimit(`supip:${ip}`, 10, 3600),
   adminWrite: (email: string) => rateLimit(`admw:${email}`, Number(process.env.ADMIN_RATE_LIMIT_PER_HOUR ?? 60), 3600)
 };

@@ -19,6 +19,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: `Play ${g.title}`, description: g.description, alternates: { canonical: `/play/${g.slug}` } };
 }
 
+const fmtBytes = (n: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '');
+
+/* Mockup live-game screen: title + badges + CTA, game area, right column with
+   "game info" rows and a controls keycap panel. */
 export default async function PlayPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const g = await getGame(slug);
@@ -29,42 +33,91 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
     score: t(lang, 'score'), restart: t(lang, 'restart'), pause: t(lang, 'pause'), fullscreen: t(lang, 'fullscreen'),
     game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls')
   };
+  const keys = (g.instructions ?? '').split(/[,·;|]/).map((k) => k.trim()).filter(Boolean).slice(0, 10);
+  const plays = Number(g.play_count ?? 0);
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <nav className="tiny mut mb-3" aria-label="Breadcrumb">
         <Link className="navlink" href="/">{t(lang, 'nav_home')}</Link> / <Link className="navlink" href="/games">{t(lang, 'nav_games')}</Link> / <Link className="navlink" href={`/games/${g.slug}`}>{g.title}</Link>
       </nav>
-      <h1 className="text-2xl font-extrabold">{g.title}</h1>
-      <p className="mut tiny mt-1">{g.description}</p>
-      <div className="mt-4">
-        {!user ? (
-          /* Entry gate: registered Google account + solved robot check before any game runs. */
-          <div className="panel glow mx-auto max-w-md p-6" data-testid="play-gate">
-            <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
-            <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
-            <div className="mt-4">
-              <AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), orMail: t(lang, 'email_or'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), hint: t(lang, 'captcha_hint') }} />
-            </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold">{g.title}</h1>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <span className="badge ok">{t(lang, 'live_tag')}</span>
+            {g.category_name ? <span className="badge">{g.category_name}</span> : null}
+            {g.platforms.map((p) => <span key={p} className="badge">{p}</span>)}
+            <span className="badge">{plays} {t(lang, 'play_sessions')}</span>
           </div>
-        ) : g.play_kind === 'original' && g.engine ? (
-          <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={g.engine === 'pixel-trail' || g.engine === 'neon-lane'} />
-        ) : g.play_kind === 'external' && g.play_url ? (
-          /* External HTML5 games run in a fully sandboxed frame: no same-origin access,
-             no cookies, no popups — isolated from the GameVerse session by design. */
-          <iframe
-            title={g.title}
-            src={g.play_url}
-            sandbox="allow-scripts allow-pointer-lock"
-            referrerPolicy="no-referrer"
-            style={{ width: '100%', aspectRatio: '16 / 9', border: '1px solid var(--line)', borderRadius: 12, background: '#070b18' }}
-            allow="fullscreen"
-          />
-        ) : null}
+        </div>
+        <a className="btn" href="#game">{t(lang, 'play_now')} ←</a>
       </div>
-      <AdSlot slot="play_below" />
-      <p className="mut tiny mt-4">
-        <Link className="navlink" href={`/games/${g.slug}`}>← {g.title}: {t(lang, 'reviews')} & {t(lang, 'similar')}</Link>
-      </p>
+
+      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div id="game">
+          {!user ? (
+            /* Entry gate: registered account + solved robot check before any game runs. */
+            <div className="panel glow mx-auto max-w-md p-6" data-testid="play-gate">
+              <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
+              <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
+              <div className="mt-4">
+                <AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), orMail: t(lang, 'email_or'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), hint: t(lang, 'captcha_hint') }} />
+              </div>
+            </div>
+          ) : g.play_kind === 'original' && g.engine ? (
+            <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={g.engine === 'pixel-trail' || g.engine === 'neon-lane'} />
+          ) : g.play_kind === 'external' && g.play_url ? (
+            /* External HTML5 games run in a fully sandboxed frame: no same-origin access,
+               no cookies, no popups — isolated from the GameVerse session by design. */
+            <iframe
+              title={g.title}
+              src={g.play_url}
+              sandbox="allow-scripts allow-pointer-lock"
+              referrerPolicy="no-referrer"
+              style={{ width: '100%', aspectRatio: '16 / 9', border: '1px solid var(--line)', borderRadius: 12, background: '#070b18' }}
+              allow="fullscreen"
+            />
+          ) : null}
+          <AdSlot slot="play_below" />
+        </div>
+
+        <aside className="flex flex-col gap-4">
+          <section className="panel p-4">
+            <h2 className="font-bold" style={{ fontSize: 14 }}>{t(lang, 'game_info')}</h2>
+            <table className="table mt-2">
+              <tbody>
+                <tr><th>{t(lang, 'developer')}</th><td>{g.developer || '—'}</td></tr>
+                {g.publisher ? <tr><th>{t(lang, 'publisher')}</th><td>{g.publisher}</td></tr> : null}
+                <tr><th>{t(lang, 'side_cats')}</th><td>{g.category_name || '—'}</td></tr>
+                <tr><th>{t(lang, 'version')}</th><td>{g.version || '—'}</td></tr>
+                <tr><th>{t(lang, 'size')}</th><td>{fmtBytes(g.file_size_bytes) || '—'}</td></tr>
+                <tr>
+                  <th>{t(lang, 'source')}</th>
+                  <td>
+                    <span className={`badge ${g.link_status === 'ok' ? 'ok' : g.link_status === 'broken' ? 'bad' : ''}`}>
+                      {g.link_status === 'ok' ? t(lang, 'link_ok') : g.link_status === 'broken' ? t(lang, 'link_broken') : t(lang, 'link_unchecked')}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <section className="panel p-4">
+            <h2 className="font-bold" style={{ fontSize: 14 }}>{t(lang, 'controls_panel')}</h2>
+            {keys.length === 0 ? <p className="mut tiny mt-2">—</p> : (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {keys.map((k) => (
+                  <kbd key={k} className="badge" style={{ fontFamily: 'inherit', padding: '6px 10px', background: 'var(--bg-soft)', boxShadow: '0 2px 0 var(--line)' }}>{k}</kbd>
+                ))}
+              </div>
+            )}
+            <p className="mut tiny mt-3">{g.instructions || '—'}</p>
+          </section>
+          <p className="mut tiny">
+            <Link className="navlink" href={`/games/${g.slug}`}>← {g.title}: {t(lang, 'reviews')} & {t(lang, 'similar')}</Link>
+          </p>
+        </aside>
+      </div>
       <p className="mut tiny" style={{ display: 'none' }}>{site.url}</p>
     </div>
   );

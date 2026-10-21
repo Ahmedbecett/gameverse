@@ -50,12 +50,14 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       <Link className="navlink" href="/games">{labels.games}</Link>
       <Link className="navlink" href="/downloads">{labels.downloads}</Link>
       <Link className="navlink" href="/original-games">{labels.originals}</Link>
+      <Link className="navlink" href="/categories">{labels.categories}</Link>
+      <Link className="navlink" href="/news">{labels.news}</Link>
     </>
   );
 
   return (
     <div className="flex flex-1 items-center justify-end gap-3">
-      <form className="hidden md:block" role="search" action="/games">
+      <form className="hidden md:block" role="search" action="/search">
         <input className="input" style={{ width: 220 }} name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} aria-label={labels.search} />
       </form>
       <nav className="hidden md:flex items-center gap-4">{nav}</nav>
@@ -81,7 +83,9 @@ export default function HeaderClient({ lang, user, labels }: Props) {
         <div className="panel absolute inset-x-4 top-16 z-50 p-4 flex flex-col gap-3 md:hidden">
           {nav}
           <Link className="navlink" href="/profile">{labels.profile}</Link>
-          <form role="search" action="/games"><input className="input" name="q" placeholder={labels.search} aria-label={labels.search} /></form>
+          <Link className="navlink" href="/categories">{labels.categories}</Link>
+          <Link className="navlink" href="/news">{labels.news}</Link>
+          <form role="search" action="/search"><input className="input" name="q" placeholder={labels.search} aria-label={labels.search} /></form>
           <div className="flex gap-2">
             <select className="input" aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
               <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option>

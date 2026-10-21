@@ -6,91 +6,160 @@ import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import GameCard from '@/components/games/GameCard';
 import AdSlot from '@/components/ads/AdSlot';
+import HeroCarousel, { type Slide } from '@/components/layout/HeroCarousel';
 
 export const dynamic = 'force-dynamic';
 
+/* Home follows the owner mockup: hero carousel, two promo banners (live / download),
+   three quick tiles, then the three library rows (Play Online / Download / Originals). */
 export default async function Home() {
   const { lang } = await prefs();
   const user = await currentUser();
-  const [featured, newest, live, downloads, cats] = await Promise.all([
-    listGames({ sort: 'plays', limit: 6 }),
-    listGames({ sort: 'new', limit: 4 }),
-    listGames({ type: 'play', limit: 4 }),
-    listGames({ type: 'download', limit: 4 }),
-    q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
+  const [top, live, downloads, originals] = await Promise.all([
+    listGames({ sort: 'plays', limit: 4 }),
+    listGames({ type: 'play', limit: 6 }),
+    listGames({ type: 'download', limit: 6 }),
+    listGames({ type: 'play', sort: 'plays', limit: 4 })
   ]);
+  const both = await listGames({ type: 'both', limit: 6 });
+  const dlRows = [...downloads, ...both.filter((b) => !downloads.some((d) => d.id === b.id))].slice(0, 6);
+  const cats = await q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name LIMIT 8`);
   const stats = await homeStats();
+
+  const slides: Slide[] = [
+    { title: t(lang, 'welcome'), sub: t(lang, 'hero_sub2'), cover: top[0]?.cover_image ?? live[0]?.cover_image ?? '', href: '/games', cta: t(lang, 'start_now') },
+    ...top.map((g) => ({
+      title: g.title,
+      sub: g.description,
+      cover: g.cover_image,
+      href: g.game_type !== 'download' ? `/play/${g.slug}` : `/games/${g.slug}`,
+      cta: g.game_type !== 'download' ? t(lang, 'play_now') : t(lang, 'download')
+    }))
+  ];
+
   return (
     <>
       <section className="hero-bg">
-        <div className="mx-auto max-w-7xl px-4 py-14 md:py-16">
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{t(lang, 'welcome')}</h1>
-          <p className="mt-3 text-lg font-semibold" style={{ color: 'var(--electric)' }}>{t(lang, 'hero_sub2')}</p>
-          <p className="mut mt-1 max-w-2xl">{t(lang, 'hero_sub3')}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link className="btn" href="/games?type=play">{t(lang, 'play_now')}</Link>
-            <Link className="btn ghost" href="/games">{t(lang, 'browse_games')}</Link>
-          </div>
-          <p className="mut tiny mt-6" data-testid="real-stats">
+        <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
+          <HeroCarousel slides={slides} browse={t(lang, 'browse_games')} />
+          <p className="mut tiny mt-4" data-testid="real-stats">
             {stats?.games} games · {stats?.sessions} {t(lang, 'play_sessions')} · {stats?.downloads} downloads
           </p>
 
-          <div className="mt-8 grid gap-4 md:grid-cols-2" data-testid="home-panels">
-            <div className="panel glow p-6" style={{ background: 'linear-gradient(140deg, color-mix(in srgb, var(--violet) 26%, var(--panel)), var(--panel-2))' }}>
-              <h2 className="text-xl font-extrabold">{t(lang, 'live_panel')}</h2>
-              <p className="mut tiny mt-1">{t(lang, 'live_panel_sub')}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {live.slice(0, 2).map((g) => (
-                  <Link key={g.id} className="panel p-3 no-underline" href={`/play/${g.slug}`} style={{ color: 'var(--text)' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={g.cover_image} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 84, objectFit: 'cover', borderRadius: 8 }} />
-                    <p className="mt-2 font-bold" style={{ fontSize: 13 }}>{g.title}</p>
-                  </Link>
-                ))}
+          {/* Two promo banners — violet live / green download, like the mockup */}
+          <div className="mt-6 grid gap-4 md:grid-cols-2" data-testid="home-panels">
+            <div className="panel glow relative overflow-hidden p-6" style={{ background: 'linear-gradient(140deg, color-mix(in srgb, var(--violet) 30%, var(--panel)), var(--panel-2))' }}>
+              <div className="flex items-center gap-4">
+                <span className="panel flex items-center justify-center" style={{ width: 54, height: 54, borderRadius: 14, background: 'color-mix(in srgb, var(--violet) 30%, var(--bg-soft))' }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z" /><path d="M8.5 11v2.4M7.3 12.2h2.4" /><circle cx="16" cy="11.6" r=".9" fill="var(--violet)" /><circle cx="17.8" cy="13.4" r=".9" fill="var(--violet)" /></svg>
+                </span>
+                <div className="flex-1">
+                  <h2 className="text-xl font-extrabold">{t(lang, 'live_panel')}</h2>
+                  <p className="mut tiny mt-1">{t(lang, 'live_panel_sub')}</p>
+                </div>
               </div>
               <Link className="btn small mt-4" href="/games?type=play">{t(lang, 'discover_live')} ←</Link>
+              {live[0] ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={live[0].cover_image} alt={`${live[0].title} cover art`} width={320} height={180} loading="lazy"
+                  style={{ position: 'absolute', insetInlineEnd: -30, bottom: -18, width: 190, height: 108, objectFit: 'cover', borderRadius: 14, border: '1px solid var(--line)', opacity: .85, transform: 'rotate(-4deg)' }} />
+              ) : null}
             </div>
-            <div className="panel glow p-6" style={{ background: 'linear-gradient(140deg, color-mix(in srgb, var(--green) 20%, var(--panel)), var(--panel-2))' }}>
-              <h2 className="text-xl font-extrabold">{t(lang, 'dl_panel')}</h2>
-              <p className="mut tiny mt-1">{t(lang, 'dl_panel_sub')}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                {downloads.slice(0, 2).map((g) => (
-                  <Link key={g.id} className="panel p-3 no-underline" href={`/games/${g.slug}`} style={{ color: 'var(--text)' }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={g.cover_image} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 84, objectFit: 'cover', borderRadius: 8 }} />
-                    <p className="mt-2 font-bold" style={{ fontSize: 13 }}>{g.title}</p>
-                  </Link>
-                ))}
+            <div className="panel glow relative overflow-hidden p-6" style={{ background: 'linear-gradient(140deg, color-mix(in srgb, var(--green) 22%, var(--panel)), var(--panel-2))' }}>
+              <div className="flex items-center gap-4">
+                <span className="panel flex items-center justify-center" style={{ width: 54, height: 54, borderRadius: 14, background: 'color-mix(in srgb, var(--green) 24%, var(--bg-soft))' }}>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></svg>
+                </span>
+                <div className="flex-1">
+                  <h2 className="text-xl font-extrabold">{t(lang, 'dl_panel')}</h2>
+                  <p className="mut tiny mt-1">{t(lang, 'dl_panel_sub')}</p>
+                </div>
               </div>
               <Link className="btn green small mt-4" href="/downloads">{t(lang, 'discover_dl')} ←</Link>
+              {dlRows[0] ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={dlRows[0].cover_image} alt={`${dlRows[0].title} cover art`} width={320} height={180} loading="lazy"
+                  style={{ position: 'absolute', insetInlineEnd: -30, bottom: -18, width: 190, height: 108, objectFit: 'cover', borderRadius: 14, border: '1px solid var(--line)', opacity: .85, transform: 'rotate(-4deg)' }} />
+              ) : null}
             </div>
+          </div>
+
+          {/* Three quick tiles */}
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            {([
+              { href: '/original-games', title: t(lang, 'originals_title'), sub: t(lang, 'tile_originals_sub'), icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16" /> },
+              { href: '/games?sort=plays', title: t(lang, 'featured'), sub: t(lang, 'tile_featured_sub'), icon: <path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z" /> },
+              { href: '/games?sort=new', title: t(lang, 'latest_games'), sub: t(lang, 'tile_latest_sub'), icon: <path d="M13 2 4 14h6l-1 8 9-12h-6z" /> }
+            ]).map((tile) => (
+              <Link key={tile.href} href={tile.href} className="panel no-underline p-4" style={{ color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span className="panel flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 12, background: 'color-mix(in srgb, var(--electric) 18%, var(--bg-soft))' }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{tile.icon}</svg>
+                </span>
+                <span className="flex-1">
+                  <span className="block font-bold" style={{ fontSize: 14 }}>{tile.title}</span>
+                  <span className="mut tiny">{tile.sub}</span>
+                </span>
+                <span aria-hidden="true" className="mut">←</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
 
       <AdSlot slot="home_top" />
 
+      {/* Row 1 — Play Online */}
       <section className="mx-auto max-w-7xl px-4 py-8">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{t(lang, 'featured')}</h2>
-          <Link className="navlink" href="/games">{t(lang, 'view_all')} →</Link>
+          <h2 className="text-xl font-bold">{t(lang, 'live_panel')} <span className="mut tiny">(Play Online)</span></h2>
+          <Link className="navlink" href="/games?type=play">{t(lang, 'view_all')} →</Link>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link className="chip active" href="/games">{t(lang, 'all')}</Link>
-          {cats.map((c) => <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
-        </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((g) => <GameCard key={g.id} g={g} lang={lang} />)}
+        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
+          {live.map((g) => (
+            <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }} href={g.game_type !== 'download' ? `/play/${g.slug}` : `/games/${g.slug}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.cover_image} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
+              <span className="flex flex-col gap-1 p-3">
+                <span className="font-bold" style={{ fontSize: 13 }}>{g.title}</span>
+                <span className="badge" style={{ alignSelf: 'flex-start' }}>{g.category_name ?? t(lang, 'live_tag')}</span>
+              </span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-6">
+      {/* Row 2 — Download games */}
+      <section className="mx-auto max-w-7xl px-4 py-4">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-bold">{t(lang, 'latest_games')}</h2>
-          <Link className="navlink" href="/games?sort=new">{t(lang, 'view_all')} →</Link>
+          <h2 className="text-xl font-bold">{t(lang, 'dl_panel')} <span className="mut tiny">(Download)</span></h2>
+          <Link className="navlink" href="/downloads">{t(lang, 'view_all')} →</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {newest.map((g) => <GameCard key={g.id} g={g} lang={lang} />)}
+        <div className="grid gap-4 sm:grid-cols-3 xl:grid-cols-6">
+          {dlRows.map((g) => (
+            <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }} href={`/games/${g.slug}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={g.cover_image} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
+              <span className="flex flex-col gap-1 p-3">
+                <span className="font-bold" style={{ fontSize: 13 }}>{g.title}</span>
+                <span className="flex flex-wrap gap-1">{g.platforms.slice(0, 2).map((p) => <span key={p} className="badge">{p}</span>)}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Row 3 — Originals */}
+      <section className="mx-auto max-w-7xl px-4 py-8">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-xl font-bold">{t(lang, 'originals_title')} <span className="mut tiny">(Original Games)</span></h2>
+          <Link className="navlink" href="/original-games">{t(lang, 'view_all')} →</Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {originals.map((g) => <GameCard key={g.id} g={g} lang={lang} />)}
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link className="chip active" href="/games">{t(lang, 'all')}</Link>
+          {cats.map((c) => <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
         </div>
       </section>
 

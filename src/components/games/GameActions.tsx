@@ -85,9 +85,9 @@ export default function GameActions(props: {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {gameType !== 'download' ? <Link className="btn green" href={`/play/${slug}`}>{labels.play}</Link> : null}
+      {gameType !== 'download' ? <Link className="btn" href={`/play/${slug}`}>{labels.play}</Link> : null}
       {assets.map((a, i) => (
-        <button key={a.url} className="btn" onClick={() => logDownload(i, a.url)}>
+        <button key={a.url} className="btn green" onClick={() => logDownload(i, a.url)}>
           {labels.download}: {a.label}{a.size_bytes ? ` (${(a.size_bytes / 1048576).toFixed(0)} MB)` : ''}
         </button>
       ))}

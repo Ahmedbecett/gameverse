@@ -71,8 +71,8 @@ ok('phone sign-in validates number', (await post('/api/auth/phone', { step: 'req
 ok('email otp requires captcha', (await post('/api/auth/email', { step: 'request', email: 'player@example.com' })).status === 400);
 ok('email otp validates address', (await post('/api/auth/email', { step: 'request', email: 'not-an-email', captchaId: '00000000-0000-4000-8000-000000000000', captchaAnswer: 'ABCD' })).status === 400);
 ok('email otp wrong code 401', (await post('/api/auth/email', { step: 'verify', email: 'player@example.com', code: '000000' })).status === 401);
-const orig = await get('/original-games');
-ok('originals 200 + 4 titles', orig.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => orig.text.includes(t)));
+const origPage = await get('/original-games');
+ok('originals 200 + 4 titles', origPage.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => origPage.text.includes(t)));
 
 const prof = await get('/profile');
 ok('profile anon shows sign-in only', prof.status === 200 && prof.text.includes('Continue with Google'));
@@ -126,6 +126,30 @@ const fr = await get('/', { Cookie: 'gv_lang=fr' });
 ok('french locale', fr.text.includes('lang="fr"'));
 const light = await get('/', { Cookie: 'gv_theme=light' });
 ok('light theme', light.text.includes('data-theme="light"'));
+
+const cats = await get('/categories');
+ok('categories neon tiles', cats.status === 200 && cats.text.includes('data-testid="category-tiles"'));
+const sr = await get('/search?q=mindustry');
+ok('search results rows', sr.status === 200 && sr.text.includes('data-testid="results-count"') && sr.text.includes('Mindustry'));
+const srEmpty = await get('/search?q=zzzqqxx');
+ok('search empty state', srEmpty.status === 200 && srEmpty.text.includes('data-testid="empty-results"'));
+const sup = await get('/support');
+ok('support help center + form', sup.status === 200 && sup.text.includes('data-testid="support-form"') && sup.text.includes('FAQ'));
+const supBad = await post('/api/support', { name: 'A', email: 'not-an-email', message: 'short' });
+ok('support validates input', supBad.status === 400);
+const news = await get('/news');
+ok('news feed carries real studio events', news.status === 200 && news.text.includes('data-testid="news-list"') && news.text.includes('Partnership applications submitted'));
+const cr = await get('/copyright');
+ok('copyright policy page', cr.status === 200 && cr.text.includes('Third-party games'));
+const origBanner = await get('/original-games');
+ok('originals featured banner', origBanner.status === 200 && origBanner.text.includes('data-testid="originals-featured"'));
+ok('home hero carousel (mockup)', home.text.includes('data-testid="hero-carousel"'));
+ok('home three library rows', home.text.includes('(Play Online)') && home.text.includes('(Download)') && home.text.includes('(Original Games)'));
+ok('footer four columns', home.text.includes('Quick links') && home.text.includes('Legal'));
+ok('downloads grid layout', dl.text.includes('data-testid="downloads-grid"'));
+ok('game page mockup tabs', gp.text.includes('data-testid="game-tabs"'));
+ok('play page info + controls panels', play.text.includes('Game info') && play.text.includes('Controls'));
+ok('sitemap covers new pages', sitemap.status === 200 && sitemap.text.includes('/categories') && sitemap.text.includes('/support'));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

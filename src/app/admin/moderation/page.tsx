@@ -17,7 +17,11 @@ export default async function AdminModeration() {
        FROM gameverse.reviews r JOIN gameverse.games g ON g.id = r.game_id JOIN gameverse.users u ON u.id = r.user_id
       ORDER BY r.created_at DESC LIMIT 50`
   );
+  const inbox = await q<{ id: number; name: string; email: string; message: string; created_at: string }>(
+    `SELECT id, name, email, message, created_at FROM gameverse.support_messages ORDER BY created_at DESC LIMIT 50`
+  );
   return (
+    <div className="flex flex-col gap-8">
     <div className="grid gap-8 lg:grid-cols-2">
       <section>
         <h2 className="text-lg font-bold">Reports ({reports.length})</h2>
@@ -54,6 +58,20 @@ export default async function AdminModeration() {
           </table>
         )}
       </section>
+    </div>
+    <section id="support">
+      <h2 className="text-lg font-bold">Support inbox ({inbox.length})</h2>
+      {inbox.length === 0 ? <p className="mut tiny mt-2">No support messages yet.</p> : (
+        <div className="mt-3 flex flex-col gap-3">
+          {inbox.map((m) => (
+            <article key={m.id} className="panel p-4">
+              <p className="font-bold" style={{ fontSize: 14 }}>{m.name} <span className="mut tiny">· {m.email} · {new Date(m.created_at).toISOString().slice(0, 16).replace('T', ' ')}</span></p>
+              <p className="mut tiny mt-1" style={{ whiteSpace: 'pre-wrap' }}>{m.message}</p>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
     </div>
   );
 }
