@@ -2,13 +2,14 @@
 import { useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 
-type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string; deleteAccount: string; deleteConfirm: string };
+type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string; deleteAccount: string; deleteConfirm: string; digestOptIn: string; digestHint: string; digestPreview: string };
 
 /* Account settings widget: language + theme (cookie prefs), public-profile switch
    (real DB column) and session sign-out. */
-export default function SettingsPanel({ lang, labels, profilePublic }: { lang: Lang; labels: Labels; profilePublic?: boolean }) {
+export default function SettingsPanel({ lang, labels, profilePublic, digestOptIn }: { lang: Lang; labels: Labels; profilePublic?: boolean; digestOptIn?: boolean }) {
   const [theme, setTheme] = useState<'dark' | 'light'>(typeof document === 'undefined' ? 'dark' : ((document.documentElement.dataset.theme as 'dark' | 'light') ?? 'dark'));
   const [pub, setPub] = useState<boolean>(profilePublic ?? true);
+  const [dig, setDig] = useState<boolean>(digestOptIn ?? false);
   const [saving, setSaving] = useState(false);
   const switchLang = (l: Lang) => {
     document.cookie = `gv_lang=${l}; path=/; max-age=31536000; samesite=lax`;
@@ -33,6 +34,11 @@ export default function SettingsPanel({ lang, labels, profilePublic }: { lang: L
     if (r.status === 200) window.location.href = '/';
     else { const j = await r.json().catch(() => ({})); window.alert(j.error || 'Delete failed.'); }
   };
+  const toggleDigest = async () => {
+    const next = !dig;
+    const r = await fetch('/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ digestOptIn: next }) });
+    if (r.status === 200) setDig(next);
+  };
   const signOut = async () => {
     await fetch('/api/auth/session', { method: 'DELETE' });
     window.location.href = '/';
@@ -51,6 +57,15 @@ export default function SettingsPanel({ lang, labels, profilePublic }: { lang: L
           <input type="checkbox" checked={pub} disabled={saving} onChange={togglePublic} />
           {labels.profilePublic}
         </label>
+      ) : null}
+      {digestOptIn !== undefined ? (
+        <div className="flex flex-col gap-2">
+          <label className="flex items-start gap-2 tiny" data-testid="digest-toggle">
+            <input type="checkbox" checked={dig} onChange={toggleDigest} style={{ marginTop: 3 }} />
+            <span>{labels.digestOptIn}<span className="mut" style={{ display: 'block' }}>{labels.digestHint}</span></span>
+          </label>
+          <button className="btn ghost small" type="button" data-testid="digest-preview-btn" onClick={async () => { const r = await fetch('/api/digest/preview', { method: 'POST' }); const j = await r.json().catch(() => ({})); window.alert(r.status === 200 ? (j.delivered ? 'OK' : 'QUEUED-FAIL') : (j.error || String(r.status))); }}>{labels.digestPreview}</button>
+        </div>
       ) : null}
       <button className="btn ghost small" type="button" onClick={toggleTheme}>{labels.theme}: {theme === 'dark' ? labels.dark : labels.light}</button>
       <button className="btn ghost small" type="button" onClick={signOut}>{labels.signOut}</button>

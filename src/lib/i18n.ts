@@ -247,6 +247,10 @@ const dict = {
   all_operational: { en: 'All core systems operational', ar: 'كل الأنظمة الأساسية تعمل', fr: 'Tous les systèmes essentiels opérationnels' },
   degraded: { en: 'Degraded — check details below', ar: 'تدهور جزئي — انظر التفاصيل أدناه', fr: 'Dégradé — voir détails ci-dessous' },
   games_live: { en: 'published games', ar: 'لعبة منشورة', fr: 'jeux publiés' },
+  digest_label: { en: 'Email me a weekly summary of my plays and badges', ar: 'أرسل لي ملخصاً أسبوعياً بريدياً بلعباتي وشاراتي', fr: 'Envoyez-moi un résumé hebdo de mes parties et badges' },
+  digest_hint: { en: 'Opt-in only, one mail per week, unsubscribe with the same switch.', ar: 'اختياري بالكامل، رسالة واحدة أسبوعياً، والإلغاء بنفس المفتاح.', fr: 'Sur opt-in seulement, un mail/semaine, désinscription via le même interrupteur.' },
+  digest_send_now: { en: 'Run weekly digest now', ar: 'شغّل النشرة الأسبوعية الآن', fr: 'Lancer le résumé hebdo maintenant' },
+  digest_preview: { en: 'Send my digest preview', ar: 'أرسل معاينة نشرتي', fr: 'Envoyer mon aperçu de résumé' },
   status_footer_note: { en: 'No external status vendor: every value on this page is measured from our own database when you load it.', ar: 'لا مزوّد حالة خارجي: كل قيمة هنا تُقاس من قاعدة بياناتنا نحن لحظة تحميل الصفحة.', fr: 'Aucun prestataire externe : chaque valeur est mesurée depuis notre base au chargement.' }
 } as const;
 

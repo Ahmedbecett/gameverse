@@ -377,5 +377,31 @@ if (ADMIN_COOKIE) {
   ok('admin dashboard links to analytics', dash.text.includes('data-testid="admin-analytics-link"'));
 }
 
+
+/* ---------- R107: opt-in weekly digest (Brevo) ---------- */
+ok('digest preview requires sign-in', (await fetch(BASE + '/api/digest/preview', { method: 'POST' })).status === 401);
+ok('digest run requires admin', (await fetch(BASE + '/api/admin/digest', { method: 'POST' })).status === 403);
+
+if (AUTHED) {
+  const p1 = await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ digestOptIn: true }) });
+  const p2r = await fetch(BASE + '/api/profile', { headers: { Cookie: COOKIE } });
+  const p2 = JSON.parse(await p2r.text());
+  ok('digest opt-in persists on profile', p1.status === 200 && p2.user.digestOptIn === true);
+  const prof7 = await get('/profile');
+  ok('settings show digest switch + preview', prof7.text.includes('data-testid="digest-toggle"') && prof7.text.includes('data-testid="digest-preview-btn"'));
+  const pv = await fetch(BASE + '/api/digest/preview', { method: 'POST', headers: { Cookie: COOKIE } });
+  const pvj = await pv.json().catch(() => ({}));
+  ok('digest preview sends (or logs failure) honestly', pv.status === 200 && typeof pvj.delivered === 'boolean');
+  const pv2 = await fetch(BASE + '/api/digest/preview', { method: 'POST', headers: { Cookie: COOKIE } });
+  ok('digest preview rate-limited to 1/hour', pv2.status === 429);
+}
+if (ADMIN_COOKIE) {
+  const run7 = await fetch(BASE + '/api/admin/digest', { method: 'POST', headers: { Cookie: ADMIN_COOKIE } });
+  const rj = await run7.json().catch(() => ({}));
+  ok('admin digest run reports honest counts', run7.status === 200 && rj.optedIn >= 1 && rj.sent + rj.failed === rj.due);
+  const dash7 = await fetch(BASE + '/admin', { headers: { Cookie: ADMIN_COOKIE } });
+  ok('admin dashboard shows digest panel', (await dash7.text()).includes('data-testid="admin-digest-panel"'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

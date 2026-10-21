@@ -1,6 +1,7 @@
 import { currentAdmin } from '@/lib/auth';
 import { one, q } from '@/lib/db';
 import Link from 'next/link';
+import DigestPanel from '@/components/admin/DigestPanel';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export default async function AdminDashboard() {
        (SELECT count(*) FROM gameverse.games WHERE status='published')::int AS published_games,
        (SELECT count(*) FROM gameverse.games WHERE status IN ('draft','review'))::int AS pending_games`
   );
+  const dig = await one<{ n: number }>(`SELECT count(*)::int AS n FROM gameverse.users WHERE digest_optin = true`);
   const perGame = await q(
     `SELECT g.id, g.title, g.slug, g.status,
             (SELECT count(*) FROM gameverse.play_sessions p WHERE p.game_id=g.id)::int AS sessions,
@@ -78,6 +80,7 @@ export default async function AdminDashboard() {
       </table>
       <h2 className="mt-8 text-lg font-bold">Developer portal & partnerships</h2>
       <Link className="btn ghost small mt-4" href="/admin/analytics" data-testid="admin-analytics-link">Traffic analytics (first-party)</Link>
+      <DigestPanel optedIn={dig?.n ?? 0} />
       <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {([
           ['Review queue', dev?.queue, '/admin/submissions'],
