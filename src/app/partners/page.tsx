@@ -32,6 +32,14 @@ export default function PartnersPage() {
         <li><a href="https://gamedistribution.com/publishers/partnership/" rel="noopener nofollow">Partnership</a></li>
       </ul>
 
+      <h2 className="mt-6 text-xl font-bold">Applications submitted</h2>
+      <table className="table mt-2"><tbody>
+        <tr><th>GameDistribution (Azerion)</th><td>Publisher partnership — Direct Game Integration · 2026-10-21 · partnership@azerion.com</td></tr>
+        <tr><th>Poki</th><td>Originals submission & developer onboarding · 2026-10-21 · hello@poki.com</td></tr>
+        <tr><th>itch.io</th><td>Studio onboarding & HTML5 upload checklist · 2026-10-21 · support@itch.io</td></tr>
+        <tr><th>CrazyGames · Steam · Google Play · GOG</th><td>Submission kits prepared; accounts/fees remain the owner’s action (documented in repo kits)</td></tr>
+      </tbody></table>
+
       <h2 className="mt-6 text-xl font-bold">itch.io & CrazyGames</h2>
       <p>
         Used to discover HTML5 developers and to submit <strong>our own originals</strong> to their
