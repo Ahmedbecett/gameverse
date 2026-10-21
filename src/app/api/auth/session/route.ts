@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { sessionSchema } from '@/lib/validation';
 import { upsertUser, createSession, destroySession } from '@/lib/auth';
+import { consumeCaptcha } from '@/lib/captcha';
 import { limits } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
@@ -9,6 +10,10 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   const parsed = sessionSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: 'Invalid payload.' }, { status: 400 });
+  /* Anti-bot gate: a solved, single-use server captcha is mandatory before any session is created. */
+  if (!(await consumeCaptcha(String(body.captchaId ?? ''), String(body.captchaAnswer ?? '')))) {
+    return NextResponse.json({ error: 'Robot check failed — solve the code and try again.' }, { status: 400 });
+  }
   try {
     const decoded = await (await import('@/lib/firebase-server')).firebaseAdmin().verifyIdToken(parsed.data.idToken);
     const email = String(decoded.email ?? '').toLowerCase();

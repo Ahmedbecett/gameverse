@@ -6,11 +6,12 @@ import { downloadSchema } from '@/lib/validation';
 
 /* Logs a real download click and returns the official artifact URL for the browser to open. */
 export async function POST(req: NextRequest) {
+  const user = await currentUser();
+  if (!user) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const ip = req.headers.get('x-forwarded-for') ?? 'local';
   if (!(await limits.downloadLog(ip))) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
   const parsed = downloadSchema.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid payload.' }, { status: 400 });
-  const user = await currentUser();
   const game = await one<{ id: number; download_assets: { label: string; url: string }[]; download_url: string | null }>(
     `SELECT id, download_assets, download_url FROM gameverse.games WHERE slug = $1 AND status = 'published'`,
     [parsed.data.slug]

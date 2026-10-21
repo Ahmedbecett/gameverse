@@ -1,20 +1,23 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { googleIdToken } from '@/lib/firebase-client';
+import CaptchaBox from '@/components/auth/CaptchaBox';
 
-/* Studio admin gate: Google-first (server verifies token + ADMIN_EMAIL), email-code fallback. */
+/* Studio admin gate: robot check + Google-first (server verifies token + ADMIN_EMAIL), email-code fallback. */
 export default function AdminGate() {
   const [step, setStep] = useState<1 | 2>(1);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [cap, setCap] = useState<{ id: string; answer: string }>({ id: '', answer: '' });
+  const onValid = useCallback((id: string, answer: string) => setCap({ id, answer }), []);
 
   const google = async () => {
     setBusy(true); setMsg(null);
     try {
       const { token } = await googleIdToken();
-      const r = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'google', idToken: token }) });
+      const r = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'google', idToken: token, captchaId: cap.id, captchaAnswer: cap.answer }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) window.location.reload();
       else setMsg({ ok: false, text: j.error ?? 'Rejected.' });
@@ -25,13 +28,14 @@ export default function AdminGate() {
   return (
     <div className="panel glow mx-auto mt-16 max-w-md p-6">
       <h1 className="text-xl font-extrabold">Studio sign-in</h1>
-      <p className="mut tiny mt-2">Restricted area. Sign in with the studio Google account — or request a 6-digit email code.</p>
+      <p className="mut tiny mt-2">Restricted area. Pass the robot check, then sign in with the studio Google account — or request a 6-digit email code.</p>
+      <div className="mt-4"><CaptchaBox label="Code" onValid={onValid} /></div>
       <button className="btn mt-4 w-full" disabled={busy} onClick={google}>{busy ? 'Connecting…' : 'Continue with Google'}</button>
       <p className="mut tiny" style={{ textAlign: 'center', margin: '12px 0' }}>— or —</p>
       {step === 1 ? (
         <form onSubmit={async (e) => {
           e.preventDefault(); setBusy(true);
-          const r = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'request', email }) });
+          const r = await fetch('/api/admin/auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'request', email, captchaId: cap.id, captchaAnswer: cap.answer }) });
           const j = await r.json().catch(() => ({}));
           setBusy(false);
           if (r.ok && j.ok) { setStep(2); setMsg({ ok: true, text: 'Code sent. Check your inbox.' }); }

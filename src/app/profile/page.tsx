@@ -19,7 +19,7 @@ export default async function ProfilePage() {
         <div className="panel p-6">
           <h1 className="text-xl font-extrabold">{t(lang, 'nav_profile')}</h1>
           <p className="mut tiny mt-2">{t(lang, 'sign_in_hint')}</p>
-          <div className="mt-4"><SignInButton label={t(lang, 'sign_in_google')} /></div>
+          <div className="mt-4"><SignInButton label={t(lang, 'sign_in_google')} captchaLabel={t(lang, 'captcha_label')} /></div>
         </div>
       </div>
     );

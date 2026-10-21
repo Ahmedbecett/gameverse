@@ -22,7 +22,9 @@ const categories = [
   ['puzzle', 'Puzzle', 'Brain teasers, memory and logic games.'],
   ['adventure', 'Adventure', 'Explore worlds, jump trails and dungeon depths.'],
   ['racing', 'Racing', 'Speed, lanes and karts — against the clock or the field.'],
-  ['strategy', 'Strategy', 'Build, plan and out-think your opponents.']
+  ['strategy', 'Strategy', 'Build, plan and out-think your opponents.'],
+  ['action', 'Action', 'High-stakes worlds and iconic open-world classics.'],
+  ['sandbox', 'Sandbox', 'Build, explore and shape worlds without limits.']
 ];
 for (const [slug, name, description] of categories) {
   await client.query(
@@ -36,10 +38,10 @@ const catId = async (slug) => (await client.query('SELECT id FROM gameverse.cate
 async function headOk(u) {
   try {
     const r = await fetch(u, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) });
-    if (r.ok) return true;
+    if (r.ok) return 'ok';
     const g = await fetch(u, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000) });
-    return g.ok;
-  } catch { return false; }
+    return g.ok ? 'ok' : 'broken';
+  } catch { return 'unchecked'; } // network unreachable from this sandbox ≠ broken link
 }
 
 const games = [
@@ -145,6 +147,69 @@ const games = [
     version: '1.5', file_size_bytes: 922430727, released_at: '2025-10-20T16:48:01Z',
     requirements: 'GPU with OpenGL 3.3+. 1 GB RAM. Android 5.0+.',
     cover_image: '/covers/supertuxkart.svg'
+  },
+  {
+    slug: 'gta-san-andreas', title: 'GTA: San Andreas (official store)', category: 'action',
+    description: 'The iconic open-world classic — listed here as an official-store pointer only. GameVerse never re-hosts commercial games.',
+    long_description: 'Grand Theft Auto: San Andreas is a commercial title owned by Rockstar Games. GameVerse does not distribute, modify or re-upload it in any form. This page exists to point players to the official store page where the game can be purchased and downloaded legally, with licensing and ownership clearly stated.',
+    platforms: ['Windows', 'Android', 'iOS', 'Consoles'], game_type: 'download', play_kind: null,
+    download_url: 'https://www.rockstargames.com/grandtheftauto-sanandreas',
+    download_assets: [],
+    developer: 'Rockstar Games', license_type: 'Commercial — official store only',
+    source_note: 'Official Rockstar page (verified reachable 2026-10-20). No binaries, keys or modified files are offered here — purchase/download happens on the owner’s official store.',
+    version: 'Official store edition', requirements: 'See official store page for platform requirements.',
+    cover_image: '/covers/gta-san-andreas.svg'
+  },
+  {
+    slug: 'minecraft', title: 'Minecraft (official site)', category: 'sandbox',
+    description: 'The world-famous sandbox — official site pointer only. We never re-host commercial games.',
+    long_description: 'Minecraft is a commercial title owned by Mojang Studios / Microsoft. GameVerse lists it solely to route players to the official download/purchase page. Nothing is re-hosted, cracked or modified here.',
+    platforms: ['Windows', 'macOS', 'Linux', 'Android', 'iOS', 'Consoles'], game_type: 'download', play_kind: null,
+    download_url: 'https://www.minecraft.net/en-us/get-minecraft',
+    download_assets: [],
+    developer: 'Mojang Studios', license_type: 'Commercial — official store only',
+    source_note: 'Official minecraft.net page. Link check from our build sandbox was network-blocked (status left “unchecked”); verify from the admin panel on a normal connection.',
+    version: 'Official launcher', requirements: 'See official site for platform requirements.',
+    cover_image: '/covers/minecraft.svg'
+  },
+  {
+    slug: 'luanti', title: 'Luanti (formerly Minetest)', category: 'sandbox',
+    description: 'Open-source sandbox engine: infinite worlds, mods and multiplayer — free forever.',
+    long_description: 'Luanti is a free, open-source voxel sandbox engine. Build anything, explore infinite worlds, play thousands of community mods and host multiplayer servers. Community-driven since 2010.',
+    platforms: ['Windows', 'macOS', 'Linux', 'Android'], game_type: 'download', play_kind: null,
+    download_url: 'https://github.com/luanti-org/luanti/releases/tag/5.17.0',
+    download_assets: [],
+    developer: 'Luanti community', license_type: 'LGPL-2.1 (open source)',
+    source_note: 'Official GitHub release 5.17.0 (published 2026-08-20, tag page verified). Artifacts are published by the developers on that page; we re-host nothing.',
+    version: '5.17.0', released_at: '2026-08-20T17:45:51Z',
+    requirements: 'OpenGL 2.1+. 1 GB RAM. Android 5.0+.',
+    cover_image: '/covers/luanti.svg'
+  },
+  {
+    slug: 'warzone-2100', title: 'Warzone 2100', category: 'strategy',
+    description: 'Open-source post-apocalyptic RTS: build your own units, research, and command the battlefield.',
+    long_description: 'Warzone 2100 is a free, open-source real-time strategy game originally released commercially in 1999 and liberated by its developers since. Design your own vehicles, research technologies, and fight in single-player or multiplayer.',
+    platforms: ['Windows', 'macOS', 'Linux'], game_type: 'download', play_kind: null,
+    download_url: 'https://github.com/Warzone2100/warzone2100/releases/tag/4.7.0',
+    download_assets: [],
+    developer: 'Warzone 2100 Project', license_type: 'GPL-2.0 (open source)',
+    source_note: 'Official GitHub release 4.7.0 (published 2026-04-07, tag page verified). Official artifacts only; nothing re-hosted.',
+    version: '4.7.0', released_at: '2026-04-07T15:47:54Z',
+    requirements: 'OpenGL 2.1+. 1 GB RAM.',
+    cover_image: '/covers/warzone-2100.svg'
+  },
+  {
+    slug: 'openra', title: 'OpenRA', category: 'strategy',
+    description: 'Open-source re-imagining of classic early-90s RTS gameplay — free, moddable, multiplayer.',
+    long_description: 'OpenRA is a free, open-source project that recreates and extends classic real-time-strategy gameplay with modern engines, mod support and online multiplayer. All code is original or freely licensed by its contributors.',
+    platforms: ['Windows', 'macOS', 'Linux'], game_type: 'download', play_kind: null,
+    download_url: 'https://github.com/OpenRA/OpenRA/releases/tag/release-20250330',
+    download_assets: [],
+    developer: 'OpenRA team', license_type: 'GPL-3.0 (open source)',
+    source_note: 'Official GitHub release release-20250330 (published 2025-03-30, tag page verified). Official artifacts only; nothing re-hosted.',
+    version: 'release-20250330', released_at: '2025-03-30T17:36:43Z',
+    requirements: '.NET runtime bundled. 2 GB RAM.',
+    cover_image: '/covers/openra.svg'
   }
 ];
 
@@ -152,7 +217,7 @@ for (const g of games) {
   const categoryId = await catId(g.category);
   const linkTarget = g.download_url ?? null;
   let linkStatus = 'unchecked';
-  if (linkTarget) linkStatus = (await headOk(linkTarget)) ? 'ok' : 'broken';
+  if (linkTarget) linkStatus = await headOk(linkTarget);
   await client.query(
     `INSERT INTO gameverse.games
        (title, slug, description, long_description, category_id, platforms, game_type, play_kind, engine, play_url,

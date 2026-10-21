@@ -20,6 +20,8 @@ ok('home 200', home.status === 200);
 ok('home brand', home.text.includes('GameVerse'));
 ok('home shows seeded game', home.text.includes('Mindustry'));
 ok('home real stats line', home.text.includes('data-testid="real-stats"'));
+ok('home mockup panels', home.text.includes('data-testid="home-panels"'));
+ok('home community banner', home.text.includes('data-testid="community-banner"'));
 
 const games = await get('/games');
 ok('library 200', games.status === 200);
@@ -38,7 +40,8 @@ ok('game page canonical', gp.text.includes('rel="canonical"'));
 
 const play = await get('/play/memory-grid');
 ok('play page 200', play.status === 200);
-ok('play page mounts engine canvas', play.text.includes('data-engine="memory-grid"'));
+ok('play page gated for anon (sign-in + robot check)', play.text.includes('data-testid="play-gate"'));
+ok('gate has no game canvas for anon', !play.text.includes('data-engine="memory-grid"'));
 const playDl = await get('/play/mindustry');
 ok('download-only game has no play page', playDl.status === 404);
 
@@ -47,6 +50,13 @@ ok('downloads 200', dl.status === 200);
 ok('downloads real version', dl.text.includes('v160.7'));
 ok('downloads link status badge', dl.text.includes('Link verified'));
 
+const gta = await get('/games/gta-san-andreas');
+ok('gta official-store page', gta.status === 200 && gta.text.includes('Commercial — official store only'));
+const action = await get('/games?category=action');
+ok('action category filter', action.status === 200 && action.text.includes('GTA'));
+const sandbox = await get('/games?category=sandbox');
+ok('sandbox category filter', sandbox.status === 200 && sandbox.text.includes('Minecraft') && sandbox.text.includes('Luanti'));
+ok('new oss games in downloads', dl.text.includes('Warzone 2100') && dl.text.includes('OpenRA'));
 const orig = await get('/original-games');
 ok('originals 200 + 4 titles', orig.status === 200 && ['Memory Grid', 'NumFuse', 'Pixel Trail', 'Neon Lane'].every((t) => orig.text.includes(t)));
 
@@ -79,7 +89,15 @@ const after = await get('/api/games/memory-grid');
 ok('play count reflects session', Number(JSON.parse(after.text).game.play_count) >= 1);
 ok('admin write requires auth', (await post('/api/admin/games', { title: 'x' })).status === 403);
 ok('admin stats requires auth', (await get('/api/admin/stats')).status === 403);
-ok('bad google token rejected', (await post('/api/auth/session', { idToken: 'not-a-token' })).status === 401);
+ok('session without captcha rejected 400', (await post('/api/auth/session', { idToken: 'not-a-token' })).status === 400);
+const cap = await get('/api/captcha');
+const capJ = JSON.parse(cap.text);
+ok('captcha endpoint serves svg challenge', cap.status === 200 && capJ.id && capJ.svg.includes('<svg'));
+ok('wrong captcha answer rejected', (await post('/api/auth/session', { idToken: 'x'.repeat(20), captchaId: capJ.id, captchaAnswer: 'WRONG' })).status === 400);
+ok('admin otp without captcha rejected', (await post('/api/admin/auth', { step: 'request', email: 'ahmedbecetti41@gmail.com' })).status === 400);
+ok('downloads require sign-in', (await post('/api/downloads', { slug: 'mindustry' })).status === 401);
+const login = await get('/login');
+ok('login page 200', login.status === 200 && login.text.includes('Sign in'));
 
 const ads = await get('/ads.txt');
 ok('ads.txt live with publisher', ads.status === 200 && ads.text.includes('pub-6858364141205978'));

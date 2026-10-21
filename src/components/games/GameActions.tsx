@@ -30,7 +30,7 @@ export default function GameActions(props: {
   }, [gameId]);
 
   const toggleFav = async () => {
-    if (!me) { setMsg({ ok: false, text: labels.signIn ?? 'Sign in first' }); return; }
+    if (!me) { window.location.href = '/login'; return; }
     if (favId) {
       await fetch(`/api/favorites/${favId}`, { method: 'DELETE' });
       setFavId(null);
@@ -42,6 +42,7 @@ export default function GameActions(props: {
   };
 
   const logDownload = async (index: number, url: string) => {
+    if (!me) { window.location.href = '/login'; return; }
     await fetch('/api/downloads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, assetIndex: index }) }).catch(() => undefined);
     window.open(url, '_blank', 'noopener');
   };

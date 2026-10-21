@@ -19,7 +19,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   const sp = await searchParams;
   const { lang } = await prefs();
   const [games, cats] = await Promise.all([
-    listGames({ q: sp.q, category: sp.category, platform: sp.platform, sort: sp.sort, limit: 24 }),
+    listGames({ q: sp.q, category: sp.category, platform: sp.platform, sort: sp.sort, type: sp.type, limit: 24 }),
     q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
   ]);
   const active = sp.category ?? '';
@@ -36,10 +36,13 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
         <button className="btn" type="submit">{t(lang, 'search_placeholder').replace('…', '')}</button>
       </form>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link className={`chip ${active === '' ? 'active' : ''}`} href="/games">{t(lang, 'all')}</Link>
+        <Link className={`chip ${active === '' && !sp.type ? 'active' : ''}`} href="/games">{t(lang, 'all')}</Link>
         {cats.map((c) => (
           <Link key={c.slug} className={`chip ${active === c.slug ? 'active' : ''}`} href={`/games?category=${c.slug}`}>{c.name}</Link>
         ))}
+        <span className="chip" style={{ opacity: 0.4 }}>|</span>
+        <Link className={`chip ${sp.type === 'play' ? 'active' : ''}`} href="/games?type=play">{t(lang, 'live_panel')}</Link>
+        <Link className={`chip ${sp.type === 'download' ? 'active' : ''}`} href="/games?type=download">{t(lang, 'dl_panel')}</Link>
       </div>
       {games.length === 0 ? (
         <p className="mut mt-10" data-testid="empty-results">{t(lang, 'empty_results')}</p>

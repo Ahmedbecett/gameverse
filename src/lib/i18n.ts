@@ -76,7 +76,28 @@ const dict = {
   game_failed: { en: 'This game could not be loaded. Please try again later.', ar: 'تعذّر تحميل هذه اللعبة. حاول لاحقاً.', fr: 'Le jeu n’a pas pu être chargé. Réessayez plus tard.' },
   not_found: { en: 'Page not found', ar: 'الصفحة غير موجودة', fr: 'Page introuvable' },
   back_home: { en: 'Back to home', ar: 'العودة للرئيسية', fr: "Retour à l'accueil" },
-  delete_account: { en: 'Delete my account & data', ar: 'حذف حسابي وبياناتي', fr: 'Supprimer mon compte et mes données' }
+  delete_account: { en: 'Delete my account & data', ar: 'حذف حسابي وبياناتي', fr: 'Supprimer mon compte et mes données' },
+  login_title: { en: 'Sign in / Create account', ar: 'تسجيل الدخول / إنشاء حساب', fr: 'Connexion / Créer un compte' },
+  login_sub: { en: 'One Google account unlocks playing, downloads, favorites and reviews.', ar: 'حساب Google واحد يفتح اللعب والتنزيلات والمفضلة والتقييمات.', fr: 'Un compte Google débloque jeu, téléchargements, favoris et avis.' },
+  login_note: { en: 'We never post anything on your behalf. The robot check protects the platform from bots.', ar: 'لا ننشر شيئاً نيابة عنك أبداً. فحص الروبوت يحمي المنصة من الآليات.', fr: 'Nous ne publions rien en votre nom. Le test anti-robot protège la plateforme.' },
+  captcha_label: { en: 'Code', ar: 'الرمز', fr: 'Code' },
+  gate_title: { en: 'Sign in to play', ar: 'سجّل الدخول للعب', fr: 'Connectez-vous pour jouer' },
+  gate_sub: { en: 'Playing requires a free account (Google) and a quick robot check — this keeps scores and community features real.', ar: 'اللعب يتطلب حساباً مجانياً (Google) وتحققاً سريعاً من الروبوتات — ليبقى اللعب والتقييمات حقيقية.', fr: 'Jouer nécessite un compte gratuit (Google) et un test anti-robot — pour garder scores et communauté authentiques.' },
+  welcome: { en: 'Welcome to GameVerse', ar: 'مرحباً بك في GameVerse', fr: 'Bienvenue sur GameVerse' },
+  hero_sub2: { en: 'Play instantly in your browser or save your favorites', ar: 'العب مباشرة أو احفظ ألعابك المفضلة', fr: 'Jouez directement ou enregistrez vos favoris' },
+  hero_sub3: { en: 'A huge library of free and original games', ar: 'مكتبة ضخمة من الألعاب المجانية والأصلية', fr: 'Une immense bibliothèque de jeux gratuits et originaux' },
+  browse_games: { en: 'Browse Games', ar: 'تصفح الألعاب', fr: 'Parcourir les jeux' },
+  live_panel: { en: 'Live Play Games', ar: 'ألعاب مباشرة', fr: 'Jeux en direct' },
+  live_panel_sub: { en: 'Play now in your browser — no download', ar: 'العب الآن في متصفحك بدون تحميل', fr: 'Jouez maintenant dans le navigateur — sans téléchargement' },
+  dl_panel: { en: 'Download Games', ar: 'ألعاب للتنزيل', fr: 'Jeux à télécharger' },
+  dl_panel_sub: { en: 'Install on your device (PC / Android) from official sources', ar: 'حمّل الألعاب على جهازك (PC / Android) من مصادر رسمية', fr: 'Installez sur votre appareil (PC / Android) depuis des sources officielles' },
+  discover_live: { en: 'Discover live games', ar: 'اكتشف الألعاب المباشرة', fr: 'Découvrir les jeux en direct' },
+  discover_dl: { en: 'Discover download games', ar: 'اكتشف ألعاب التنزيل', fr: 'Découvrir les jeux à télécharger' },
+  latest_games: { en: 'Latest Games', ar: 'أحدث الألعاب', fr: 'Derniers jeux' },
+  view_all: { en: 'View all', ar: 'عرض الكل', fr: 'Tout voir' },
+  community_title: { en: 'Join the players community', ar: 'انضم إلى مجتمع اللاعبين', fr: 'Rejoignez la communauté des joueurs' },
+  community_sub: { en: 'Save favorites, follow challenges and be part of our community.', ar: 'احفظ ألعابك المفضلة، تابع التحديات، وكن جزءاً من مجتمعنا.', fr: 'Enregistrez vos favoris, suivez les défis et rejoignez notre communauté.' },
+  create_account: { en: 'Create free account', ar: 'إنشاء حساب مجاني', fr: 'Créer un compte gratuit' }
 } as const;
 
 export type DictKey = keyof typeof dict;

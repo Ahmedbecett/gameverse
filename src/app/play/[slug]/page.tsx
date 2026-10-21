@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGame } from '@/lib/games';
+import { currentUser } from '@/lib/auth';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { site } from '@/lib/seo';
 import GameCanvas from '@/components/games/GameCanvas';
+import SignInButton from '@/components/auth/SignInButton';
 import AdSlot from '@/components/ads/AdSlot';
 
 export const dynamic = 'force-dynamic';
@@ -22,6 +24,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
   const g = await getGame(slug);
   if (!g || g.status !== 'published' || g.game_type === 'download') notFound();
   const { lang } = await prefs();
+  const user = await currentUser();
   const labels = {
     score: t(lang, 'score'), restart: t(lang, 'restart'), pause: t(lang, 'pause'), fullscreen: t(lang, 'fullscreen'),
     game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls')
@@ -34,7 +37,16 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
       <h1 className="text-2xl font-extrabold">{g.title}</h1>
       <p className="mut tiny mt-1">{g.description}</p>
       <div className="mt-4">
-        {g.play_kind === 'original' && g.engine ? (
+        {!user ? (
+          /* Entry gate: registered Google account + solved robot check before any game runs. */
+          <div className="panel glow mx-auto max-w-md p-6" data-testid="play-gate">
+            <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
+            <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
+            <div className="mt-4">
+              <SignInButton label={t(lang, 'sign_in_google')} captchaLabel={t(lang, 'captcha_label')} />
+            </div>
+          </div>
+        ) : g.play_kind === 'original' && g.engine ? (
           <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={g.engine === 'pixel-trail' || g.engine === 'neon-lane'} />
         ) : g.play_kind === 'external' && g.play_url ? (
           /* External HTML5 games run in a fully sandboxed frame: no same-origin access,
