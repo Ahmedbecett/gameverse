@@ -172,6 +172,7 @@ ok('partnership inquiry validates input', (await post('/api/partnerships', { com
 /* ---------- R103 E2E: real developer account + sample game (spec mandatory feature) ---------- */
 const DEV_COOKIE = process.env.TEST_COOKIE_DEV ?? '';
 const ADMIN_COOKIE = process.env.TEST_COOKIE_ADMIN ?? '';
+const DEL_COOKIE = process.env.TEST_COOKIE_DEL ?? '';
 if (AUTHED && DEV_COOKIE && ADMIN_COOKIE) {
   const asReq = async (cookie, path, init = {}) => {
     const r = await fetch(BASE + path, { redirect: 'manual', ...init, headers: { ...(cookie ? { Cookie: cookie } : {}), ...(init.headers || {}) } });
@@ -331,6 +332,29 @@ if (AUTHED) {
   await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ profilePublic: true }) });
   const profHtml = await get('/profile');
   ok('profile settings show public toggle', profHtml.status === 200 && profHtml.text.includes('data-testid="profile-public-toggle"'));
+}
+
+
+/* ---------- R105: bundle D (legal AR/EN, press kit, self-service deletion) ---------- */
+const press = await get('/press');
+ok('press kit live with real counts', press.status === 200 && press.text.includes('data-testid="press-kit"') && /published games across/.test(press.text));
+ok('footer exposes press kit link', (await get('/')).text.includes('href="/press"'));
+ok('privacy has Arabic official version', (await get('/privacy?lang=ar')).text.includes('سياسة الخصوصية'));
+ok('terms has Arabic official version', (await get('/terms?lang=ar')).text.includes('شروط الاستخدام'));
+ok('non-official locale shows legal notice', (await get('/privacy?lang=es')).text.includes('Versiones oficiales'));
+ok('sitemap lists press kit', (await get('/sitemap.xml')).text.includes('/press'));
+
+if (AUTHED) {
+  const profHtml5 = await get('/profile');
+  ok('settings expose account deletion', profHtml5.status === 200 && profHtml5.text.includes('data-testid="delete-account"'));
+  if (DEL_COOKIE) {
+    const req5 = async (init = {}) => { const r = await fetch(BASE + '/api/profile', { ...init, headers: { Cookie: DEL_COOKIE, ...(init.headers || {}) } }); return { status: r.status, json: await r.json().catch(() => null) }; };
+    const d0 = await req5();
+    const d1 = await req5({ method: 'DELETE' });
+    const d2 = await req5();
+    const d3 = await req5({ method: 'DELETE' });
+    ok('self-service account deletion cascades', d0.status === 200 && d0.json?.user && d1.status === 200 && d2.status === 200 && d2.json?.user === null && d3.status === 401);
+  } else console.log('SKIP deletion (no DEL cookie)');
 }
 
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);

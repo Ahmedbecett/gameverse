@@ -66,6 +66,7 @@ export default async function Footer() {
           <Link className="navlink" href="/terms">{t(lang, 'footer_terms')}</Link>
           <Link className="navlink" href="/copyright">{t(lang, 'copyright_title')}</Link>
           <Link className="navlink" href="/partners">Partners & Sources</Link>
+          <Link className="navlink" href="/press">{t(lang, 'press_kit')}</Link>
         </nav>
       </div>
       <div className="border-t" style={{ borderColor: 'var(--line)' }}>

@@ -1,21 +1,40 @@
 import type { Metadata } from 'next';
-export const metadata: Metadata = { title: 'Privacy Policy', description: 'How GameVerse handles your data.', alternates: { canonical: '/privacy' }, robots: { index: true, follow: true } };
+import { prefs } from '@/lib/prefs';
+import { t } from '@/lib/i18n';
+import { site, langAlternates } from '@/lib/seo';
 
-export default function Privacy() {
+export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = { title: 'Privacy Policy', description: 'How GameVerse handles your data.', alternates: { canonical: '/privacy', languages: langAlternates(`${site.url}/privacy`) }, robots: { index: true, follow: true } };
+
+const EN = [
+  ['What we collect', 'Account data (Gmail address and display name) when you register with our email verification code sent via Brevo; favorites, reviews, play-session records (score and duration) and download-log entries you create; admin verification codes sent by email.'],
+  ['What we do not collect', 'We do not sell data, we do not track you across other sites, and guests can browse all public pages without an account. We run no third-party analytics: our traffic stats are first-party pageview counts (path and approximate country) stored on our own database.'],
+  ['Cookies & consent (EEA/UK)', 'Required cookies keep sessions, language and theme working. If you visit from the European Economic Area or the UK, we ask for your consent before Google AdSense may personalise ads (Google Consent Mode v2): “Accept all” grants ad cookies, “Required only” keeps them denied and ads stay non-personalised. Your choice is stored for 180 days and can be changed by clearing the cookie or contacting us.'],
+  ['Storage & security', 'Data is stored in an encrypted-at-rest managed Postgres database; sessions are hashed server-side; secrets never reach the browser. Advertising is served by Google AdSense under its own privacy policy.'],
+  ['Your rights', 'You can delete your favorites, reviews and account at any time from your profile (the delete button removes your row and cascades your data). Public player profiles can be hidden with one switch. Contact: ahmedbecetti41@gmail.com.']
+];
+const AR = [
+  ['ما نجمعه', 'بيانات الحساب (بريد Gmail والاسم الظاهر) عند التسجيل عبر رمز تحقق بريدي يُرسل من Brevo؛ المفضلة والتقييمات وسجلات جلسات اللعب (النتيجة والمدة) وسجلات التنزيل التي تنشئها؛ ورموز تحقق المدير المرسلة بريدياً.'],
+  ['ما لا نجمعه', 'لا نبيع البيانات، ولا نتتبعك عبر مواقع أخرى، ويمكن للزوار تصفح كل الصفحات العامة دون حساب. لا نستخدم أي تحليلات طرف ثالث: إحصاءاتنا عدّادات مشاهدات داخلية (المسار والدولة التقريبية) في قاعدة بياناتنا نحن.'],
+  ['الكوكيز والموافقة (EEA/UK)', 'كوكيز ضرورية تُبقي الجلسة واللغة والمظهر تعمل. إن كنت زائراً من المنطقة الاقتصادية الأوروبية أو المملكة المتحدة نطلب موافقتك قبل أن يخصّص Google AdSense الإعلانات (Google Consent Mode v2): «قبول الكل» يمنح كوكيز الإعلانات، و«الضروري فقط» يبقيها مرفوضة وتبقى الإعلانات غير مخصصة. اختيارك يُحفظ 180 يوماً ويمكن تغييره بمسح الكوكيز أو مراسلتنا.'],
+  ['التخزين والأمان', 'البيانات في قاعدة Postgres مُدارة ومشفرة عند السكون؛ جلسات الدخول تُبصم server-side؛ والأسرار لا تصل للمتصفح أبداً. الإعلانات تُخدم من Google AdSense وفق سياسة خصوصيته هو.'],
+  ['حقوقك', 'يمكنك حذف مفضلتك وتقييماتك وحسابك في أي وقت من صفحة ملفك (زر الحذف يصفّ صفك وتتبعه بياناتك تلقائياً). وملف اللاعب العام يمكن إخفاؤه بمفتاح واحد. للتواصل: ahmedbecetti41@gmail.com.']
+];
+
+export default async function Privacy() {
+  const { lang } = await prefs();
+  const rows = lang === 'ar' ? AR : EN;
   return (
     <div className="mx-auto max-w-3xl px-4 py-10" style={{ lineHeight: 1.8 }}>
-      <h1 className="text-3xl font-extrabold">Privacy Policy</h1>
-      <p className="mut tiny">Last updated: 2026-10-21</p>
-      <h2 className="mt-6 text-xl font-bold">What we collect</h2>
-      <p>Account data (Gmail address and display name) when you register with our email verification code sent via Brevo; favorites, reviews, play-session records (score and duration) and download-log entries you create; admin verification codes sent by email.</p>
-      <h2 className="mt-4 text-xl font-bold">What we do not collect</h2>
-      <p>We do not sell data, we do not track you across other sites, and guests can browse all public pages without an account. We run no third-party analytics: our traffic stats are first-party pageview counts (path and approximate country) stored on our own database.</p>
-      <h2 className="mt-4 text-xl font-bold">Cookies & consent (EEA/UK)</h2>
-      <p>Required cookies keep sessions, language and theme working. If you visit from the European Economic Area or the UK, we ask for your consent before Google AdSense may personalise ads (Google Consent Mode v2): &ldquo;Accept all&rdquo; grants ad cookies, &ldquo;Required only&rdquo; keeps them denied and ads stay non-personalised. Your choice is stored for 180 days and can be changed by clearing the cookie or contacting us.</p>
-      <h2 className="mt-4 text-xl font-bold">Storage & security</h2>
-      <p>Data is stored in an encrypted-at-rest managed Postgres database; sessions are hashed server-side; secrets never reach the browser. Advertising is served by Google AdSense under its own privacy policy.</p>
-      <h2 className="mt-4 text-xl font-bold">Your rights</h2>
-      <p>You can delete your favorites, reviews and account at any time from your profile (the delete button removes your row and cascades your data). Contact: ahmedbecetti41@gmail.com.</p>
+      <h1 className="text-3xl font-extrabold">{lang === 'ar' ? 'سياسة الخصوصية' : 'Privacy Policy'}</h1>
+      <p className="mut tiny">{lang === 'ar' ? 'آخر تحديث: 2026-10-21' : 'Last updated: 2026-10-21'}{!['en', 'ar'].includes(lang) ? ` — ${t(lang, 'legal_note')}` : ''}</p>
+      {rows.map(([h, b], i) => (
+        <div key={h}>
+          <h2 className={`${i === 0 ? 'mt-6' : 'mt-4'} text-xl font-bold`}>{h}</h2>
+          <p>{b}</p>
+        </div>
+      ))}
     </div>
   );
 }

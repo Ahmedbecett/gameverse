@@ -227,7 +227,10 @@ const dict = {
   games_played: { en: 'games played', ar: 'لعبة مختلفة', fr: 'jeux différents' },
   reviews_written: { en: 'reviews', ar: 'تقييم', fr: 'avis' },
   top_scores: { en: 'Best scores', ar: 'أفضل النتائج', fr: 'Meilleurs scores' },
-  profile_not_public: { en: 'This profile is private.', ar: 'هذا الملف خاص.', fr: 'Ce profil est privé.' }
+  profile_not_public: { en: 'This profile is private.', ar: 'هذا الملف خاص.', fr: 'Ce profil est privé.' },
+  delete_confirm: { en: 'Permanently delete your account, reviews, favorites and scores? This cannot be undone.', ar: 'حذف حسابك وتقييماتك ومفضلتك ونتائجك نهائياً؟ لا يمكن التراجع.', fr: 'Supprimer définitivement compte, avis, favoris et scores ? Irréversible.' },
+  press_kit: { en: 'Press & media kit', ar: 'الصحافة وحقيبة الوسائط', fr: 'Presse & kit média' },
+  legal_note: { en: 'Official versions: English and Arabic.', ar: 'النسختان الرسميتان: الإنجليزية والعربية.', fr: 'Versions officielles : anglais et arabe.' }
 } as const;
 
 export type DictKey = keyof typeof dict;

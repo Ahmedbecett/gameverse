@@ -56,7 +56,7 @@ export default async function ProfilePage() {
           ))}
         </nav>
         <div id="settings" className="mt-5 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-          <SettingsPanel lang={lang} profilePublic={me?.profile_public ?? true} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out'), profilePublic: t(lang, 'profile_public_label') }} />
+          <SettingsPanel lang={lang} profilePublic={me?.profile_public ?? true} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out'), profilePublic: t(lang, 'profile_public_label'), deleteAccount: t(lang, 'delete_account'), deleteConfirm: t(lang, 'delete_confirm') }} />
           <div className="mt-3"><AccountDelete label={t(lang, 'delete_account')} /></div>
         </div>
       </aside>

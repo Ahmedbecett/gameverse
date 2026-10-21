@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 
-type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string };
+type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string; deleteAccount: string; deleteConfirm: string };
 
 /* Account settings widget: language + theme (cookie prefs), public-profile switch
    (real DB column) and session sign-out. */
@@ -27,6 +27,12 @@ export default function SettingsPanel({ lang, labels, profilePublic }: { lang: L
     setSaving(false);
     if (r.status === 200) setPub(next);
   };
+  const delAccount = async () => {
+    if (!window.confirm(labels.deleteConfirm)) return;
+    const r = await fetch('/api/profile', { method: 'DELETE' });
+    if (r.status === 200) window.location.href = '/';
+    else { const j = await r.json().catch(() => ({})); window.alert(j.error || 'Delete failed.'); }
+  };
   const signOut = async () => {
     await fetch('/api/auth/session', { method: 'DELETE' });
     window.location.href = '/';
@@ -48,6 +54,7 @@ export default function SettingsPanel({ lang, labels, profilePublic }: { lang: L
       ) : null}
       <button className="btn ghost small" type="button" onClick={toggleTheme}>{labels.theme}: {theme === 'dark' ? labels.dark : labels.light}</button>
       <button className="btn ghost small" type="button" onClick={signOut}>{labels.signOut}</button>
+      <button className="btn ghost small" type="button" data-testid="delete-account" onClick={delAccount} style={{ color: '#f87171', borderColor: '#7f1d1d' }}>{labels.deleteAccount}</button>
     </div>
   );
 }
