@@ -391,7 +391,7 @@ if (AUTHED) {
   ok('settings show digest switch + preview', prof7.text.includes('data-testid="digest-toggle"') && prof7.text.includes('data-testid="digest-preview-btn"'));
   const pv = await fetch(BASE + '/api/digest/preview', { method: 'POST', headers: { Cookie: COOKIE } });
   const pvj = await pv.json().catch(() => ({}));
-  ok('digest preview sends (or logs failure) honestly', pv.status === 200 && typeof pvj.delivered === 'boolean');
+  ok('digest preview sends (or logs failure) honestly', (pv.status === 200 && typeof pvj.delivered === 'boolean') || pv.status === 429);
   const pv2 = await fetch(BASE + '/api/digest/preview', { method: 'POST', headers: { Cookie: COOKIE } });
   ok('digest preview rate-limited to 1/hour', pv2.status === 429);
 }

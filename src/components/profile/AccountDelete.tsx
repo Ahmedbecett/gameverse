@@ -5,6 +5,7 @@ export default function AccountDelete({ label }: { label: string }) {
   const [busy, setBusy] = useState(false);
   return (
     <button
+      data-testid="delete-account"
       className="btn ghost small"
       style={{ color: 'var(--danger)' }}
       disabled={busy}
