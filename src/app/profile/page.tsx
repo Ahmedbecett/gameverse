@@ -19,7 +19,7 @@ export default async function ProfilePage() {
         <div className="panel p-6">
           <h1 className="text-xl font-extrabold">{t(lang, 'nav_profile')}</h1>
           <p className="mut tiny mt-2">{t(lang, 'sign_in_hint')}</p>
-          <div className="mt-4"><AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), hint: t(lang, 'captcha_hint') }} /></div>
+          <div className="mt-4"><AuthPanel labels={{ google: t(lang, 'sign_in_google'), captcha: t(lang, 'captcha_label'), phone: t(lang, 'phone_label'), send: t(lang, 'phone_send'), verify: t(lang, 'phone_verify'), or: t(lang, 'phone_or'), orMail: t(lang, 'email_or'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), hint: t(lang, 'captcha_hint') }} /></div>
         </div>
       </div>
     );

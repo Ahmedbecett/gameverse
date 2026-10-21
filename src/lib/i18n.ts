@@ -109,7 +109,10 @@ const dict = {
   side_cats: { en: 'Categories', ar: 'التصنيفات', fr: 'Catégories' },
   chip_all: { en: 'All', ar: 'الكل', fr: 'Tous' },
   chip_pc: { en: 'PC', ar: 'كمبيوتر', fr: 'PC' },
-  chip_android: { en: 'Android', ar: 'أندرويد', fr: 'Android' }
+  chip_android: { en: 'Android', ar: 'أندرويد', fr: 'Android' },
+  email_label: { en: 'Email address', ar: 'البريد الإلكتروني', fr: 'Adresse e-mail' },
+  email_send: { en: 'Email my code', ar: 'أرسل رمزي بالبريد', fr: 'Envoyer mon code' },
+  email_or: { en: '— or a code by email (Brevo) —', ar: '— أو رمز عبر البريد الإلكتروني (Brevo) —', fr: '— ou un code par e-mail (Brevo) —' }
 } as const;
 
 export type DictKey = keyof typeof dict;
