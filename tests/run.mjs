@@ -403,5 +403,19 @@ if (ADMIN_COOKIE) {
   ok('admin dashboard shows digest panel', (await dash7.text()).includes('data-testid="admin-digest-panel"'));
 }
 
+
+/* ---------- R108: GDPR export + cron-guarded weekly digest ---------- */
+ok('data export requires sign-in', (await fetch(BASE + '/api/profile/export')).status === 401);
+ok('cron digest rejects missing secret', (await fetch(BASE + '/api/cron/digest')).status === 401);
+ok('cron digest rejects wrong secret', (await fetch(BASE + '/api/cron/digest', { headers: { Authorization: 'Bearer wrong-secret' } })).status === 401);
+
+if (AUTHED) {
+  const ex = await fetch(BASE + '/api/profile/export', { headers: { Cookie: COOKIE } });
+  const exj = JSON.parse(await ex.text());
+  const meJ8 = JSON.parse((await get('/api/profile')).text);
+  ok('data export returns complete personal JSON', ex.status === 200 && exj.platform === 'GameVerse' && exj.profile && exj.profile.username === meJ8.user.username && Array.isArray(exj.playSessions) && typeof exj.exportedAt === 'string');
+  ok('settings expose export button', (await get('/profile')).text.includes('data-testid="export-data-btn"'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

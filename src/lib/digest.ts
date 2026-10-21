@@ -47,3 +47,21 @@ export async function sendDigestTo(userId: string): Promise<'accepted' | 'failed
     [userId, ok ? 'accepted' : 'failed', ok ? 'brevo 201' : 'brevo rejected or unreachable']);
   return ok ? 'accepted' : 'failed';
 }
+
+/* Shared weekly run used by BOTH the owner endpoint and the Vercel cron:
+   opted-in users not mailed in the last 6 days, logged per recipient. */
+export async function runWeeklyDigest(): Promise<{ due: number; sent: number; failed: number; optedIn: number }> {
+  const due = await q<{ id: string }>(
+    `SELECT id FROM gameverse.users
+      WHERE digest_optin = true AND (digest_last_sent IS NULL OR digest_last_sent < now() - interval '6 days')
+      ORDER BY created_at LIMIT 200`
+  );
+  let sent = 0, failed = 0;
+  for (const u of due) {
+    const st = await sendDigestTo(u.id);
+    if (st === 'accepted') { sent++; await exec(`UPDATE gameverse.users SET digest_last_sent = now() WHERE id = $1`, [u.id]); }
+    else failed++;
+  }
+  const optedIn = await q<{ n: number }>(`SELECT count(*)::int AS n FROM gameverse.users WHERE digest_optin = true`);
+  return { due: due.length, sent, failed, optedIn: optedIn[0]?.n ?? 0 };
+}

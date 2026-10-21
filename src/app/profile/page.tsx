@@ -56,7 +56,7 @@ export default async function ProfilePage() {
           ))}
         </nav>
         <div id="settings" className="mt-5 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
-          <SettingsPanel lang={lang} profilePublic={me?.profile_public ?? true} digestOptIn={me?.digest_optin ?? false} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out'), profilePublic: t(lang, 'profile_public_label'), deleteAccount: t(lang, 'delete_account'), deleteConfirm: t(lang, 'delete_confirm'), digestOptIn: t(lang, 'digest_label'), digestHint: t(lang, 'digest_hint'), digestPreview: t(lang, 'digest_preview') }} />
+          <SettingsPanel lang={lang} profilePublic={me?.profile_public ?? true} digestOptIn={me?.digest_optin ?? false} labels={{ language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light'), signOut: t(lang, 'sign_out'), profilePublic: t(lang, 'profile_public_label'), deleteAccount: t(lang, 'delete_account'), deleteConfirm: t(lang, 'delete_confirm'), digestOptIn: t(lang, 'digest_label'), digestHint: t(lang, 'digest_hint'), digestPreview: t(lang, 'digest_preview'), exportData: t(lang, 'export_my_data') }} />
           <div className="mt-3"><AccountDelete label={t(lang, 'delete_account')} /></div>
         </div>
       </aside>

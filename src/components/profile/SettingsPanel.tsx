@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { Lang } from '@/lib/i18n';
 
-type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string; deleteAccount: string; deleteConfirm: string; digestOptIn: string; digestHint: string; digestPreview: string };
+type Labels = { language: string; theme: string; dark: string; light: string; signOut: string; profilePublic: string; deleteAccount: string; deleteConfirm: string; digestOptIn: string; digestHint: string; digestPreview: string; exportData: string };
 
 /* Account settings widget: language + theme (cookie prefs), public-profile switch
    (real DB column) and session sign-out. */
@@ -61,6 +61,7 @@ export default function SettingsPanel({ lang, labels, profilePublic, digestOptIn
           <button className="btn ghost small" type="button" data-testid="digest-preview-btn" onClick={async () => { const r = await fetch('/api/digest/preview', { method: 'POST' }); const j = await r.json().catch(() => ({})); window.alert(r.status === 200 ? (j.delivered ? 'OK' : 'QUEUED-FAIL') : (j.error || String(r.status))); }}>{labels.digestPreview}</button>
         </div>
       ) : null}
+      <button className="btn ghost small" type="button" data-testid="export-data-btn" onClick={() => { window.location.href = '/api/profile/export'; }}>{labels.exportData}</button>
       <button className="btn ghost small" type="button" onClick={toggleTheme}>{labels.theme}: {theme === 'dark' ? labels.dark : labels.light}</button>
       <button className="btn ghost small" type="button" onClick={signOut}>{labels.signOut}</button>
     </div>
