@@ -322,7 +322,11 @@ if (AUTHED) {
   ok('profile api exposes profilePublic flag', meJ.user && typeof meJ.user.profilePublic === 'boolean');
   const myName = meJ.user.username;
   await post('/api/play-sessions', { slug: 'shadow-dash', score: 9999999, durationSec: 10 });
-  const lbHtml = await get('/leaderboards');
+  let lbHtml = await get('/leaderboards');
+  for (let i = 0; i < 6 && !lbHtml.text.includes(`/players/${encodeURIComponent(myName)}`); i++) {
+    await new Promise((r) => setTimeout(r, 800)); // Neon replica lag on first-ever play
+    lbHtml = await get('/leaderboards');
+  }
   ok('leaderboard links to public profiles', lbHtml.text.includes(`/players/${encodeURIComponent(myName)}`));
   const pubOn = await fetch(BASE + '/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ profilePublic: true }) });
   ok('profile PATCH accepts privacy setting', pubOn.status === 200);
