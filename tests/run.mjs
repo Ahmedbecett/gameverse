@@ -377,7 +377,7 @@ if (ADMIN_COOKIE) {
   const admReq = async (path) => { const r = await fetch(BASE + path, { headers: { Cookie: ADMIN_COOKIE } }); return { status: r.status, text: await r.text() }; };
   await fetch(BASE + '/api/pageview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: '/qa-analytics-probe' }) });
   const an = await admReq('/admin/analytics');
-  ok('admin analytics renders live first-party traffic', an.status === 200 && an.text.includes('data-testid="admin-analytics"') && an.text.includes('/qa-analytics-probe'));
+  ok('admin analytics renders live first-party traffic', an.status === 200 && an.text.includes('data-testid="admin-analytics"') && an.text.includes('admin-analytics-recent') && an.text.includes('/qa-analytics-probe'));
   const dash = await admReq('/admin');
   ok('admin dashboard links to analytics', dash.text.includes('data-testid="admin-analytics-link"'));
 }
@@ -526,6 +526,54 @@ if (AUTHED) {
   ok('streak/points recorded', st2.points > 0 && st2.current >= 1 && st2.canClaim === false);
   const pf = await get('/profile');
   ok('profile shows rewards panel', pf.text.includes('rewards-panel'));
+}
+
+/* ---------- R115: real-games trio (platformer + shooter originals, SuperTux) ---------- */
+for (const [slug, title] of [['pixel-peaks', 'Pixel Peaks'], ['star-siege', 'Star Siege'], ['supertux', 'SuperTux']]) {
+  const gp = await get(`/games/${slug}`);
+  ok(`trio page ${slug} live`, gp.status === 200 && gp.text.includes(title));
+}
+{
+  const st = await get('/games/supertux');
+  ok('supertux is honest GPL download with official binaries', st.text.includes('GPL-3.0')
+    && st.text.includes('github.com/SuperTux/supertux/releases/download/v0.7.0/SuperTux-v0.7.0-win64.msi')
+    && st.text.includes('SuperTux-v0.7.0-arm64-v8a.apk'));
+  ok('trio localized (es)', (await get('/games/pixel-peaks?lang=es')).text.includes('Plataformas lateral real'));
+  ok('trio localized (ar)', (await get('/games/supertux?lang=ar')).text.includes('توكس'));
+  const homeT = (await get('/')).text;
+  ok('home surfaces the trio', homeT.includes('Pixel Peaks') && homeT.includes('Star Siege') && homeT.includes('SuperTux'));
+  const og = (await get('/original-games')).text;
+  ok('originals library lists new duo', og.includes('Pixel Peaks') && og.includes('Star Siege'));
+  for (const c of ['/covers/pixel-peaks.jpg', '/covers/star-siege.jpg', '/covers/supertux.png']) {
+    const r = await get(c);
+    ok(`cover ${c} served immutable`, r.status === 200 && String(r.headers.get('cache-control')).includes('immutable'));
+  }
+}
+
+if (AUTHED) {
+  for (const slug of ['pixel-peaks', 'star-siege']) {
+    const pp = await get(`/play/${slug}`);
+    ok(`${slug} play serves engine`, pp.status === 200 && pp.text.includes(`data-engine="${slug}"`));
+  }
+  {
+    const fs = await import('node:fs');
+    const gc = fs.readFileSync('src/components/games/GameCanvas.tsx', 'utf8');
+    for (const k of ['pixel-peaks', 'star-siege']) {
+      ok(`engine ${k} registered in MODULES`, gc.includes(`import('@/games/engines/${k}')`) && fs.existsSync(`src/games/engines/${k}.ts`));
+    }
+    const playPage = fs.readFileSync('src/app/play/[slug]/page.tsx', 'utf8');
+    ok('new engines get touch controls', playPage.includes("'pixel-peaks', 'star-siege'"));
+  }
+  const meT = JSON.parse((await get('/api/profile')).text);
+  const ps1 = await post('/api/play-sessions', { slug: 'pixel-peaks', score: 640, durationSec: 40 });
+  const lb1 = await get('/api/leaderboard?slug=pixel-peaks');
+  ok('pixel-peaks records session + leaderboard', ps1.status === 200 && lb1.text.includes(meT.user.username));
+  const ps2 = await post('/api/play-sessions', { slug: 'star-siege', score: 1500, durationSec: 65 });
+  const lb2 = await get('/api/leaderboard?slug=star-siege');
+  ok('star-siege records session + leaderboard', ps2.status === 200 && lb2.text.includes(meT.user.username));
+  const dl = await post('/api/downloads', { slug: 'supertux', assetIndex: 0 });
+  const dlJ = JSON.parse(dl.text);
+  ok('supertux download log returns official msi url', dl.status === 200 && dlJ.ok === true && String(dlJ.url).includes('SuperTux-v0.7.0-win64.msi'));
 }
 
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);

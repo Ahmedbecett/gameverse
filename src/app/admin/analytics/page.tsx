@@ -13,7 +13,7 @@ export default async function AdminAnalyticsPage() {
   const admin = await currentAdmin();
   const { lang } = await prefs();
   if (!admin) return null;
-  const [totals, series, topPaths, topCountries] = await Promise.all([
+  const [totals, series, topPaths, topCountries, recent] = await Promise.all([
     one<{ all_time: number; today: number; week: number; month: number }>(
       `SELECT count(*)::int AS all_time,
               count(*) FILTER (WHERE created_at >= current_date)::int AS today,
@@ -33,6 +33,12 @@ export default async function AdminAnalyticsPage() {
     q<{ country: string; n: number }>(
       `SELECT country, count(*)::int AS n FROM gameverse.pageviews
         WHERE created_at > now() - interval '30 days' AND country IS NOT NULL GROUP BY 1 ORDER BY 2 DESC LIMIT 8`
+    ),
+    /* live feed: the newest beacon rows, so fresh traffic is visible even when
+       the 30-day top-10 is dominated by popular pages */
+    q<{ path: string; country: string | null; at: string }>(
+      `SELECT path, country, to_char(created_at, 'MM-DD HH24:MI:SS') AS at
+         FROM gameverse.pageviews ORDER BY created_at DESC LIMIT 20`
     )
   ]);
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -93,6 +99,21 @@ export default async function AdminAnalyticsPage() {
           )}
         </section>
       </div>
+
+      <section className="panel mt-4 p-5" data-testid="admin-analytics-recent">
+        <h2 className="text-lg font-bold">{t(lang, 'recent_activity')}</h2>
+        {recent.length === 0 ? <p className="mut tiny mt-2">{t(lang, 'no_data_yet')}</p> : (
+          <table className="table mt-2"><tbody>
+            {recent.map((r, i) => (
+              <tr key={`${r.at}-${i}`}>
+                <td style={{ wordBreak: 'break-all' }}>{r.path}</td>
+                <td className="mut tiny">{r.country ?? '—'}</td>
+                <td className="mut tiny" style={{ textAlign: 'end' }}>{r.at}</td>
+              </tr>
+            ))}
+          </tbody></table>
+        )}
+      </section>
     </div>
   );
 }

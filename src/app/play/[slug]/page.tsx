@@ -66,7 +66,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
               </div>
             </div>
           ) : g.play_kind === 'original' && g.engine ? (
-            <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={g.engine === 'pixel-trail' || g.engine === 'neon-lane'} />
+            <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={['pixel-trail', 'neon-lane', 'pixel-peaks', 'star-siege'].includes(g.engine ?? '')} />
           ) : g.play_kind === 'external' && g.play_url ? (
             /* External HTML5 games run in a fully sandboxed frame: no same-origin access,
                no cookies, no popups — isolated from the GameVerse session by design. */

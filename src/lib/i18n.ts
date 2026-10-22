@@ -257,6 +257,7 @@ const dict = {
   last_14_days: { en: 'Last 14 days', ar: 'آخر 14 يوماً', fr: '14 derniers jours' },
   top_paths: { en: 'Top pages (30d)', ar: 'أكثر الصفحات (30 يوماً)', fr: 'Pages principales (30 j)' },
   top_countries: { en: 'Top countries (30d)', ar: 'أكثر الدول (30 يوماً)', fr: 'Pays principaux (30 j)' },
+  recent_activity: { en: 'Recent activity (last 20 beacons)', ar: 'النشاط الأخير (آخر 20 beacon)', fr: 'Activité récente (20 derniers beacons)' },
   no_data_yet: { en: 'No beacon data yet.', ar: 'لا بيانات beacon بعد.', fr: 'Pas encore de données.' },
   status_page: { en: 'Platform status', ar: 'حالة المنصة', fr: 'État de la plateforme' },
   status_note: { en: 'checks run live at render time', ar: 'الفحوص تُنفَّذ لحظياً عند العرض', fr: 'vérifications en direct au rendu' },

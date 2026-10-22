@@ -12,7 +12,9 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'jewel-quest': () => import('@/games/engines/jewel-quest').then((m) => m.default),
   'nitro-street': () => import('@/games/engines/nitro-street').then((m) => m.default),
   'orbit-catch': () => import('@/games/engines/orbit-catch').then((m) => m.default),
-  'brick-storm': () => import('@/games/engines/brick-storm').then((m) => m.default)
+  'brick-storm': () => import('@/games/engines/brick-storm').then((m) => m.default),
+  'pixel-peaks': () => import('@/games/engines/pixel-peaks').then((m) => m.default),
+  'star-siege': () => import('@/games/engines/star-siege').then((m) => m.default)
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
