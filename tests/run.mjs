@@ -219,7 +219,7 @@ if (AUTHED && DEV_COOKIE && ADMIN_COOKIE) {
 
   const studio0 = await asReq(DEV_COOKIE, '/api/dev/studio');
   ok('dev: studio endpoint opens for signed-in user', studio0.status === 200);
-  const saveStudio = await asReq(DEV_COOKIE, '/api/dev/studio', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studioName: 'QA Portal Studio', contactEmail: 'qa-dev-r103@gameverse.local', website: 'https://example.com', bio: 'QA studio for portal E2E.' }) });
+  const saveStudio = await asReq(DEV_COOKIE, '/api/dev/studio', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studioName: 'QA Portal Studio', contactEmail: 'qadevportal@gmail.com', website: 'https://example.com', bio: 'QA studio for portal E2E.' }) });
   ok('dev: studio profile saved', saveStudio.status === 200 && saveStudio.json.ok);
 
   const createSub = await asReq(DEV_COOKIE, '/api/dev/submissions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: 'QA Portal Game', description: 'A tiny sample game submitted through the developer portal E2E test.', instructions: 'Click the button to score points.', ownership: 'I created this sample game for QA and own all rights to it.', devices: ['desktop', 'mobile'], categorySlug: '' }) });
@@ -680,6 +680,24 @@ for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Cr
   }
 }
 
+/* ---------- R121: pinball + artillery originals ---------- */
+for (const [slug, title] of [['silver-tilt', 'Silver Tilt'], ['dune-duel', 'Dune Duel']]) {
+  const gp = await get(`/games/${slug}`);
+  ok(`duo page ${slug} live`, gp.status === 200 && gp.text.includes(title));
+}
+{
+  ok('duo localized (es)', (await get('/games/silver-tilt?lang=es')).text.includes('Pinball real'));
+  ok('duo localized (ar)', (await get('/games/dune-duel?lang=ar')).text.includes('فوهة دائمة'));
+  const homeD = (await get('/')).text;
+  ok('home surfaces the duo', homeD.includes('Silver Tilt') && homeD.includes('Dune Duel'));
+  const ogD = (await get('/original-games')).text;
+  ok('originals library lists the duo', ogD.includes('Silver Tilt') && ogD.includes('Dune Duel'));
+  for (const c of ['/covers/silver-tilt.jpg', '/covers/dune-duel.jpg']) {
+    const r = await get(c);
+    ok(`cover ${c} served immutable`, r.status === 200 && String(r.headers.get('cache-control')).includes('immutable'));
+  }
+}
+
 if (AUTHED) {
   for (const slug of ['rune-bastion', 'pocket-putt']) {
     const pp = await get(`/play/${slug}`);
@@ -690,13 +708,13 @@ if (AUTHED) {
     ok('SwRegister mounted in root layout', fs2.readFileSync('src/app/layout.tsx', 'utf8').includes('<SwRegister />'));
     ok('offline fallback component wired', fs2.existsSync('src/app/offline/page.tsx') && fs2.existsSync('src/components/layout/OfflineRetry.tsx') && fs2.existsSync('public/sw.js'));
   }
-  for (const slug of ['nova-horde', 'crate-courier']) {
+  for (const slug of ['nova-horde', 'crate-courier', 'silver-tilt', 'dune-duel']) {
     const pp = await get(`/play/${slug}`);
     ok(`${slug} play serves engine`, pp.status === 200 && pp.text.includes(`data-engine="${slug}"`));
   }
   {
     const fs3 = await import('node:fs');
-    for (const k of ['nova-horde', 'crate-courier']) {
+    for (const k of ['nova-horde', 'crate-courier', 'silver-tilt', 'dune-duel']) {
       ok(`engine ${k} registered in MODULES`, fs3.readFileSync('src/components/games/GameCanvas.tsx', 'utf8').includes(`import('@/games/engines/${k}')`) && fs3.existsSync(`src/games/engines/${k}.ts`));
     }
   }
@@ -708,6 +726,12 @@ if (AUTHED) {
     const ps2 = await post('/api/play-sessions', { slug: 'crate-courier', score: 4200, durationSec: 420 });
     const lb2 = await get('/api/leaderboard?slug=crate-courier');
     ok('crate-courier records session + leaderboard', ps2.status === 200 && lb2.text.includes(meD.user.username));
+    const ps3 = await post('/api/play-sessions', { slug: 'silver-tilt', score: 18750, durationSec: 210 });
+    const lb3 = await get('/api/leaderboard?slug=silver-tilt');
+    ok('silver-tilt records session + leaderboard', ps3.status === 200 && lb3.text.includes(meD.user.username));
+    const ps4 = await post('/api/play-sessions', { slug: 'dune-duel', score: 1240, durationSec: 300 });
+    const lb4 = await get('/api/leaderboard?slug=dune-duel');
+    ok('dune-duel records session + leaderboard', ps4.status === 200 && lb4.text.includes(meD.user.username));
   }
   {
     const pp = await get('/play/pocket-putt');
