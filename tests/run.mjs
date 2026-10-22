@@ -33,6 +33,7 @@ else {
 }
 for (const p of ['/privacy', '/terms', '/copyright', '/partners', '/support']) ok(`public ${p}`, (await get(p)).status === 200);
 ok('ads.txt live with publisher', (await get('/ads.txt')).text.includes('pub-6858364141205978'));
+ok('axiom verification meta on home (R123)', (await get('/')).text.includes('axiom-verify-sjhMX4m7X6hvS47ySkniHkVo'));
 ok('robots blocks admin', (await get('/robots.txt')).text.includes('/admin'));
 const sitemap = await get('/sitemap.xml');
 ok('sitemap includes game pages', sitemap.status === 200 && sitemap.text.includes('/games/mindustry'));

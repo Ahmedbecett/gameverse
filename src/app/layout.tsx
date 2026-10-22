@@ -13,6 +13,8 @@ import SwRegister from '@/components/layout/SwRegister';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  /* R123 — third-party site ownership verification (Axiom) requested by the owner. */
+  verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
   alternates: { canonical: '/' },
