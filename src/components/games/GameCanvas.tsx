@@ -10,7 +10,9 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'neon-lane': () => import('@/games/engines/neon-lane').then((m) => m.default),
   'shadow-dash': () => import('@/games/engines/shadow-dash').then((m) => m.default),
   'jewel-quest': () => import('@/games/engines/jewel-quest').then((m) => m.default),
-  'nitro-street': () => import('@/games/engines/nitro-street').then((m) => m.default)
+  'nitro-street': () => import('@/games/engines/nitro-street').then((m) => m.default),
+  'orbit-catch': () => import('@/games/engines/orbit-catch').then((m) => m.default),
+  'brick-storm': () => import('@/games/engines/brick-storm').then((m) => m.default)
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string };
@@ -48,7 +50,8 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
           }
         });
         setState('ready');
-      } catch {
+      } catch (err) {
+        console.error('[engine-load]', err);
         if (!stopped) setState('error');
       }
     })();

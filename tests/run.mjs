@@ -439,5 +439,33 @@ if (SESS_COOKIE) {
   ok('revoking my current session kills the cookie', !!mine && rv.status === 200 && after.status === 401 || after.status === 200 && JSON.parse(await after.clone().text())?.user === null);
 }
 
+
+/* ---------- R110: new originals orbit-catch + brick-storm ---------- */
+for (const [slug, title] of [['orbit-catch', 'Orbit Catch'], ['brick-storm', 'Brick Storm']]) {
+  const gp = await get(`/games/${slug}`);
+  ok(`new original ${slug} page live`, gp.status === 200 && gp.text.includes(title));
+}
+ok('new originals localized (es)', (await get('/games/orbit-catch?lang=es')).text.includes('Defiende la estación'));
+ok('home surfaces new originals', (await get('/')).text.includes('Orbit Catch') && (await get('/')).text.includes('Brick Storm'));
+
+if (AUTHED) {
+  for (const slug of ['orbit-catch', 'brick-storm']) {
+    const pp = await get(`/play/${slug}`);
+    ok(`new original ${slug} play page live`, pp.status === 200 && pp.text.includes(slug));
+  }
+  {
+    const fs = await import('node:fs');
+    const gc = fs.readFileSync('src/components/games/GameCanvas.tsx', 'utf8');
+    const engines = ['memory-grid', 'numfuse', 'pixel-trail', 'neon-lane', 'shadow-dash', 'jewel-quest', 'nitro-street', 'orbit-catch', 'brick-storm'];
+    for (const k of engines) {
+      ok(`engine ${k} registered in MODULES`, gc.includes(`import('@/games/engines/${k}')`) && fs.existsSync(`src/games/engines/${k}.ts`));
+    }
+  }
+  const ps = await post('/api/play-sessions', { slug: 'orbit-catch', score: 120, durationSec: 8 });
+  const meN = JSON.parse((await get('/api/profile')).text);
+  const lbN = await get('/api/leaderboard?slug=orbit-catch');
+  ok('new original records real sessions + leaderboard', ps.status === 200 && lbN.text.includes(meN.user.username));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
