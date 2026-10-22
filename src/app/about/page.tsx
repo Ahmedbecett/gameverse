@@ -4,6 +4,7 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { site, langAlternates } from '@/lib/seo';
 import { one } from '@/lib/db';
+import EdgeCard from '@/components/layout/EdgeCard';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -59,6 +60,9 @@ export default async function AboutPage() {
         GameVerse is not affiliated with, endorsed by, or partnered with Rockstar Games, Nintendo, SEGA or any other
         publisher unless a signed agreement exists — trademarked titles appear only as pointers to their official stores.
       </p>
+      <div className="mt-4">
+        <EdgeCard labels={{ edge_title: t(lang, 'edge_title'), edge_sub: t(lang, 'edge_sub'), edge_region: t(lang, 'edge_region') }} />
+      </div>
     </div>
   );
 }
