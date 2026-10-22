@@ -647,18 +647,17 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
 {
   const sw = await get('/sw.js');
   ok('service worker served', sw.status === 200 && String(sw.headers.get('content-type')).includes('javascript'));
-  ok('sw precaches shell + offline fallback', sw.text.includes('gv-v3.4.0') && sw.text.includes("'/offline'") && sw.text.includes('/manifest.webmanifest'));
+  ok('sw precaches shell + offline fallback', sw.text.includes('gv-v3.8.0') && sw.text.includes("'/offline'") && sw.text.includes('/manifest.webmanifest'));
   ok('sw never caches /api/', sw.text.includes("startsWith('/api/')"));
   const off = await get('/offline');
   ok('offline page live + noindex', off.status === 200 && off.text.includes('You are offline') && off.text.includes('noindex'));
   ok('offline page localized (ar)', (await get('/offline?lang=ar')).text.includes('أنت غير متصل'));
 }
 
-/* ---------- R119: Adsterra monetization (server-gated script tag) ---------- */
+/* ---------- R122: Adsterra fully removed (owner decision) — prove absence ---------- */
 {
-  const tag = 'abscloud.org/1/02c32576dd6e44fca07d84fbad13b3e0';
-  ok('adsterra tag on home', (await get('/')).text.includes(tag));
-  ok('adsterra tag on public game page', (await get('/games/pocket-putt')).text.includes(tag));
+  ok('no adsterra on home', !(await get('/')).text.includes('abscloud.org'));
+  ok('no adsterra on public game page', !(await get('/games/pocket-putt')).text.includes('abscloud.org'));
   ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
 }
 

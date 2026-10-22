@@ -7,31 +7,26 @@ import type { NextRequest } from 'next/server';
    R101-A2: ?lang=xx sets the locale cookie so hreflang URLs render that locale. */
 export function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
-  /* R119: hand the pathname to server components (root layout gates the Adsterra
-     tag per-route) via a request header — the documented middleware pattern. */
-  const fwd = new Headers(req.headers);
-  fwd.set('x-gv-path', path);
-  
   if (path === '/admin' || path.startsWith('/admin/')) {
     if (!req.cookies.has('gv_session')) {
       return NextResponse.redirect(new URL('/admin', req.url), 307);
     }
-    return NextResponse.next({ request: { headers: fwd } });
+    return NextResponse.next();
   }
   /* Developer dashboard: signed-in users only (the public landing page /developers stays open). */
   if (path === '/dev' || path.startsWith('/dev/')) {
     if (!req.cookies.has('gv_session')) {
       return NextResponse.redirect(new URL('/login?next=/dev', req.url), 307);
     }
-    return NextResponse.next({ request: { headers: fwd } });
+    return NextResponse.next();
   }
   const lang = req.nextUrl.searchParams.get('lang');
   if (isLang(lang)) {
-    const res = NextResponse.next({ request: { headers: fwd } });
+    const res = NextResponse.next();
     res.cookies.set('gv_lang', lang, { path: '/', maxAge: 365 * 86400, sameSite: 'lax' });
     return res;
   }
-  return NextResponse.next({ request: { headers: fwd } });
+  return NextResponse.next();
 }
 
 export const config = {

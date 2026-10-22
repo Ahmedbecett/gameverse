@@ -37,18 +37,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const saved = (await cookies()).get('gv_consent')?.value;
   const needChoice = EEA.has(country) && saved !== 'granted' && saved !== 'denied';
   const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
-  /* R119 — Adsterra: قناة الإيراد الفعلية بقرار المالك (لا انتظار لقبول Google).
-     وحدة script-only تُرسم خادمياً لضبط دقيق لكل مسار: مستثناة من شاشات اللعب
-     المباشر والإدارة والمطورين، ومن غلاف WebView الأصلي (سياسة كشبكة AdSense)،
-     ومشروطة بالموافقة في دول المنطقة الاقتصادية الأوروبية. */
-  const ua = ((await headers()).get('user-agent') ?? '');
-  const gvPath = ((await headers()).get('x-gv-path') ?? '');
-  const adsterraOn =
-    granted &&
-    !/GameVerseApp\//i.test(ua) &&
-    !gvPath.startsWith('/play') &&
-    !gvPath.startsWith('/admin') &&
-    !gvPath.startsWith('/dev');
   const cstate = granted ? 'granted' : 'denied';
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
@@ -71,7 +59,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PageBeacon />
         {/* R118 — offline layer: caches the shell + visited pages so original games keep working without a network. */}
         <SwRegister />
-        {adsterraOn ? <script data-cfasync="false" src="https://abscloud.org/1/02c32576dd6e44fca07d84fbad13b3e0" /> : null}
       </body>
     </html>
   );

@@ -7,7 +7,7 @@
    - Everything else same-origin: network-first, cached on success.
    - NEVER touched: /api/* (sessions, play data, rate limits), non-GET, cross-origin.
    Bump VERSION on every deploy that changes shell/assets to rotate caches. */
-const VERSION = 'gv-v3.4.0';
+const VERSION = 'gv-v3.8.0';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
 const PAGES = `${VERSION}-pages`;
