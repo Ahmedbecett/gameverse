@@ -5,6 +5,7 @@ export const limits = {
   otp: (email: string) => rateLimit(`otp:${email}`, 5, 3600),
   otpVerify: (email: string) => rateLimit(`otpv:${email}`, 10, 3600),
   playSession: (ip: string) => rateLimit(`play:${ip}`, 120, 3600),
+  claim: (ip: string) => rateLimit(`claim:${ip}`, 10, 3600),
   downloadLog: (ip: string) => rateLimit(`dl:${ip}`, 60, 3600),
   review: (ip: string) => rateLimit(`rev:${ip}`, 10, 3600),
   pageview: (ip: string) => rateLimit(`pv:${ip}`, 240, 3600),

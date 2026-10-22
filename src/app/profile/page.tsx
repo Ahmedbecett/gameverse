@@ -9,6 +9,7 @@ import { userAchievements } from '@/lib/achievements';
 import AccountDelete from '@/components/profile/AccountDelete';
 import SettingsPanel from '@/components/profile/SettingsPanel';
 import SessionsPanel from '@/components/profile/SessionsPanel';
+import RewardsPanel from '@/components/profile/RewardsPanel';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Profile', robots: { index: false, follow: false } };
@@ -124,6 +125,7 @@ export default async function ProfilePage() {
           )}
         </section>
           <SessionsPanel labels={{ title: t(lang, 'sessions_title'), current: t(lang, 'current_session'), revoke: t(lang, 'revoke'), revokeOthers: t(lang, 'revoke_others'), none: t(lang, 'no_sessions'), unknown: t(lang, 'session_unknown') }} />
+        <RewardsPanel labels={{ rw_title: t(lang, 'rw_title'), rw_sub: t(lang, 'rw_sub'), rw_claim: t(lang, 'rw_claim'), rw_claimed: t(lang, 'rw_claimed'), rw_streak: t(lang, 'rw_streak'), rw_longest: t(lang, 'rw_longest'), rw_points: t(lang, 'rw_points'), rw_next: t(lang, 'rw_next'), rw_got: t(lang, 'rw_got') }} />
       </div>
     </div>
   );

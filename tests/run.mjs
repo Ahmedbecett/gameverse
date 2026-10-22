@@ -500,5 +500,29 @@ if (AUTHED) {
   ok('earned badge marked on catalog', ap2.text.includes('ach-earned-first-play'));
 }
 
+
+/* ---------- R114: daily rewards, streaks & global edge ---------- */
+{
+  const ping = await get('/api/edge/ping');
+  ok('edge ping reports region', ping.status === 200 && JSON.parse(ping.text).region !== undefined);
+  const cov = await get('/covers/orbit-catch.jpg');
+  ok('covers immutable-cached at CDN', cov.status === 200 && String(cov.headers.get('cache-control')).includes('immutable'));
+  const rwAnon = await fetch(BASE + '/api/rewards');
+  ok('rewards status requires auth', rwAnon.status === 401);
+}
+
+if (AUTHED) {
+  const st1 = await get('/api/rewards');
+  ok('rewards status shape', st1.status === 200 && JSON.parse(st1.text).canClaim !== undefined);
+  const pre = JSON.parse(st1.text);
+  const c1 = await post('/api/rewards/claim', {});
+  const c2 = await post('/api/rewards/claim', {});
+  ok('daily claim once then 409', pre.canClaim ? (c1.status === 200 && c2.status === 409) : (c1.status === 409 && c2.status === 409));
+  const st2 = JSON.parse((await get('/api/rewards')).text);
+  ok('streak/points recorded', st2.points > 0 && st2.current >= 1 && st2.canClaim === false);
+  const pf = await get('/profile');
+  ok('profile shows rewards panel', pf.text.includes('rewards-panel'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
