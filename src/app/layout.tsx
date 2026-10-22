@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer';
 import { site, websiteJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
+import AxiomAd from '@/components/ads/AxiomAd';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -40,6 +41,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const needChoice = EEA.has(country) && saved !== 'granted' && saved !== 'denied';
   const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
   const cstate = granted ? 'granted' : 'denied';
+  /* R124 — Axiom banner (zone AXM-0MZFMT5A), the owner's chosen replacement after
+     Adsterra was removed in R122. Server-gated exactly like its predecessor:
+     EEA consent first, excluded from the native WebView shell and from live play,
+     admin and developer surfaces — gated off means zero HTML, zero requests. */
+  const ua = ((await headers()).get('user-agent') ?? '');
+  const gvPath = ((await headers()).get('x-gv-path') ?? '');
+  const axiomOn =
+    granted &&
+    !/GameVerseApp\//i.test(ua) &&
+    !gvPath.startsWith('/play') &&
+    !gvPath.startsWith('/admin') &&
+    !gvPath.startsWith('/dev');
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -55,6 +68,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         <main id="main">{children}</main>
         <AdSlot slot="footer" />
+        {axiomOn ? (
+          <>
+            <AxiomAd />
+            <script async src="https://cdn.axiomads.io/serve.js" />
+          </>
+        ) : null}
         <Footer />
         <JsonLd data={websiteJsonLd()} />
         {needChoice ? <ConsentBanner lang={lang} /> : null}

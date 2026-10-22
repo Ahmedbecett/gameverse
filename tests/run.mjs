@@ -662,6 +662,14 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
 }
 
+/* ---------- R124: Axiom banner (zone AXM-0MZFMT5A) — server-gated ---------- */
+{
+  const homeA = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('axiom zone + loader on home (consented)', homeA.includes('axiom-ad-AXM-0MZFMT5A') && homeA.includes('cdn.axiomads.io'));
+  ok('axiom zone on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('axiom-ad-AXM-0MZFMT5A'));
+  ok('no axiom on live play gate', !(await get('/play/pocket-putt')).text.includes('axiom-ad-'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);
@@ -736,10 +744,12 @@ if (AUTHED) {
   {
     const pp = await get('/play/pocket-putt');
     ok('no adsterra on live play screen (authed)', pp.status === 200 && !pp.text.includes('abscloud.org'));
+    ok('no axiom on live play screen (authed)', !pp.text.includes('axiom-ad-'));
     if (ADMIN_COOKIE) {
       const admRes = await fetch(BASE + '/admin', { redirect: 'manual', headers: { Cookie: ADMIN_COOKIE } });
       const admText = await admRes.text();
       ok('no adsterra on admin surface', admRes.status === 200 && !admText.includes('abscloud.org'));
+      ok('no axiom on admin surface', !admText.includes('axiom-ad-'));
     }
   }
   {
