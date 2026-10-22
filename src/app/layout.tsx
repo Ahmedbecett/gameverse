@@ -56,6 +56,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     !gvPath.startsWith('/dev');
   /* R127 — Perch direct ad space shares the exact same third-party-ad gate. */
   const perchOn = axiomOn;
+  /* R128 — TinyAdz loader (apitiny, site 6ada88a5de32f6fb561b2e00): same gate.
+     Their backend currently answers NOT_FOUND/disabled for this domain, so the
+     loader exits cleanly until the owner verifies/activates the site in-panel. */
+  const tinyOn = axiomOn;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -78,6 +82,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </>
         ) : null}
         {perchOn ? <PerchAd /> : null}
+        {tinyOn ? (
+          <script async src="https://cdn.apitiny.net/scripts/v2.0/main.js" data-site-id="6ada88a5de32f6fb561b2e00" data-test-mode="false" />
+        ) : null}
         <Footer />
         <JsonLd data={websiteJsonLd()} />
         {needChoice ? <ConsentBanner lang={lang} /> : null}

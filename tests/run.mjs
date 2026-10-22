@@ -678,6 +678,14 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no perch on live play gate', !(await get('/play/pocket-putt')).text.includes('data-perch-space'));
 }
 
+/* ---------- R128: TinyAdz loader (apitiny site 6ada88a5) — same server gate ---------- */
+{
+  const homeT = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('tinyadz loader + site id on home (consented)', homeT.includes('cdn.apitiny.net/scripts/v2.0/main.js') && homeT.includes('6ada88a5de32f6fb561b2e00'));
+  ok('tinyadz loader on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('apitiny'));
+  ok('no tinyadz on live play gate', !(await get('/play/pocket-putt')).text.includes('apitiny'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);
@@ -754,12 +762,14 @@ if (AUTHED) {
     ok('no adsterra on live play screen (authed)', pp.status === 200 && !pp.text.includes('abscloud.org'));
     ok('no axiom on live play screen (authed)', !pp.text.includes('axiom-ad-'));
     ok('no perch on live play screen (authed)', !pp.text.includes('data-perch-space'));
+    ok('no tinyadz on live play screen (authed)', !pp.text.includes('apitiny'));
     if (ADMIN_COOKIE) {
       const admRes = await fetch(BASE + '/admin', { redirect: 'manual', headers: { Cookie: ADMIN_COOKIE } });
       const admText = await admRes.text();
       ok('no adsterra on admin surface', admRes.status === 200 && !admText.includes('abscloud.org'));
       ok('no axiom on admin surface', !admText.includes('axiom-ad-'));
       ok('no perch on admin surface', !admText.includes('data-perch-space'));
+      ok('no tinyadz on admin surface', !admText.includes('apitiny'));
     }
   }
   {
