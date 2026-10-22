@@ -290,7 +290,10 @@ const dict = {
   session_unknown: { en: 'Unknown device', ar: 'جهاز غير معروف', fr: 'Appareil inconnu' },
   export_my_data: { en: 'Export my data (JSON)', ar: 'صدّر بياناتي (JSON)', fr: 'Exporter mes données (JSON)' },
   digest_preview: { en: 'Send my digest preview', ar: 'أرسل معاينة نشرتي', fr: 'Envoyer mon aperçu de résumé' },
-  status_footer_note: { en: 'No external status vendor: every value on this page is measured from our own database when you load it.', ar: 'لا مزوّد حالة خارجي: كل قيمة هنا تُقاس من قاعدة بياناتنا نحن لحظة تحميل الصفحة.', fr: 'Aucun prestataire externe : chaque valeur est mesurée depuis notre base au chargement.' }
+  status_footer_note: { en: 'No external status vendor: every value on this page is measured from our own database when you load it.', ar: 'لا مزوّد حالة خارجي: كل قيمة هنا تُقاس من قاعدة بياناتنا نحن لحظة تحميل الصفحة.', fr: 'Aucun prestataire externe : chaque valeur est mesurée depuis notre base au chargement.' },
+  offline_title: { en: 'You are offline', ar: 'أنت غير متصل', fr: 'Vous êtes hors ligne' },
+  offline_body: { en: 'No internet right now. Pages and original games you already visited are stored on this device and open instantly — try one of them, or retry when you are back online.', ar: 'لا يوجد اتصال حالياً. الصفحات والألعاب الأصلية التي زرتها مسبقاً محفوظة على هذا الجهاز وتفتح فوراً — جرّب واحدة منها، أو أعد المحاولة عند عودة الاتصال.', fr: 'Pas de connexion pour le moment. Les pages et les jeux originaux déjà visités sont stockés sur cet appareil — essayez-en un, ou réessayez une fois en ligne.' },
+  offline_retry: { en: 'Retry connection', ar: 'إعادة محاولة الاتصال', fr: 'Réessayer la connexion' }
 } as const;
 
 export type DictKey = keyof typeof dict;

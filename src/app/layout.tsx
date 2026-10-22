@@ -9,6 +9,7 @@ import AdSlot from '@/components/ads/AdSlot';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
+import SwRegister from '@/components/layout/SwRegister';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -56,6 +57,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <JsonLd data={websiteJsonLd()} />
         {needChoice ? <ConsentBanner lang={lang} /> : null}
         <PageBeacon />
+        {/* R118 — offline layer: caches the shell + visited pages so original games keep working without a network. */}
+        <SwRegister />
       </body>
     </html>
   );

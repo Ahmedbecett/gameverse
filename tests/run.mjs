@@ -643,10 +643,26 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   }
 }
 
+/* ---------- R118: PWA offline layer (service worker + fallback page) ---------- */
+{
+  const sw = await get('/sw.js');
+  ok('service worker served', sw.status === 200 && String(sw.headers.get('content-type')).includes('javascript'));
+  ok('sw precaches shell + offline fallback', sw.text.includes('gv-v3.4.0') && sw.text.includes("'/offline'") && sw.text.includes('/manifest.webmanifest'));
+  ok('sw never caches /api/', sw.text.includes("startsWith('/api/')"));
+  const off = await get('/offline');
+  ok('offline page live + noindex', off.status === 200 && off.text.includes('You are offline') && off.text.includes('noindex'));
+  ok('offline page localized (ar)', (await get('/offline?lang=ar')).text.includes('أنت غير متصل'));
+}
+
 if (AUTHED) {
   for (const slug of ['rune-bastion', 'pocket-putt']) {
     const pp = await get(`/play/${slug}`);
     ok(`${slug} play serves engine`, pp.status === 200 && pp.text.includes(`data-engine="${slug}"`));
+  }
+  {
+    const fs2 = await import('node:fs');
+    ok('SwRegister mounted in root layout', fs2.readFileSync('src/app/layout.tsx', 'utf8').includes('<SwRegister />'));
+    ok('offline fallback component wired', fs2.existsSync('src/app/offline/page.tsx') && fs2.existsSync('src/components/layout/OfflineRetry.tsx') && fs2.existsSync('public/sw.js'));
   }
   {
     const fs = await import('node:fs');
