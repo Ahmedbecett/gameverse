@@ -654,6 +654,14 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('offline page localized (ar)', (await get('/offline?lang=ar')).text.includes('أنت غير متصل'));
 }
 
+/* ---------- R119: Adsterra monetization (server-gated script tag) ---------- */
+{
+  const tag = 'abscloud.org/1/02c32576dd6e44fca07d84fbad13b3e0';
+  ok('adsterra tag on home', (await get('/')).text.includes(tag));
+  ok('adsterra tag on public game page', (await get('/games/pocket-putt')).text.includes(tag));
+  ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
+}
+
 if (AUTHED) {
   for (const slug of ['rune-bastion', 'pocket-putt']) {
     const pp = await get(`/play/${slug}`);
@@ -663,6 +671,15 @@ if (AUTHED) {
     const fs2 = await import('node:fs');
     ok('SwRegister mounted in root layout', fs2.readFileSync('src/app/layout.tsx', 'utf8').includes('<SwRegister />'));
     ok('offline fallback component wired', fs2.existsSync('src/app/offline/page.tsx') && fs2.existsSync('src/components/layout/OfflineRetry.tsx') && fs2.existsSync('public/sw.js'));
+  }
+  {
+    const pp = await get('/play/pocket-putt');
+    ok('no adsterra on live play screen (authed)', pp.status === 200 && !pp.text.includes('abscloud.org'));
+    if (ADMIN_COOKIE) {
+      const admRes = await fetch(BASE + '/admin', { redirect: 'manual', headers: { Cookie: ADMIN_COOKIE } });
+      const admText = await admRes.text();
+      ok('no adsterra on admin surface', admRes.status === 200 && !admText.includes('abscloud.org'));
+    }
   }
   {
     const fs = await import('node:fs');
