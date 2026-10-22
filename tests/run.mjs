@@ -670,6 +670,14 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no axiom on live play gate', !(await get('/play/pocket-putt')).text.includes('axiom-ad-'));
 }
 
+/* ---------- R127: Perch direct ad space (dg9w5vekfb) — same server gate ---------- */
+{
+  const homeP = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('perch space mounts on home (consented)', homeP.includes('data-perch-space="dg9w5vekfb"'));
+  ok('perch space on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-perch-space'));
+  ok('no perch on live play gate', !(await get('/play/pocket-putt')).text.includes('data-perch-space'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);
@@ -745,11 +753,13 @@ if (AUTHED) {
     const pp = await get('/play/pocket-putt');
     ok('no adsterra on live play screen (authed)', pp.status === 200 && !pp.text.includes('abscloud.org'));
     ok('no axiom on live play screen (authed)', !pp.text.includes('axiom-ad-'));
+    ok('no perch on live play screen (authed)', !pp.text.includes('data-perch-space'));
     if (ADMIN_COOKIE) {
       const admRes = await fetch(BASE + '/admin', { redirect: 'manual', headers: { Cookie: ADMIN_COOKIE } });
       const admText = await admRes.text();
       ok('no adsterra on admin surface', admRes.status === 200 && !admText.includes('abscloud.org'));
       ok('no axiom on admin surface', !admText.includes('axiom-ad-'));
+      ok('no perch on admin surface', !admText.includes('data-perch-space'));
     }
   }
   {

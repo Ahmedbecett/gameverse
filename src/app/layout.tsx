@@ -7,6 +7,7 @@ import { site, websiteJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
+import PerchAd from '@/components/ads/PerchAd';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -53,6 +54,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     !gvPath.startsWith('/play') &&
     !gvPath.startsWith('/admin') &&
     !gvPath.startsWith('/dev');
+  /* R127 — Perch direct ad space shares the exact same third-party-ad gate. */
+  const perchOn = axiomOn;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -74,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <script async src="https://cdn.axiomads.io/serve.js" />
           </>
         ) : null}
+        {perchOn ? <PerchAd /> : null}
         <Footer />
         <JsonLd data={websiteJsonLd()} />
         {needChoice ? <ConsentBanner lang={lang} /> : null}
