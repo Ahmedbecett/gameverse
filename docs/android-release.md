@@ -57,6 +57,13 @@ If Play ever rejects the WebView shell, the sanctioned fallback is a TWA build
 `/manifest.webmanifest`). It needs `/.well-known/assetlinks.json` containing the
 signing SHA-256 fingerprint above.
 
+## Direct download link (free distribution)
+The signed APK is also served from the site itself:
+`https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk`
+On every shell rebuild: copy the new APK to `public/dl/gameverse-<version>.apk`,
+update the test in `tests/run.mjs` (R111b block) and this doc, then deploy.
+Share this link freely — it needs no account and installs straight to the phone.
+
 ## On-device test (owner)
 `adb install gameverse-android-release.apk` (enable USB debugging), or share the APK
 file to the phone and open it.

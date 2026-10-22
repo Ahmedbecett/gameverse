@@ -476,5 +476,12 @@ if (AUTHED) {
   ok('PWA icon served', ic.status === 200);
 }
 
+
+/* ---------- R111b: direct APK download link ---------- */
+{
+  const ap = await get('/dl/gameverse-2.7.0.apk');
+  ok('direct APK download served', ap.status === 200);
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
