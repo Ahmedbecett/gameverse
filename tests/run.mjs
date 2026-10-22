@@ -625,5 +625,44 @@ if (ADMIN_COOKIE) {
   ok('admin collections console renders', admPage.status === 200 && (await admPage.text()).includes('data-testid="admin-collections"'));
 }
 
+/* ---------- R117: strategy duo (tower defense + mini golf) ---------- */
+for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', 'Pocket Putt']]) {
+  const gp = await get(`/games/${slug}`);
+  ok(`duo page ${slug} live`, gp.status === 200 && gp.text.includes(title));
+}
+{
+  ok('duo localized (es)', (await get('/games/rune-bastion?lang=es')).text.includes('Defensa de torres real'));
+  ok('duo localized (ar)', (await get('/games/pocket-putt?lang=ar')).text.includes('غولف مصغّر'));
+  const homeD = (await get('/')).text;
+  ok('home surfaces the duo', homeD.includes('Rune Bastion') && homeD.includes('Pocket Putt'));
+  const ogD = (await get('/original-games')).text;
+  ok('originals library lists the duo', ogD.includes('Rune Bastion') && ogD.includes('Pocket Putt'));
+  for (const c of ['/covers/rune-bastion.jpg', '/covers/pocket-putt.jpg']) {
+    const r = await get(c);
+    ok(`cover ${c} served immutable`, r.status === 200 && String(r.headers.get('cache-control')).includes('immutable'));
+  }
+}
+
+if (AUTHED) {
+  for (const slug of ['rune-bastion', 'pocket-putt']) {
+    const pp = await get(`/play/${slug}`);
+    ok(`${slug} play serves engine`, pp.status === 200 && pp.text.includes(`data-engine="${slug}"`));
+  }
+  {
+    const fs = await import('node:fs');
+    const gc = fs.readFileSync('src/components/games/GameCanvas.tsx', 'utf8');
+    for (const k of ['rune-bastion', 'pocket-putt']) {
+      ok(`engine ${k} registered in MODULES`, gc.includes(`import('@/games/engines/${k}')`) && fs.existsSync(`src/games/engines/${k}.ts`));
+    }
+  }
+  const meD = JSON.parse((await get('/api/profile')).text);
+  const ps1 = await post('/api/play-sessions', { slug: 'rune-bastion', score: 1450, durationSec: 240 });
+  const lb1 = await get('/api/leaderboard?slug=rune-bastion');
+  ok('rune-bastion records session + leaderboard', ps1.status === 200 && lb1.text.includes(meD.user.username));
+  const ps2 = await post('/api/play-sessions', { slug: 'pocket-putt', score: 1600, durationSec: 180 });
+  const lb2 = await get('/api/leaderboard?slug=pocket-putt');
+  ok('pocket-putt records session + leaderboard', ps2.status === 200 && lb2.text.includes(meD.user.username));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
