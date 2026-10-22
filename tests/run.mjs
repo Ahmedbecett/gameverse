@@ -483,5 +483,22 @@ if (AUTHED) {
   ok('direct APK download served', ap.status === 200);
 }
 
+
+/* ---------- R113: achievements catalog, progress & unlock toast payload ---------- */
+{
+  const ap = await get('/achievements');
+  ok('achievements catalog live', ap.status === 200 && ap.text.includes('Welcome') && ap.text.includes('holders'));
+  ok('achievements localized (ar)', (await get('/achievements?lang=ar')).text.includes('الإنجازات'));
+  ok('new badges in catalog', ap.text.includes('ach-card-original-fan') && ap.text.includes('ach-card-marathoner'));
+}
+
+if (AUTHED) {
+  const pr = await post('/api/play-sessions', { slug: 'numfuse', score: 5, durationSec: 3 });
+  const pj = JSON.parse(pr.text);
+  ok('play-sessions returns awarded array', pr.status === 200 && Array.isArray(pj.awarded));
+  const ap2 = await get('/achievements');
+  ok('earned badge marked on catalog', ap2.text.includes('ach-earned-first-play'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

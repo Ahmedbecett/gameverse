@@ -64,7 +64,10 @@ export default async function ProfilePage() {
 
       <div className="flex flex-col gap-6">
         <section id="achievements" className="panel p-5" data-testid="achievements">
-          <h2 className="text-lg font-bold">{t(lang, 'achievements')}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold">{t(lang, 'achievements')}</h2>
+            <Link className="navlink tiny" href="/achievements">{t(lang, 'ach_view_all')} →</Link>
+          </div>
           <p className="mut tiny mt-1">{t(lang, 'achievements_sub')}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {badges.length === 0 ? <p className="mut tiny">—</p> : badges.map((b) => (

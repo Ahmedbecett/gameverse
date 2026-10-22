@@ -15,7 +15,7 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'brick-storm': () => import('@/games/engines/brick-storm').then((m) => m.default)
 };
 
-type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string };
+type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
 
 export default function GameCanvas({ engineKey, slug, instructions, labels, touch }: {
   engineKey: string; slug: string; instructions: string; labels: Labels; touch: boolean;
@@ -27,6 +27,7 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(audio.isMuted());
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [ach, setAch] = useState<{ key: string; icon: string; name: string; name_ar: string }[] | null>(null);
   const startedAt = useRef<number>(Date.now());
 
   useEffect(() => {
@@ -46,6 +47,12 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
             fetch('/api/play-sessions', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ slug, score: s, durationSec })
+            }).then((r) => r.json().catch(() => null)).then((j) => {
+              const list = Array.isArray(j?.awarded) ? j.awarded : [];
+              if (list.length) {
+                setAch(list);
+                window.setTimeout(() => setAch(null), 5000);
+              }
             }).catch(() => undefined);
           }
         });
@@ -65,6 +72,13 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
 
   return (
     <div className="panel glow p-3 md:p-4">
+      {ach && (
+        <div data-testid="ach-toast" className="absolute left-1/2 top-3 z-20 -translate-x-1/2 rounded-xl border px-4 py-2 text-sm font-bold shadow-lg"
+          style={{ background: 'linear-gradient(90deg,#0f2b33,#241b3f)', borderColor: '#22d3ee', color: '#e8ecff' }}>
+          {labels.ach_unlocked ?? 'Achievement unlocked!'}
+          {ach.map((a) => <span key={a.key} className="ml-2">{a.icon} {(labels as Record<string, string>).lang === 'ar' && a.name_ar ? a.name_ar : a.name}</span>)}
+        </div>
+      )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="font-bold" style={{ fontSize: 15 }}>{labels.score}: <span data-testid="live-score">{score}</span></p>
         <div className="flex gap-2">

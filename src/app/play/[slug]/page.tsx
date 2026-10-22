@@ -32,7 +32,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
   const { lang } = await prefs();
   const labels = {
     score: t(lang, 'score'), restart: t(lang, 'restart'), pause: t(lang, 'pause'), fullscreen: t(lang, 'fullscreen'),
-    game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls'), sound: t(lang, 'sound')
+    game_over: t(lang, 'game_over'), loading: t(lang, 'loading_game'), failed: t(lang, 'game_failed'), controls: t(lang, 'controls'), sound: t(lang, 'sound'), ach_unlocked: t(lang, 'ach_unlocked'), lang
   };
   const keys = (g.instructions ?? '').split(/[,·;|]/).map((k) => k.trim()).filter((k) => k.length > 0 && k.length <= 42).slice(0, 4);
   const plays = Number(g.play_count ?? 0);
