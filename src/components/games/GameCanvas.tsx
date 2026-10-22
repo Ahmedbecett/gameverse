@@ -16,7 +16,9 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'pixel-peaks': () => import('@/games/engines/pixel-peaks').then((m) => m.default),
   'star-siege': () => import('@/games/engines/star-siege').then((m) => m.default),
   'rune-bastion': () => import('@/games/engines/rune-bastion').then((m) => m.default),
-  'pocket-putt': () => import('@/games/engines/pocket-putt').then((m) => m.default)
+  'pocket-putt': () => import('@/games/engines/pocket-putt').then((m) => m.default),
+  'nova-horde': () => import('@/games/engines/nova-horde').then((m) => m.default),
+  'crate-courier': () => import('@/games/engines/crate-courier').then((m) => m.default)
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };

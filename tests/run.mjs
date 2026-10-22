@@ -450,7 +450,7 @@ for (const [slug, title] of [['orbit-catch', 'Orbit Catch'], ['brick-storm', 'Br
   ok(`new original ${slug} page live`, gp.status === 200 && gp.text.includes(title));
 }
 ok('new originals localized (es)', (await get('/games/orbit-catch?lang=es')).text.includes('Defiende la estación'));
-ok('home surfaces new originals', (await get('/')).text.includes('Orbit Catch') && (await get('/')).text.includes('Brick Storm'));
+ok('originals library keeps older originals', (await get('/original-games')).text.includes('Orbit Catch') && (await get('/original-games')).text.includes('Brick Storm'));
 
 if (AUTHED) {
   for (const slug of ['orbit-catch', 'brick-storm']) {
@@ -662,6 +662,24 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
 }
 
+/* ---------- R120: survivor + sokoban originals ---------- */
+for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
+  const gp = await get(`/games/${slug}`);
+  ok(`duo page ${slug} live`, gp.status === 200 && gp.text.includes(title));
+}
+{
+  ok('duo localized (es)', (await get('/games/nova-horde?lang=es')).text.includes('Supervivencia bullet-heaven'));
+  ok('duo localized (ar)', (await get('/games/crate-courier?lang=ar')).text.includes('سوكوبان'));
+  const homeD = (await get('/')).text;
+  ok('home surfaces the duo', homeD.includes('Nova Horde') && homeD.includes('Crate Courier'));
+  const ogD = (await get('/original-games')).text;
+  ok('originals library lists the duo', ogD.includes('Nova Horde') && ogD.includes('Crate Courier'));
+  for (const c of ['/covers/nova-horde.jpg', '/covers/crate-courier.jpg']) {
+    const r = await get(c);
+    ok(`cover ${c} served immutable`, r.status === 200 && String(r.headers.get('cache-control')).includes('immutable'));
+  }
+}
+
 if (AUTHED) {
   for (const slug of ['rune-bastion', 'pocket-putt']) {
     const pp = await get(`/play/${slug}`);
@@ -671,6 +689,25 @@ if (AUTHED) {
     const fs2 = await import('node:fs');
     ok('SwRegister mounted in root layout', fs2.readFileSync('src/app/layout.tsx', 'utf8').includes('<SwRegister />'));
     ok('offline fallback component wired', fs2.existsSync('src/app/offline/page.tsx') && fs2.existsSync('src/components/layout/OfflineRetry.tsx') && fs2.existsSync('public/sw.js'));
+  }
+  for (const slug of ['nova-horde', 'crate-courier']) {
+    const pp = await get(`/play/${slug}`);
+    ok(`${slug} play serves engine`, pp.status === 200 && pp.text.includes(`data-engine="${slug}"`));
+  }
+  {
+    const fs3 = await import('node:fs');
+    for (const k of ['nova-horde', 'crate-courier']) {
+      ok(`engine ${k} registered in MODULES`, fs3.readFileSync('src/components/games/GameCanvas.tsx', 'utf8').includes(`import('@/games/engines/${k}')`) && fs3.existsSync(`src/games/engines/${k}.ts`));
+    }
+  }
+  {
+    const meD = JSON.parse((await get('/api/profile')).text);
+    const ps1 = await post('/api/play-sessions', { slug: 'nova-horde', score: 2600, durationSec: 300 });
+    const lb1 = await get('/api/leaderboard?slug=nova-horde');
+    ok('nova-horde records session + leaderboard', ps1.status === 200 && lb1.text.includes(meD.user.username));
+    const ps2 = await post('/api/play-sessions', { slug: 'crate-courier', score: 4200, durationSec: 420 });
+    const lb2 = await get('/api/leaderboard?slug=crate-courier');
+    ok('crate-courier records session + leaderboard', ps2.status === 200 && lb2.text.includes(meD.user.username));
   }
   {
     const pp = await get('/play/pocket-putt');
