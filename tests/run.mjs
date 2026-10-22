@@ -576,5 +576,54 @@ if (AUTHED) {
   ok('supertux download log returns official msi url', dl.status === 200 && dlJ.ok === true && String(dlJ.url).includes('SuperTux-v0.7.0-win64.msi'));
 }
 
+/* ---------- R116: collections, editor's picks & deterministic game-of-the-day ---------- */
+{
+  const cp = await get('/collections');
+  ok('collections index live', cp.status === 200 && cp.text.includes('data-testid="collections-page"') && cp.text.includes('data-testid="gotd-teaser"'));
+  const ec = await get('/collections/editors-picks');
+  ok('editors-picks page lists curated items with notes', ec.status === 200 && ec.text.includes('data-testid="collection-items"')
+    && ec.text.includes('Mindustry') && ec.text.includes('SuperTux') && ec.text.includes('data-testid="curator-note"'));
+  const g1 = await get('/game-of-the-day');
+  const g2 = await get('/game-of-the-day');
+  const slugOf = (t2) => (t2.match(/data-gotd-slug="([^"]+)"/) || [])[1] ?? '';
+  ok('game-of-the-day deterministic per day', g1.status === 200 && slugOf(g1.text) !== '' && slugOf(g1.text) === slugOf(g2.text));
+  const a1 = await get('/game-of-the-day?date=2026-10-20');
+  const a2 = await get('/game-of-the-day?date=2026-10-21');
+  ok('archive dates resolve distinct picks', a1.status === 200 && a2.status === 200 && slugOf(a1.text) !== '' && slugOf(a1.text) !== slugOf(a2.text));
+  const bad = await get('/game-of-the-day?date=nope');
+  ok('invalid archive date falls back to today', bad.status === 200 && slugOf(bad.text) === slugOf(g1.text));
+  ok('past picks table rendered', g1.text.includes('data-testid="gotd-page"') && (g1.text.match(/\/game-of-the-day\?date=/g) || []).length >= 7);
+  const hm = (await get('/')).text;
+  ok('home shows gotd banner + editors picks', hm.includes('data-testid="gotd-banner"') && hm.includes('data-testid="editors-picks"') && hm.includes('data-testid="pick-note"'));
+  ok('collections localized (ar)', (await get('/collections?lang=ar')).text.includes('مختارات المحرر') && (await get('/game-of-the-day?lang=ar')).text.includes('لعبة اليوم'));
+  const sm = await get('/sitemap.xml');
+  ok('sitemap lists collections + gotd', sm.text.includes('/collections') && sm.text.includes('/game-of-the-day'));
+  const anonAdm = await fetch(BASE + '/api/admin/collections', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'toggle', collectionSlug: 'editors-picks' }) });
+  ok('collections api rejects anon', [401, 403].includes(anonAdm.status));
+}
+
+if (AUTHED) {
+  const nonAdm = await fetch(BASE + '/api/admin/collections', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: COOKIE }, body: JSON.stringify({ action: 'toggle', collectionSlug: 'editors-picks' }) });
+  ok('collections api rejects non-admin players', nonAdm.status === 403);
+}
+if (ADMIN_COOKIE) {
+  const admPost = (body) => fetch(BASE + '/api/admin/collections', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: ADMIN_COOKIE }, body: JSON.stringify(body) });
+  const addR = await admPost({ action: 'add', collectionSlug: 'editors-picks', gameSlug: 'numfuse', note: 'qa temp pick' });
+  const withNum = await get('/collections/editors-picks');
+  ok('admin can add curated item', addR.status === 200 && withNum.text.includes('NumFuse') && withNum.text.includes('qa temp pick'));
+  const rmR = await admPost({ action: 'remove', collectionSlug: 'editors-picks', gameSlug: 'numfuse' });
+  const withoutNum = await get('/collections/editors-picks');
+  ok('admin can remove curated item', rmR.status === 200 && !withoutNum.text.includes('qa temp pick'));
+  const t1 = await admPost({ action: 'toggle', collectionSlug: 'editors-picks' });
+  const hiddenIdx = await get('/collections');
+  const hiddenPage = await get('/collections/editors-picks');
+  ok('toggling hides collection from visitors', t1.status === 200 && !hiddenIdx.text.includes('/collections/editors-picks') && hiddenPage.status === 404);
+  const t2 = await admPost({ action: 'toggle', collectionSlug: 'editors-picks' });
+  const backIdx = await get('/collections');
+  ok('toggling back restores collection', t2.status === 200 && backIdx.text.includes('/collections/editors-picks') && (await get('/collections/editors-picks')).status === 200);
+  const admPage = await fetch(BASE + '/admin/collections', { headers: { Cookie: ADMIN_COOKIE } });
+  ok('admin collections console renders', admPage.status === 200 && (await admPage.text()).includes('data-testid="admin-collections"'));
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

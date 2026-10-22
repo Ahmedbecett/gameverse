@@ -5,6 +5,7 @@ import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { todaysChallenge } from '@/lib/challenges';
+import { gameOfDay, utcDayStr, untilNextUtcDay, getCollection, collectionItems } from '@/lib/collections';
 import GameCard from '@/components/games/GameCard';
 import AdSlot from '@/components/ads/AdSlot';
 import HeroCarousel, { type Slide } from '@/components/layout/HeroCarousel';
@@ -35,6 +36,11 @@ export default async function Home() {
       `SELECT (SELECT count(*) FROM gameverse.dev_studios)::text AS studios,
               (SELECT count(*) FROM gameverse.dev_submissions WHERE status='published')::text AS published`)
   ]);
+  /* R116: daily pick + curated picks row */
+  const utcToday = utcDayStr();
+  const countdown = untilNextUtcDay();
+  const [gotd, picksColl] = await Promise.all([gameOfDay(utcToday), getCollection('editors-picks', lang)]);
+  const picks = picksColl && picksColl.active ? await collectionItems(picksColl.id) : [];
 
   const slides: Slide[] = [
     { title: t(lang, 'welcome'), sub: t(lang, 'hero_sub2'), cover: top[0]?.cover_image ?? live[0]?.cover_image ?? '', href: '/games', cta: t(lang, 'start_now') },
@@ -209,6 +215,54 @@ export default async function Home() {
             : <Link className="btn" href="/login">{t(lang, 'create_account')}</Link>}
         </div>
       </section>
+
+      {/* R116: deterministic daily pick + the studio's curated set */}
+      {gotd ? (
+        <section className="mx-auto max-w-7xl px-4 pb-4">
+          <div className="panel glow relative overflow-hidden" data-testid="gotd-banner" data-gotd-slug={gotd.slug} style={{ minHeight: 190 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={gotd.cover_image} alt={`${gotd.title} cover art`} width={1280} height={720}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 34%, transparent)' }} />
+            <div className="relative flex flex-wrap items-center gap-5 p-6">
+              <div className="flex-1" style={{ minWidth: 240 }}>
+                <p className="tiny" style={{ color: 'var(--electric)' }}>⭐ {t(lang, 'game_of_the_day')} — {utcToday}</p>
+                <h2 className="mt-1 text-2xl font-extrabold">{gotd.title}</h2>
+                <p className="mut tiny mt-2" style={{ maxWidth: 480 }}>{gotd.description}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <Link className="btn green" href={`/play/${gotd.slug}`}>{t(lang, 'play_now')} ←</Link>
+                  <Link className="navlink tiny" href="/game-of-the-day">{t(lang, 'past_picks')} →</Link>
+                  <span className="badge">{t(lang, 'next_pick_in')} {countdown}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {picks.length ? (
+        <section className="mx-auto max-w-7xl px-4 py-6" data-testid="editors-picks">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl font-extrabold">🏅 {t(lang, 'editors_picks')}</h2>
+            <Link className="navlink tiny" href="/collections/editors-picks">{t(lang, 'collections_title')} →</Link>
+          </div>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {picks.slice(0, 4).map((it) => (
+              <article key={it.game.slug} className="panel card-game">
+                <Link href={`/games/${it.game.slug}`} aria-label={it.game.title}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={it.game.cover_image} alt={`${it.game.title} cover art`} width={640} height={360} loading="lazy"
+                    style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }} />
+                </Link>
+                <div className="p-3">
+                  <h3 className="font-bold" style={{ fontSize: 14 }}>{it.game.title}</h3>
+                  <p className="mut tiny mt-1" data-testid="pick-note" style={{ minHeight: 30 }}>{it.note}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }
