@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GameVerse — offline</title>
+<style>
+  html,body{height:100%;margin:0;background:#0b0e1a;color:#e8ecff;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:32px;max-width:420px}
+  h1{font-size:22px;margin:0 0 10px;background:linear-gradient(90deg,#22d3ee,#a78bfa);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  p{color:#9aa3c7;font-size:14px;line-height:1.6;margin:0 0 22px}
+  button{background:linear-gradient(90deg,#22d3ee,#a78bfa);border:0;border-radius:10px;
+    color:#071018;font-weight:700;padding:12px 26px;font-size:15px;cursor:pointer}
+  .dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;margin:0 4px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>No connection</h1>
+  <p>GameVerse streams every game live from the cloud — check your internet connection and we will bring the arcade back instantly.</p>
+  <button onclick="location.href='https://gameverse-henna.vercel.app'">Retry</button>
+  <p style="margin-top:26px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
+</div>
+<script>
+  // auto-retry every 6s so the app heals itself when connectivity returns
+  setInterval(function(){ fetch('https://gameverse-henna.vercel.app', {mode:'no-cors'}).then(function(){ location.href='https://gameverse-henna.vercel.app'; }).catch(function(){}); }, 6000);
+</script>
+</body>
+</html>

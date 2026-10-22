@@ -17,7 +17,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: { title: `${site.name} — ${site.tagline}`, description: site.description, url: site.url, siteName: site.name, type: 'website' },
   twitter: { card: 'summary_large_image', title: `${site.name} — ${site.tagline}`, description: site.description },
-  robots: { index: true, follow: true }
+  robots: { index: true, follow: true },
+  /* R111 — PWA wiring: installable manifest + themed icons so mobile browsers and
+     the native Android shell share one identity. */
+  manifest: '/manifest.webmanifest',
+  themeColor: '#0b0e1a',
+  icons: { icon: '/icons/icon-192.png', apple: '/icons/icon-192.png' }
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

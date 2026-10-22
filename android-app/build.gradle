@@ -1,0 +1,50 @@
+// GameVerse Android shell — native WebView wrapper around the live site.
+// Content updates ship instantly with the website; only this thin shell needs store updates.
+// Signing: export GV_KEYSTORE (path), GV_STORE_PASS, GV_KEY_ALIAS, GV_KEY_PASS before release builds.
+plugins {
+    id 'com.android.application' version '8.5.2'
+}
+
+android {
+    namespace 'app.gameverse.mobile'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'app.gameverse.mobile'
+        minSdk 24
+        targetSdk 34
+        // Keep in lockstep with the website version (site v2.7 => 2.7.0 / 2700).
+        versionCode 2700
+        versionName '2.7.0'
+        buildConfigField 'String', 'SITE_URL', '"https://gameverse-henna.vercel.app"'
+    }
+
+    signingConfigs {
+        if (System.getenv('GV_KEYSTORE') != null) {
+            release {
+                storeFile file(System.getenv('GV_KEYSTORE'))
+                storePassword System.getenv('GV_STORE_PASS')
+                keyAlias System.getenv('GV_KEY_ALIAS')
+                keyPassword System.getenv('GV_KEY_PASS')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (System.getenv('GV_KEYSTORE') != null) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}

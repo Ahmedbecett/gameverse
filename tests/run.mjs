@@ -467,5 +467,14 @@ if (AUTHED) {
   ok('new original records real sessions + leaderboard', ps.status === 200 && lbN.text.includes(meN.user.username));
 }
 
+
+/* ---------- R111: PWA manifest + app identity assets ---------- */
+{
+  const mf = await get('/manifest.webmanifest');
+  ok('web manifest served', mf.status === 200 && mf.text.includes('GameVerse') && mf.text.includes('maskable'));
+  const ic = await get('/icons/icon-192.png');
+  ok('PWA icon served', ic.status === 200);
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
