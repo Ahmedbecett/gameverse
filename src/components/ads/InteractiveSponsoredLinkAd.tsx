@@ -54,26 +54,30 @@ const COPY: Record<Lang, { label: string; title: string; body: string; cta: stri
  * contacted only after a deliberate click. Server-side placement/consent
  * gating lives in the root layout and matches R129/R130.
  */
-export default function InteractiveSponsoredLinkAd({ lang }: { lang: Lang }) {
+export default function InteractiveSponsoredLinkAd({ lang, embedded = false }: { lang: Lang; embedded?: boolean }) {
   const copy = COPY[lang] ?? COPY.en;
-  return (
-    <section className="mx-auto w-full max-w-6xl px-4 pt-3" data-testid="interactive-sponsored-link-ad" aria-label={copy.title}>
-      <div className="panel glow flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <span className="badge" aria-label={copy.label}>{copy.label}</span>
-          <h2 className="mt-2 text-base font-extrabold">{copy.title}</h2>
-          <p className="mut mt-1 text-sm">{copy.body}</p>
-        </div>
-        <a
-          className="btn green shrink-0"
-          href={HREF}
-          target="_blank"
-          rel="sponsored nofollow noopener noreferrer"
-          data-sponsored-link="asiafilm-93b6e400"
-        >
-          {copy.cta} <span aria-hidden="true">↗</span>
-        </a>
+  const card = (
+    <div className="panel glow flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="interactive-sponsored-link-ad" aria-label={copy.title}>
+      <div className="min-w-0">
+        <span className="badge" aria-label={copy.label}>{copy.label}</span>
+        <h2 className="mt-2 text-base font-extrabold">{copy.title}</h2>
+        <p className="mut mt-1 text-sm">{copy.body}</p>
       </div>
+      <a
+        className="btn green shrink-0"
+        href={HREF}
+        target="_blank"
+        rel="sponsored nofollow noopener noreferrer"
+        data-sponsored-link="asiafilm-93b6e400"
+      >
+        {copy.cta} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  );
+  if (embedded) return card;
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 pt-3" aria-label={copy.title}>
+      {card}
     </section>
   );
 }

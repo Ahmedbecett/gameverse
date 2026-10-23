@@ -11,6 +11,7 @@ import PerchAd from '@/components/ads/PerchAd';
 import SponsoredLinkAd from '@/components/ads/SponsoredLinkAd';
 import SponsoredBannerAd from '@/components/ads/SponsoredBannerAd';
 import InteractiveSponsoredLinkAd from '@/components/ads/InteractiveSponsoredLinkAd';
+import SponsoredShowcase from '@/components/ads/SponsoredShowcase';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -75,6 +76,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   /* R131 — owner-directed interactive sponsored entry link. It shares the
      strict R129 gate and renders only a labelled in-flow anchor card. */
   const interactiveSponsoredLinkOn = sponsoredLinkOn;
+  /* R132 — consolidate R129/R130/R131 into one large, page-sized in-flow
+     showcase on the main discovery and game/download browsing surfaces.
+     Other eligible public pages keep the earlier top-link + bottom-banner
+     arrangement. This never widens the gate to auth, account, admin,
+     developer or live-play routes, and exactly one banner frame renders. */
+  const sponsoredShowcasePrefixes = [
+    '/games', '/downloads', '/categories', '/collections', '/search',
+    '/challenges', '/original-games', '/for-you', '/game-of-the-day',
+    '/leaderboards', '/achievements', '/players'
+  ];
+  const sponsoredShowcasePath =
+    gvPath === '/' ||
+    sponsoredShowcasePrefixes.some((prefix) => gvPath === prefix || gvPath.startsWith(`${prefix}/`));
+  const sponsoredShowcaseOn = sponsoredLinkOn && sponsoredShowcasePath;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -88,11 +103,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {adsOn ? <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.ADSENSE_PUBLISHER}`} crossOrigin="anonymous" /> : null}
         <a className="sr-only" href="#main">Skip to content</a>
         <Header />
-        {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
-        {interactiveSponsoredLinkOn ? <InteractiveSponsoredLinkAd lang={lang} /> : null}
-        <main id="main">{children}</main>
+        {sponsoredShowcaseOn ? (
+          <SponsoredShowcase lang={lang} />
+        ) : (
+          <>
+            {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
+            {interactiveSponsoredLinkOn ? <InteractiveSponsoredLinkAd lang={lang} /> : null}
+          </>
+        )}
+        <main id="main" className="scroll-mt-24">{children}</main>
         <AdSlot slot="footer" />
-        {sponsoredBannerOn ? <SponsoredBannerAd lang={lang} /> : null}
+        {!sponsoredShowcaseOn && sponsoredBannerOn ? <SponsoredBannerAd lang={lang} /> : null}
         {axiomOn ? (
           <>
             <AxiomAd />

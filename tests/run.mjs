@@ -731,6 +731,30 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('interactive destination is not loaded as script or iframe', !homeI.includes('<script src="https://asiafilm.org') && !homeI.includes('<iframe src="https://asiafilm.org'));
 }
 
+/* ---------- R132: large sponsored showcase — page-sized, in-flow, never a gate ---------- */
+{
+  const granted = { Cookie: 'gv_consent=granted' };
+  const homeShow = (await get('/', granted)).text;
+  const showcaseIndex = homeShow.indexOf('data-testid="sponsored-showcase"');
+  const mainIndex = homeShow.indexOf('<main id="main"');
+  ok('large sponsored showcase visible before home content', showcaseIndex >= 0 && mainIndex > showcaseIndex && homeShow.includes('Large sponsored page'));
+  ok('sponsored showcase uses large banner stage', homeShow.includes('data-sponsored-banner-stage="large"') && homeShow.includes('max-width:600px'));
+  ok('sponsored showcase consolidates previous placements', homeShow.includes('data-testid="sponsored-link-ad"') && homeShow.includes('data-testid="interactive-sponsored-link-ad"') && homeShow.includes('data-testid="sponsored-banner-ad"'));
+  ok('sponsored showcase warns buttons are not official Play or Download', homeShow.includes('Their buttons are not GameVerse Play or Download buttons'));
+  ok('sponsored showcase Arabic warning and title', (await get('/?lang=ar', granted)).text.includes('صفحة إعلانية كبيرة') && (await get('/?lang=ar', granted)).text.includes('ليست أزرار لعب أو تنزيل رسمية'));
+  ok('sponsored showcase has bypass Continue links', homeShow.includes('data-sponsored-continue="top"') && homeShow.includes('data-sponsored-continue="bottom"') && homeShow.includes('href="#main"'));
+  ok('large sponsored showcase on game detail browsing page', (await get('/games/pocket-putt', granted)).text.includes('data-testid="sponsored-showcase"'));
+  ok('large sponsored showcase on downloads browsing page', (await get('/downloads', granted)).text.includes('data-testid="sponsored-showcase"'));
+  ok('large sponsored showcase on games library', (await get('/games', granted)).text.includes('data-testid="sponsored-showcase"'));
+  const privacyShow = (await get('/privacy', granted)).text;
+  ok('non-showcase public pages keep large bottom banner only once per layout branch', !privacyShow.includes('data-testid="sponsored-showcase"') && privacyShow.includes('data-testid="sponsored-banner-ad"'));
+  ok('no sponsored showcase when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data-testid="sponsored-showcase"'));
+  ok('no sponsored showcase on login', !(await get('/login', granted)).text.includes('data-testid="sponsored-showcase"'));
+  ok('no sponsored showcase on live play gate', !(await get('/play/pocket-putt', granted)).text.includes('data-testid="sponsored-showcase"'));
+  ok('no sponsored showcase in native app shell', !(await get('/', { ...granted, 'User-Agent': 'GameVerseApp/1.0' })).text.includes('data-testid="sponsored-showcase"'));
+  ok('terms discloses bypassable large sponsored showcase', (await get('/terms')).text.includes('large sponsored showcase before the main content') && (await get('/terms')).text.includes('never require clicking an ad'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);
