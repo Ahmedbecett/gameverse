@@ -699,6 +699,23 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('privacy discloses sponsored external link', (await get('/privacy')).text.includes('clearly labelled sponsored external link'));
 }
 
+/* ---------- R130: owner-supplied 300x600 sponsored banner — visible, isolated, gated ---------- */
+{
+  const homeB = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('sponsored banner visible on home (consented)', homeB.includes('data-testid="sponsored-banner-ad"') && homeB.includes('src="/sponsored-banner"') && homeB.includes('data-sponsored-banner="data527-5633dc1d78"'));
+  ok('sponsored banner Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('لافتة إعلانية'));
+  ok('sponsored banner on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
+  ok('no sponsored banner when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('src="/sponsored-banner"'));
+  ok('no sponsored banner on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
+  ok('no sponsored banner on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
+  const frame = await get('/sponsored-banner', { Cookie: 'gv_consent=granted' });
+  ok('sponsored banner isolated tag document', frame.status === 200 && frame.text.includes('class="p5633dc1d78"') && frame.text.includes('placementName=gameverse') && frame.text.includes('https://data527.click/js/responsive.js'));
+  const deniedFrame = await get('/sponsored-banner', { Cookie: 'gv_consent=denied' });
+  ok('sponsored banner tag blocked when consent denied', deniedFrame.status === 200 && !deniedFrame.text.includes('data527.click'));
+  ok('privacy discloses sponsored banner isolation', (await get('/privacy')).text.includes('300×600 Advertica banner') && (await get('/privacy')).text.includes('sandboxed isolated frame'));
+  ok('terms discloses sponsored placements', (await get('/terms')).text.includes('clearly labelled owner-chosen sponsored placements'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);

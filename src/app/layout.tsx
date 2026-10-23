@@ -9,6 +9,7 @@ import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
 import PerchAd from '@/components/ads/PerchAd';
 import SponsoredLinkAd from '@/components/ads/SponsoredLinkAd';
+import SponsoredBannerAd from '@/components/ads/SponsoredBannerAd';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -68,6 +69,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sponsoredLinkExcluded = ['/play', '/admin', '/dev', '/login', '/profile', '/register', '/forgot-password', '/reset-password', '/verify', '/offline', '/api']
     .some((prefix) => gvPath.startsWith(prefix));
   const sponsoredLinkOn = axiomOn && !sponsoredLinkExcluded;
+  /* R130 — the 300×600 sponsored banner shares R129's stricter gate. */
+  const sponsoredBannerOn = sponsoredLinkOn;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -84,6 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
         <main id="main">{children}</main>
         <AdSlot slot="footer" />
+        {sponsoredBannerOn ? <SponsoredBannerAd lang={lang} /> : null}
         {axiomOn ? (
           <>
             <AxiomAd />
