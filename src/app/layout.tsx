@@ -10,6 +10,7 @@ import AxiomAd from '@/components/ads/AxiomAd';
 import PerchAd from '@/components/ads/PerchAd';
 import SponsoredLinkAd from '@/components/ads/SponsoredLinkAd';
 import SponsoredBannerAd from '@/components/ads/SponsoredBannerAd';
+import InteractiveSponsoredLinkAd from '@/components/ads/InteractiveSponsoredLinkAd';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -71,6 +72,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sponsoredLinkOn = axiomOn && !sponsoredLinkExcluded;
   /* R130 — the 300×600 sponsored banner shares R129's stricter gate. */
   const sponsoredBannerOn = sponsoredLinkOn;
+  /* R131 — owner-directed interactive sponsored entry link. It shares the
+     strict R129 gate and renders only a labelled in-flow anchor card. */
+  const interactiveSponsoredLinkOn = sponsoredLinkOn;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -85,6 +89,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a className="sr-only" href="#main">Skip to content</a>
         <Header />
         {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
+        {interactiveSponsoredLinkOn ? <InteractiveSponsoredLinkAd lang={lang} /> : null}
         <main id="main">{children}</main>
         <AdSlot slot="footer" />
         {sponsoredBannerOn ? <SponsoredBannerAd lang={lang} /> : null}

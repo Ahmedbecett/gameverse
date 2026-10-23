@@ -696,7 +696,7 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data527.click'));
   ok('no sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
   ok('no sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
-  ok('privacy discloses sponsored external link', (await get('/privacy')).text.includes('clearly labelled sponsored external link'));
+  ok('privacy discloses sponsored external links', (await get('/privacy')).text.includes('two clearly labelled sponsored external links'));
 }
 
 /* ---------- R130: owner-supplied 300x600 sponsored banner — visible, isolated, gated ---------- */
@@ -714,6 +714,21 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('sponsored banner tag blocked when consent denied', deniedFrame.status === 200 && !deniedFrame.text.includes('data527.click'));
   ok('privacy discloses sponsored banner isolation', (await get('/privacy')).text.includes('300×600 Advertica banner') && (await get('/privacy')).text.includes('sandboxed isolated frame'));
   ok('terms discloses sponsored placements', (await get('/terms')).text.includes('clearly labelled owner-chosen sponsored placements'));
+}
+
+/* ---------- R131: interactive sponsored entry link — visible, in-flow, click-only ---------- */
+{
+  const interactiveUrl = 'https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf';
+  const homeI = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('interactive sponsored entry link visible on home (consented)', homeI.includes('data-testid="interactive-sponsored-link-ad"') && homeI.includes(interactiveUrl) && homeI.includes('Open interactive ad'));
+  ok('interactive sponsored entry link Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('رابط إعلاني تفاعلي'));
+  ok('interactive sponsored entry link on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-sponsored-link="asiafilm-93b6e400"'));
+  ok('previous sponsored placements remain visible with R131', homeI.includes('data-testid="sponsored-link-ad"') && homeI.includes('data-testid="sponsored-banner-ad"') && homeI.includes('data-perch-space') && homeI.includes('cdn.apitiny.net/scripts/v2.0/main.js'));
+  ok('no interactive sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('asiafilm.org'));
+  ok('no interactive sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('asiafilm.org'));
+  ok('no interactive sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('asiafilm.org'));
+  ok('no interactive sponsored link in native app shell', !(await get('/', { Cookie: 'gv_consent=granted', 'User-Agent': 'GameVerseApp/1.0' })).text.includes('asiafilm.org'));
+  ok('interactive destination is not loaded as script or iframe', !homeI.includes('<script src="https://asiafilm.org') && !homeI.includes('<iframe src="https://asiafilm.org'));
 }
 
 /* ---------- R120: survivor + sokoban originals ---------- */

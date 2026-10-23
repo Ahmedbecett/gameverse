@@ -12,7 +12,7 @@ const EN = [
   ['Third-party games', 'Downloadable titles remain the property of their developers and are offered under their own open-source licences. GameVerse links official release artifacts only and never re-hosts, modifies or re-distributes third-party binaries. If you believe a link or listing infringes your rights, contact ahmedbecetti41@gmail.com and we will act promptly.'],
   ['Community submissions', 'By submitting a build through the developer portal you confirm you own or are licensed for every asset inside it, and you grant GameVerse a non-exclusive right to host, scan, review and serve it while published. Submissions containing copyrighted material you do not control, cookie-accessing code or executables are rejected or removed.'],
   ['Acceptable use', 'No cheating our stats (play sessions, reviews, downloads), no abusive content in reviews or reports, no attempts to access the admin area without authorization. Violations lead to account removal.'],
-  ['Advertising', 'Ads, when present, may be served by Google AdSense, Axiom, Perch, TinyAdz and clearly labelled owner-chosen sponsored placements. Sponsored placements are labelled and separated from game controls and official download buttons, and gameplay never requires clicking an ad.'],
+  ['Advertising', 'Ads, when present, may be served by Google AdSense, Axiom, Perch, TinyAdz and clearly labelled owner-chosen sponsored placements. Sponsored placements are labelled, shown in the page flow rather than as popups, separated from game controls and official download buttons, and gameplay never requires clicking an ad.'],
   ['Availability', 'The service is provided as-is without warranty. Features may change; paid promises are never made — every monetised programme is announced on /press before it opens.']
 ];
 const AR = [
@@ -20,7 +20,7 @@ const AR = [
   ['ألعاب الطرف الثالث', 'العناوين القابلة للتنزيل ملك مطوريها وتُتاح برخصها مفتوحة المصدر الخاصة. GameVerse يربط ملفات الإصدار الرسمية فقط ولا يستضيف ولا يعدّل ولا يعيد توزيع ثنائيات الغير إطلاقاً. إن رأيت رابطاً أو إدراجاً ينتهك حقوقك راسل ahmedbecetti41@gmail.com وسنتصرف فوراً.'],
   ['مساهمات المجتمع', 'بإرسالك بناءً عبر بوابة المطورين تؤكد أنك تملك أو مرخّص لكل أصل داخله، وتمنح GameVerse حقاً غير حصري في استضافته وفحصه ومراجعته وخدمته مدة نشره. المساهمات الحاوية مواد محمية لا تملكها، أو كوداً يقرأ الكوكيز، أو ملفات تنفيذية تُرفض أو تُزال.'],
   ['الاستخدام المقبول', 'لا غش في إحصاءاتنا (جلسات اللعب، التقييمات، التنزيلات)، لا محتوى مسيئاً في التقييمات أو البلاغات، ولا محاولة وصول لمنطقة المدير دون تخويل. المخالفات تؤدي لإزالة الحساب.'],
-  ['الإعلانات', 'الإعلانات، عند وجودها، قد تُخدم من Google AdSense وAxiom وPerch وTinyAdz ومواضع إعلانية موسومة بوضوح يختارها مالك الموقع. المواضع الإعلانية موسومة ومنفصلة عن أزرار التحكم في اللعب وأزرار التنزيل الرسمية، واللعب لا يتطلب أبداً النقر على إعلان.'],
+  ['الإعلانات', 'الإعلانات، عند وجودها، قد تُخدم من Google AdSense وAxiom وPerch وTinyAdz ومواضع إعلانية موسومة بوضوح يختارها مالك الموقع. المواضع الإعلانية موسومة وتظهر داخل تدفق الصفحة لا كنوافذ منبثقة، ومنفصلة عن أزرار التحكم في اللعب وأزرار التنزيل الرسمية، واللعب لا يتطلب أبداً النقر على إعلان.'],
   ['التوفر', 'الخدمة كما هي دون ضمان. قد تتغير المزايا؛ ولا نُطلق وعوداً مدفوعة أبداً — كل برنامج monetized يُعلن في /press قبل فتحه.']
 ];
 
