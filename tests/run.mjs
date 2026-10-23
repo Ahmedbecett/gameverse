@@ -686,6 +686,19 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no tinyadz on live play gate', !(await get('/play/pocket-putt')).text.includes('apitiny'));
 }
 
+/* ---------- R129: owner-supplied sponsored SmartLink — visible, labelled, click-only ---------- */
+{
+  const sponsoredUrl = 'https://data527.click/adee56bbb067f9a687eb/403f544be4/?placementName=defaultgameverse';
+  const homeS = (await get('/', { Cookie: 'gv_consent=granted' })).text;
+  ok('sponsored link visible on home (consented)', homeS.includes('data-testid="sponsored-link-ad"') && homeS.includes(sponsoredUrl) && homeS.includes('Open sponsored link'));
+  ok('sponsored link Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('رابط إعلاني خارجي'));
+  ok('sponsored link on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-sponsored-link="data527-defaultgameverse"'));
+  ok('no sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data527.click'));
+  ok('no sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
+  ok('no sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
+  ok('privacy discloses sponsored external link', (await get('/privacy')).text.includes('clearly labelled sponsored external link'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);

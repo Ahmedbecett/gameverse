@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
 import PerchAd from '@/components/ads/PerchAd';
+import SponsoredLinkAd from '@/components/ads/SponsoredLinkAd';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
@@ -60,6 +61,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
      Their backend currently answers NOT_FOUND/disabled for this domain, so the
      loader exits cleanly until the owner verifies/activates the site in-panel. */
   const tinyOn = axiomOn;
+  /* R129 — owner-supplied sponsored SmartLink, rendered only as a clearly
+     labelled user-clicked link. It uses the shared consent/native-shell gate
+     and a stricter route exclusion list: no gameplay, auth, account, admin,
+     developer, offline or API surfaces. */
+  const sponsoredLinkExcluded = ['/play', '/admin', '/dev', '/login', '/profile', '/register', '/forgot-password', '/reset-password', '/verify', '/offline', '/api']
+    .some((prefix) => gvPath.startsWith(prefix));
+  const sponsoredLinkOn = axiomOn && !sponsoredLinkExcluded;
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
@@ -73,6 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         {adsOn ? <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.ADSENSE_PUBLISHER}`} crossOrigin="anonymous" /> : null}
         <a className="sr-only" href="#main">Skip to content</a>
         <Header />
+        {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
         <main id="main">{children}</main>
         <AdSlot slot="footer" />
         {axiomOn ? (
