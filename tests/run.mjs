@@ -696,7 +696,7 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data527.click'));
   ok('no sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
   ok('no sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
-  ok('privacy discloses sponsored external links', (await get('/privacy')).text.includes('two clearly labelled sponsored external links'));
+  ok('privacy discloses sponsored external links', (await get('/privacy')).text.includes('three clearly labelled sponsored external links'));
 }
 
 /* ---------- R130: owner-supplied 300x600 sponsored banner — visible, isolated, gated ---------- */
@@ -753,6 +753,25 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no sponsored showcase on live play gate', !(await get('/play/pocket-putt', granted)).text.includes('data-testid="sponsored-showcase"'));
   ok('no sponsored showcase in native app shell', !(await get('/', { ...granted, 'User-Agent': 'GameVerseApp/1.0' })).text.includes('data-testid="sponsored-showcase"'));
   ok('terms discloses bypassable large sponsored showcase', (await get('/terms')).text.includes('large sponsored showcase before the main content') && (await get('/terms')).text.includes('never require clicking an ad'));
+}
+
+/* ---------- R133: second owner-directed interactive sponsored link ---------- */
+{
+  const granted = { Cookie: 'gv_consent=granted' };
+  const secondUrl = 'https://asiafilm.org/4/d843600d7632a988c35ed51802fa84db';
+  const homeSecond = (await get('/', granted)).text;
+  ok('second interactive sponsored link visible in home showcase', homeSecond.includes('data-testid="interactive-sponsored-link-ad-2"') && homeSecond.includes(secondUrl) && homeSecond.includes('data-sponsored-link="asiafilm-d843600d"'));
+  ok('second interactive sponsored link keeps first placement visible', homeSecond.includes('data-testid="interactive-sponsored-link-ad"') && homeSecond.includes('https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf'));
+  ok('second interactive sponsored link on game detail browsing page', (await get('/games/pocket-putt', granted)).text.includes(secondUrl));
+  ok('second interactive sponsored link on downloads browsing page', (await get('/downloads', granted)).text.includes(secondUrl));
+  ok('second interactive sponsored link on non-showcase public page', (await get('/privacy', granted)).text.includes(secondUrl));
+  ok('second interactive sponsored link Arabic label', (await get('/?lang=ar', granted)).text.includes(secondUrl) && (await get('/?lang=ar', granted)).text.includes('افتح الإعلان التفاعلي'));
+  ok('no second interactive sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes(secondUrl));
+  ok('no second interactive sponsored link on login', !(await get('/login', granted)).text.includes(secondUrl));
+  ok('no second interactive sponsored link on live play gate', !(await get('/play/pocket-putt', granted)).text.includes(secondUrl));
+  ok('no second interactive sponsored link in native app shell', !(await get('/', { ...granted, 'User-Agent': 'GameVerseApp/1.0' })).text.includes(secondUrl));
+  ok('second interactive destination is not loaded as script or iframe', !homeSecond.includes(`<script src="${secondUrl}`) && !homeSecond.includes(`<iframe src="${secondUrl}`));
+  ok('privacy counts three sponsored external links', (await get('/privacy')).text.includes('three clearly labelled sponsored external links'));
 }
 
 /* ---------- R120: survivor + sokoban originals ---------- */

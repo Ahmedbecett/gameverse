@@ -1,7 +1,7 @@
 import type { Lang } from '@/lib/i18n';
 import SponsoredBannerAd from './SponsoredBannerAd';
 import SponsoredLinkAd from './SponsoredLinkAd';
-import InteractiveSponsoredLinkAd from './InteractiveSponsoredLinkAd';
+import InteractiveSponsoredLinkAd, { SecondInteractiveSponsoredLinkAd } from './InteractiveSponsoredLinkAd';
 
 const COPY: Record<Lang, { label: string; title: string; body: string; continueLabel: string }> = {
   en: {
@@ -76,6 +76,7 @@ export default function SponsoredShowcase({ lang }: { lang: Lang }) {
           <div className="flex min-w-0 flex-col gap-4">
             <SponsoredLinkAd lang={lang} embedded />
             <InteractiveSponsoredLinkAd lang={lang} embedded />
+            <SecondInteractiveSponsoredLinkAd lang={lang} embedded />
           </div>
         </div>
 

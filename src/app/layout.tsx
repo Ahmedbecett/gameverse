@@ -10,7 +10,7 @@ import AxiomAd from '@/components/ads/AxiomAd';
 import PerchAd from '@/components/ads/PerchAd';
 import SponsoredLinkAd from '@/components/ads/SponsoredLinkAd';
 import SponsoredBannerAd from '@/components/ads/SponsoredBannerAd';
-import InteractiveSponsoredLinkAd from '@/components/ads/InteractiveSponsoredLinkAd';
+import InteractiveSponsoredLinkAd, { SecondInteractiveSponsoredLinkAd } from '@/components/ads/InteractiveSponsoredLinkAd';
 import SponsoredShowcase from '@/components/ads/SponsoredShowcase';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
@@ -73,8 +73,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sponsoredLinkOn = axiomOn && !sponsoredLinkExcluded;
   /* R130 — the 300×600 sponsored banner shares R129's stricter gate. */
   const sponsoredBannerOn = sponsoredLinkOn;
-  /* R131 — owner-directed interactive sponsored entry link. It shares the
-     strict R129 gate and renders only a labelled in-flow anchor card. */
+  /* R131/R133 — owner-directed interactive sponsored entry links. They
+     share the strict R129 gate and render only labelled in-flow anchors. */
   const interactiveSponsoredLinkOn = sponsoredLinkOn;
   /* R132 — consolidate R129/R130/R131 into one large, page-sized in-flow
      showcase on the main discovery and game/download browsing surfaces.
@@ -109,6 +109,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <>
             {sponsoredLinkOn ? <SponsoredLinkAd lang={lang} /> : null}
             {interactiveSponsoredLinkOn ? <InteractiveSponsoredLinkAd lang={lang} /> : null}
+            {interactiveSponsoredLinkOn ? <SecondInteractiveSponsoredLinkAd lang={lang} /> : null}
           </>
         )}
         <main id="main" className="scroll-mt-24">{children}</main>

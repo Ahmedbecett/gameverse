@@ -1,6 +1,19 @@
 import type { Lang } from '@/lib/i18n';
 
-const HREF = 'https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf';
+const PLACEMENTS = {
+  first: {
+    href: 'https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf',
+    testId: 'interactive-sponsored-link-ad',
+    dataLink: 'asiafilm-93b6e400'
+  },
+  second: {
+    href: 'https://asiafilm.org/4/d843600d7632a988c35ed51802fa84db',
+    testId: 'interactive-sponsored-link-ad-2',
+    dataLink: 'asiafilm-d843600d'
+  }
+} as const;
+
+type PlacementName = keyof typeof PLACEMENTS;
 
 const COPY: Record<Lang, { label: string; title: string; body: string; cta: string }> = {
   en: {
@@ -48,16 +61,25 @@ const COPY: Record<Lang, { label: string; title: string; body: string; cta: stri
 };
 
 /*
- * R131 — owner-directed interactive sponsored entry link. It is a normal,
- * full-width in-flow anchor card: no script, iframe, preload, redirect,
- * popup or automatic request runs on GameVerse. The external destination is
+ * R131/R133 — owner-directed interactive sponsored entry links. Each is a
+ * normal, clearly labelled in-flow anchor card: no script, iframe, preload,
+ * redirect, popup or automatic request runs on GameVerse. A destination is
  * contacted only after a deliberate click. Server-side placement/consent
  * gating lives in the root layout and matches R129/R130.
  */
-export default function InteractiveSponsoredLinkAd({ lang, embedded = false }: { lang: Lang; embedded?: boolean }) {
+function InteractiveSponsoredLinkCard({
+  lang,
+  embedded = false,
+  placement
+}: {
+  lang: Lang;
+  embedded?: boolean;
+  placement: PlacementName;
+}) {
   const copy = COPY[lang] ?? COPY.en;
+  const item = PLACEMENTS[placement];
   const card = (
-    <div className="panel glow flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid="interactive-sponsored-link-ad" aria-label={copy.title}>
+    <div className="panel glow flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between" data-testid={item.testId} aria-label={copy.title}>
       <div className="min-w-0">
         <span className="badge" aria-label={copy.label}>{copy.label}</span>
         <h2 className="mt-2 text-base font-extrabold">{copy.title}</h2>
@@ -65,19 +87,28 @@ export default function InteractiveSponsoredLinkAd({ lang, embedded = false }: {
       </div>
       <a
         className="btn green shrink-0"
-        href={HREF}
+        href={item.href}
         target="_blank"
         rel="sponsored nofollow noopener noreferrer"
-        data-sponsored-link="asiafilm-93b6e400"
+        data-sponsored-link={item.dataLink}
       >
         {copy.cta} <span aria-hidden="true">↗</span>
       </a>
     </div>
   );
+
   if (embedded) return card;
   return (
     <section className="mx-auto w-full max-w-6xl px-4 pt-3" aria-label={copy.title}>
       {card}
     </section>
   );
+}
+
+export default function InteractiveSponsoredLinkAd({ lang, embedded = false }: { lang: Lang; embedded?: boolean }) {
+  return <InteractiveSponsoredLinkCard lang={lang} embedded={embedded} placement="first" />;
+}
+
+export function SecondInteractiveSponsoredLinkAd({ lang, embedded = false }: { lang: Lang; embedded?: boolean }) {
+  return <InteractiveSponsoredLinkCard lang={lang} embedded={embedded} placement="second" />;
 }
