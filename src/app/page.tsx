@@ -7,6 +7,8 @@ import { t } from '@/lib/i18n';
 import { todaysChallenge } from '@/lib/challenges';
 import { gameOfDay, utcDayStr, untilNextUtcDay, getCollection, collectionItems } from '@/lib/collections';
 import GameCard from '@/components/games/GameCard';
+import { personalizedHome } from '@/lib/personalized';
+import { PersonalizedHome } from '@/components/games/PersonalizedSections';
 import AdSlot from '@/components/ads/AdSlot';
 import HeroCarousel, { type Slide } from '@/components/layout/HeroCarousel';
 
@@ -41,6 +43,7 @@ export default async function Home() {
   const countdown = untilNextUtcDay();
   const [gotd, picksColl] = await Promise.all([gameOfDay(utcToday), getCollection('editors-picks', lang)]);
   const picks = picksColl && picksColl.active ? await collectionItems(picksColl.id) : [];
+  const personal = user ? await personalizedHome(user.id).catch(() => null) : null;
 
   const slides: Slide[] = [
     { title: t(lang, 'welcome'), sub: t(lang, 'hero_sub2'), cover: top[0]?.cover_image ?? live[0]?.cover_image ?? '', href: '/games', cta: t(lang, 'start_now') },
@@ -121,6 +124,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {personal ? <PersonalizedHome data={personal} lang={lang} /> : null}
 
       <AdSlot slot="home_top" />
 

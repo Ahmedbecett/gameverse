@@ -293,7 +293,28 @@ const dict = {
   status_footer_note: { en: 'No external status vendor: every value on this page is measured from our own database when you load it.', ar: 'لا مزوّد حالة خارجي: كل قيمة هنا تُقاس من قاعدة بياناتنا نحن لحظة تحميل الصفحة.', fr: 'Aucun prestataire externe : chaque valeur est mesurée depuis notre base au chargement.' },
   offline_title: { en: 'You are offline', ar: 'أنت غير متصل', fr: 'Vous êtes hors ligne' },
   offline_body: { en: 'No internet right now. Pages and original games you already visited are stored on this device and open instantly — try one of them, or retry when you are back online.', ar: 'لا يوجد اتصال حالياً. الصفحات والألعاب الأصلية التي زرتها مسبقاً محفوظة على هذا الجهاز وتفتح فوراً — جرّب واحدة منها، أو أعد المحاولة عند عودة الاتصال.', fr: 'Pas de connexion pour le moment. Les pages et les jeux originaux déjà visités sont stockés sur cet appareil — essayez-en un, ou réessayez une fois en ligne.' },
-  offline_retry: { en: 'Retry connection', ar: 'إعادة محاولة الاتصال', fr: 'Réessayer la connexion' }
+  offline_retry: { en: 'Retry connection', ar: 'إعادة محاولة الاتصال', fr: 'Réessayer la connexion' },
+  nav_for_you: { en: 'For You', ar: 'لك خصيصاً', fr: 'Pour vous' },
+  for_you_title: { en: 'Made for your GameVerse', ar: 'مصمم حول عالمك في GameVerse', fr: 'Pensé pour votre GameVerse' },
+  for_you_sub: { en: 'Continue where you left off and discover the next game from your real plays, favorites and ratings — never third-party tracking.', ar: 'تابع من حيث توقفت واكتشف لعبتك التالية من لعبك ومفضلتك وتقييماتك الحقيقية — دون تتبع خارجي.', fr: 'reprenez où vous étiez et découvrez votre prochain jeu grâce à vos parties, favoris et notes réels — sans suivi tiers.' },
+  continue_playing: { en: 'Continue playing', ar: 'تابع اللعب', fr: 'Continuer à jouer' },
+  continue_sub: { en: 'Your most recent live games, with your best recorded result on each one.', ar: 'أحدث ألعابك المباشرة، مع أفضل نتيجة مسجلة لك في كل منها.', fr: 'Vos jeux en direct les plus récents, avec votre meilleur résultat enregistré.' },
+  recommended_next: { en: 'Recommended next', ar: 'مقترح لك بعد ذلك', fr: 'Recommandé ensuite' },
+  recommended_sub: { en: 'Ranked from the categories you actually play, favorite and rate highly, then blended with real community activity.', ar: 'مرتبة من الفئات التي تلعبها وتفضلها وتقيمها عالياً فعلاً، ثم تُمزج بنشاط المجتمع الحقيقي.', fr: 'Classé selon les catégories que vous jouez, favorisez et notez vraiment, puis combiné à l’activité réelle de la communauté.' },
+  backlog_title: { en: 'Favorites waiting for a first run', ar: 'مفضلة تنتظر أول تجربة', fr: 'Favoris en attente d’un premier essai' },
+  backlog_sub: { en: 'Games you saved but have not played yet. Clear the backlog one session at a time.', ar: 'ألعاب حفظتها ولم تلعبها بعد. صفِّ القائمة جلسة بعد جلسة.', fr: 'Des jeux enregistrés mais pas encore joués. Videz la liste une session à la fois.' },
+  last_played: { en: 'Last played', ar: 'آخر لعب', fr: 'Dernière partie' },
+  best_score: { en: 'Best score', ar: 'أفضل نتيجة', fr: 'Meilleur score' },
+  your_sessions: { en: 'your sessions', ar: 'جلساتك', fr: 'vos sessions' },
+  personal_stats: { en: 'Your real GameVerse activity', ar: 'نشاطك الحقيقي في GameVerse', fr: 'Votre activité GameVerse réelle' },
+  play_time: { en: 'Recorded play time', ar: 'وقت اللعب المسجل', fr: 'Temps de jeu enregistré' },
+  top_categories: { en: 'Your strongest categories', ar: 'أقوى فئاتك', fr: 'Vos catégories les plus fortes' },
+  because_category: { en: 'Because you play {category}', ar: 'لأنك تلعب {category}', fr: 'Parce que vous jouez à {category}' },
+  popular_pick: { en: 'Popular with real players', ar: 'محبوبة لدى لاعبين حقيقيين', fr: 'Populaire auprès de vrais joueurs' },
+  open_for_you: { en: 'Open my For You hub', ar: 'افتح مركز «لك خصيصاً»', fr: 'Ouvrir mon espace Pour vous' },
+  empty_continue: { en: 'Play any live game once and it will appear here for a one-tap return.', ar: 'العب أي لعبة مباشرة مرة وستظهر هنا لعودة بلمسة واحدة.', fr: 'Jouez une fois à un jeu en direct et il apparaîtra ici pour y revenir en un geste.' },
+  empty_backlog: { en: 'No untouched favorites — your saved list is fully explored.', ar: 'لا مفضلة لم تُمس — قائمة محفوظاتك مستكشفة بالكامل.', fr: 'Aucun favori intact — votre liste enregistrée est entièrement explorée.' },
+  recommendations_learn: { en: 'Recommendations sharpen after your first plays, favorites and reviews.', ar: 'تصبح الاقتراحات أدق بعد أول لعب ومفضلة وتقييمات.', fr: 'Les recommandations s’affinent après vos premières parties, favoris et avis.' }
 } as const;
 
 export type DictKey = keyof typeof dict;

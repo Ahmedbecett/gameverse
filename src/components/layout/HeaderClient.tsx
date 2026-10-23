@@ -59,6 +59,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
         <button className="btn ghost small" onClick={toggleTheme} aria-label={labels.theme}>{theme === 'dark' ? labels.light : labels.dark}</button>
         {user ? (
           <>
+            <Link className="navlink" href="/for-you">{labels.forYou}</Link>
             <Link className="navlink" href="/profile">{user.username ?? labels.profile}</Link>
             {user.role === 'admin' ? <Link className="btn small" href="/admin">{labels.admin}</Link> : null}
             <button className="btn ghost small" onClick={signOut}>{labels.signOut}</button>
@@ -72,6 +73,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       {open ? (
         <div className="panel absolute inset-x-4 top-16 z-50 p-4 flex flex-col gap-3 md:hidden">
           {nav}
+          {user ? <Link className="navlink" href="/for-you">{labels.forYou}</Link> : null}
           <Link className="navlink" href="/profile">{labels.profile}</Link>
           <Link className="navlink" href="/categories">{labels.categories}</Link>
           <Link className="navlink" href="/news">{labels.news}</Link>

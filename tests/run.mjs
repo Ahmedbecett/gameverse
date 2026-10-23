@@ -788,5 +788,22 @@ if (AUTHED) {
   ok('pocket-putt records session + leaderboard', ps2.status === 200 && lb2.text.includes(meD.user.username));
 }
 
+/* ---------- v3.12: personal For You discovery hub ---------- */
+{
+  const fy = await get('/for-you');
+  if (!AUTHED) {
+    ok('for-you requires sign-in', [302, 307].includes(fy.status) && String(fy.headers.get('location')).includes('/login'));
+    ok('anon home has no personal shelf', !(await get('/')).text.includes('data-testid="for-you-home"'));
+  } else {
+    ok('for-you hub live for player', fy.status === 200 && fy.text.includes('data-testid="for-you-page"') && fy.text.includes('data-testid="for-you-dashboard"'));
+    ok('for-you shows real activity stats', fy.text.includes('data-testid="for-you-stats"') && fy.text.includes('Continue playing') && fy.text.includes('Recommended next'));
+    ok('for-you exposes backlog shelf', fy.text.includes('data-testid="for-you-backlog"') && fy.text.includes('Favorites waiting for a first run'));
+    const fyHome = await get('/');
+    ok('signed-in home has personal shelf', fyHome.text.includes('data-testid="for-you-home"') && fyHome.text.includes('/for-you'));
+    const fyAr = await get('/for-you', { Cookie: 'gv_lang=ar' });
+    ok('for-you localized (ar)', fyAr.text.includes('لك خصيصاً') && fyAr.text.includes('تابع اللعب'));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);

@@ -28,6 +28,7 @@ export default async function ProfilePage() {
     userAchievements(user.id)
   ]);
   const menu = [
+    { href: '/for-you', label: t(lang, 'nav_for_you'), icon: <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z" /> },
     { href: '#favorites', label: t(lang, 'favorites'), icon: <path d="M12 20s-7-4.5-7-9.5A4 4 0 0 1 12 7a4 4 0 0 1 7 3.5C19 15.5 12 20 12 20z" /> },
     { href: '#achievements', label: t(lang, 'achievements'), icon: <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a2 2 0 0 0 2 4M17 6h3a2 2 0 0 1-2 4" /> },
     { href: '/dev', label: t(lang, 'nav_dev'), icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16" /> },
