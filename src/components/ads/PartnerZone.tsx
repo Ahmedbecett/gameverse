@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import { adGate } from '@/lib/ads';
 import { adMode, partnerForPath } from '@/lib/adPartners';
+import PartnerFrame from './PartnerFrame';
 
 const EEA = new Set([
   'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
@@ -35,28 +36,6 @@ export default async function PartnerZone({ className = '' }: { className?: stri
   const gate = adGate({ path, granted, userAgent: requestHeaders.get('user-agent') ?? '' });
   if (!gate.allowed) return null;
 
-  return (
-    <section className={`mx-auto w-full max-w-5xl px-4 py-6 ${className}`} aria-label="Sponsored" data-testid="partner-zone">
-      <div className="mb-2 flex items-center gap-2">
-        <span className="badge">Sponsored</span>
-        <span className="mut tiny">External ad network — runs in an isolated frame</span>
-      </div>
-      <div
-        className="panel overflow-hidden p-0"
-        style={{ height: partner.height, maxHeight: partner.height }}
-      >
-        <iframe
-          src={`/partner-frame?p=${encodeURIComponent(partner.name)}&path=${encodeURIComponent(path)}`}
-          title="Sponsored"
-          width="100%"
-          height={partner.height}
-          loading="lazy"
-          /* No allow-same-origin (opaque origin) and no top-navigation. */
-          sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-          referrerPolicy="strict-origin-when-cross-origin"
-          style={{ display: 'block', width: '100%', height: partner.height, border: 0, background: 'transparent' }}
-        />
-      </div>
-    </section>
-  );
+  /* The client component collapses the whole shell when the network paints nothing. */
+  return <PartnerFrame partner={partner.name} path={path} height={partner.height} />;
 }
