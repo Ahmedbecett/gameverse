@@ -11,24 +11,28 @@ import { useEffect, useRef } from 'react';
    the root layout (EEA consent, native shell, /play + /admin + /dev
    exclusions): gated off means this component never mounts. Until the
    space is sold, Perch shows its "advertise here" invitation card. */
+const SPACE = (process.env.NEXT_PUBLIC_PERCH_SPACE ?? '').trim();
+
+/* R134 — the space id is configuration, not code: unset ⇒ renders nothing. */
 export default function PerchAd() {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = ref.current;
-    if (!host || host.dataset.loaded === '1') return;
+    if (!host || !SPACE || host.dataset.loaded === '1') return;
     host.dataset.loaded = '1';
     const s = document.createElement('script');
     s.async = true;
     s.src = 'https://www.perchads.com/embed.js';
-    s.setAttribute('data-space', 'dg9w5vekfb');
+    s.setAttribute('data-space', SPACE);
     host.appendChild(s);
   }, []);
 
+  if (!SPACE) return null;
   return (
     <div
       className="mx-auto my-4 flex max-w-5xl justify-center px-4"
-      data-perch-space="dg9w5vekfb"
+      data-perch-space={SPACE}
       ref={ref}
     />
   );

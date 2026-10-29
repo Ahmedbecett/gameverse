@@ -32,7 +32,10 @@ else {
   ok('arabic rtl login', arLogin.text.includes('dir="rtl"') && arLogin.text.includes('lang="ar"'));
 }
 for (const p of ['/privacy', '/terms', '/copyright', '/partners', '/support']) ok(`public ${p}`, (await get(p)).status === 200);
-ok('ads.txt live with publisher', (await get('/ads.txt')).text.includes('pub-6858364141205978'));
+{
+  const t = await get('/ads.txt');
+  ok('ads.txt honest (publisher line when configured, 404 otherwise)', t.status === 404 || (t.status === 200 && t.text.includes('pub-')));
+}
 ok('axiom verification meta on home (R123)', (await get('/')).text.includes('axiom-verify-sjhMX4m7X6hvS47ySkniHkVo'));
 ok('robots blocks admin', (await get('/robots.txt')).text.includes('/admin'));
 const sitemap = await get('/sitemap.xml');
@@ -662,117 +665,44 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
 }
 
-/* ---------- R124: Axiom banner (zone AXM-0MZFMT5A) — server-gated ---------- */
-{
-  const homeA = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('axiom zone + loader on home (consented)', homeA.includes('axiom-ad-AXM-0MZFMT5A') && homeA.includes('cdn.axiomads.io'));
-  ok('axiom zone on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('axiom-ad-AXM-0MZFMT5A'));
-  ok('no axiom on live play gate', !(await get('/play/pocket-putt')).text.includes('axiom-ad-'));
-}
-
-/* ---------- R127: Perch direct ad space (dg9w5vekfb) — same server gate ---------- */
-{
-  const homeP = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('perch space mounts on home (consented)', homeP.includes('data-perch-space="dg9w5vekfb"'));
-  ok('perch space on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-perch-space'));
-  ok('no perch on live play gate', !(await get('/play/pocket-putt')).text.includes('data-perch-space'));
-}
-
-/* ---------- R128: TinyAdz loader (apitiny site 6ada88a5) — same server gate ---------- */
-{
-  const homeT = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('tinyadz loader + site id on home (consented)', homeT.includes('cdn.apitiny.net/scripts/v2.0/main.js') && homeT.includes('6ada88a5de32f6fb561b2e00'));
-  ok('tinyadz loader on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('apitiny'));
-  ok('no tinyadz on live play gate', !(await get('/play/pocket-putt')).text.includes('apitiny'));
-}
-
-/* ---------- R129: owner-supplied sponsored SmartLink — visible, labelled, click-only ---------- */
-{
-  const sponsoredUrl = 'https://data527.click/adee56bbb067f9a687eb/403f544be4/?placementName=defaultgameverse';
-  const homeS = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('sponsored link visible on home (consented)', homeS.includes('data-testid="sponsored-link-ad"') && homeS.includes(sponsoredUrl) && homeS.includes('Open sponsored link'));
-  ok('sponsored link Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('رابط إعلاني خارجي'));
-  ok('sponsored link on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-sponsored-link="data527-defaultgameverse"'));
-  ok('no sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data527.click'));
-  ok('no sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
-  ok('no sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('data527.click'));
-  ok('privacy discloses sponsored external links', (await get('/privacy')).text.includes('three clearly labelled sponsored external links'));
-}
-
-/* ---------- R130: owner-supplied 300x600 sponsored banner — visible, isolated, gated ---------- */
-{
-  const homeB = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('sponsored banner visible on home (consented)', homeB.includes('data-testid="sponsored-banner-ad"') && homeB.includes('src="/sponsored-banner"') && homeB.includes('data-sponsored-banner="data527-5633dc1d78"'));
-  ok('sponsored banner Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('لافتة إعلانية'));
-  ok('sponsored banner on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
-  ok('no sponsored banner when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('src="/sponsored-banner"'));
-  ok('no sponsored banner on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
-  ok('no sponsored banner on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('src="/sponsored-banner"'));
-  const frame = await get('/sponsored-banner', { Cookie: 'gv_consent=granted' });
-  ok('sponsored banner isolated tag document', frame.status === 200 && frame.text.includes('class="p5633dc1d78"') && frame.text.includes('placementName=gameverse') && frame.text.includes('https://data527.click/js/responsive.js'));
-  const deniedFrame = await get('/sponsored-banner', { Cookie: 'gv_consent=denied' });
-  ok('sponsored banner tag blocked when consent denied', deniedFrame.status === 200 && !deniedFrame.text.includes('data527.click'));
-  ok('privacy discloses sponsored banner isolation', (await get('/privacy')).text.includes('300×600 Advertica banner') && (await get('/privacy')).text.includes('sandboxed isolated frame'));
-  ok('terms discloses sponsored placements', (await get('/terms')).text.includes('clearly labelled owner-chosen sponsored placements'));
-}
-
-/* ---------- R131: interactive sponsored entry link — visible, in-flow, click-only ---------- */
-{
-  const interactiveUrl = 'https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf';
-  const homeI = (await get('/', { Cookie: 'gv_consent=granted' })).text;
-  ok('interactive sponsored entry link visible on home (consented)', homeI.includes('data-testid="interactive-sponsored-link-ad"') && homeI.includes(interactiveUrl) && homeI.includes('Open interactive ad'));
-  ok('interactive sponsored entry link Arabic label', (await get('/?lang=ar', { Cookie: 'gv_consent=granted' })).text.includes('رابط إعلاني تفاعلي'));
-  ok('interactive sponsored entry link on public game page (consented)', (await get('/games/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('data-sponsored-link="asiafilm-93b6e400"'));
-  ok('previous sponsored placements remain visible with R131', homeI.includes('data-testid="sponsored-link-ad"') && homeI.includes('data-testid="sponsored-banner-ad"') && homeI.includes('data-perch-space') && homeI.includes('cdn.apitiny.net/scripts/v2.0/main.js'));
-  ok('no interactive sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('asiafilm.org'));
-  ok('no interactive sponsored link on live play gate', !(await get('/play/pocket-putt', { Cookie: 'gv_consent=granted' })).text.includes('asiafilm.org'));
-  ok('no interactive sponsored link on login', !(await get('/login', { Cookie: 'gv_consent=granted' })).text.includes('asiafilm.org'));
-  ok('no interactive sponsored link in native app shell', !(await get('/', { Cookie: 'gv_consent=granted', 'User-Agent': 'GameVerseApp/1.0' })).text.includes('asiafilm.org'));
-  ok('interactive destination is not loaded as script or iframe', !homeI.includes('<script src="https://asiafilm.org') && !homeI.includes('<iframe src="https://asiafilm.org'));
-}
-
-/* ---------- R132: large sponsored showcase — page-sized, in-flow, never a gate ---------- */
+/* ---------- R134: ads overhaul (2026-10-29) — opt-in, minimal, policy-safe ---------- */
 {
   const granted = { Cookie: 'gv_consent=granted' };
-  const homeShow = (await get('/', granted)).text;
-  const showcaseIndex = homeShow.indexOf('data-testid="sponsored-showcase"');
-  const mainIndex = homeShow.indexOf('<main id="main"');
-  ok('large sponsored showcase visible before home content', showcaseIndex >= 0 && mainIndex > showcaseIndex && homeShow.includes('Large sponsored page'));
-  ok('sponsored showcase uses large banner stage', homeShow.includes('data-sponsored-banner-stage="large"') && homeShow.includes('max-width:600px'));
-  ok('sponsored showcase consolidates previous placements', homeShow.includes('data-testid="sponsored-link-ad"') && homeShow.includes('data-testid="interactive-sponsored-link-ad"') && homeShow.includes('data-testid="sponsored-banner-ad"'));
-  ok('sponsored showcase warns buttons are not official Play or Download', homeShow.includes('Their buttons are not GameVerse Play or Download buttons'));
-  ok('sponsored showcase Arabic warning and title', (await get('/?lang=ar', granted)).text.includes('صفحة إعلانية كبيرة') && (await get('/?lang=ar', granted)).text.includes('ليست أزرار لعب أو تنزيل رسمية'));
-  ok('sponsored showcase has bypass Continue links', homeShow.includes('data-sponsored-continue="top"') && homeShow.includes('data-sponsored-continue="bottom"') && homeShow.includes('href="#main"'));
-  ok('large sponsored showcase on game detail browsing page', (await get('/games/pocket-putt', granted)).text.includes('data-testid="sponsored-showcase"'));
-  ok('large sponsored showcase on downloads browsing page', (await get('/downloads', granted)).text.includes('data-testid="sponsored-showcase"'));
-  ok('large sponsored showcase on games library', (await get('/games', granted)).text.includes('data-testid="sponsored-showcase"'));
-  const privacyShow = (await get('/privacy', granted)).text;
-  ok('non-showcase public pages keep large bottom banner only once per layout branch', !privacyShow.includes('data-testid="sponsored-showcase"') && privacyShow.includes('data-testid="sponsored-banner-ad"'));
-  ok('no sponsored showcase when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes('data-testid="sponsored-showcase"'));
-  ok('no sponsored showcase on login', !(await get('/login', granted)).text.includes('data-testid="sponsored-showcase"'));
-  ok('no sponsored showcase on live play gate', !(await get('/play/pocket-putt', granted)).text.includes('data-testid="sponsored-showcase"'));
-  ok('no sponsored showcase in native app shell', !(await get('/', { ...granted, 'User-Agent': 'GameVerseApp/1.0' })).text.includes('data-testid="sponsored-showcase"'));
-  ok('terms discloses bypassable large sponsored showcase', (await get('/terms')).text.includes('large sponsored showcase before the main content') && (await get('/terms')).text.includes('never require clicking an ad'));
+  const homeA = (await get('/', granted)).text;
+  /* The untrusted networks and hardcoded smart links removed in R134 must never
+     come back in server HTML, whatever the consent state. */
+  for (const dead of ['data527.click', 'asiafilm.org', 'uplcm.com', 'adsterra', 'abscloud.org', 'js/responsive.js']) {
+    ok(`removed ad host absent from home: ${dead}`, !homeA.includes(dead));
+    ok(`removed ad host absent from game page: ${dead}`, !(await get('/games/pocket-putt', granted)).text.includes(dead));
+  }
+  /* Third-party tags only ever appear when the owner whitelists them by env. */
+  const networksOn = (process.env.GV_AD_NETWORKS ?? '').trim() !== '';
+  ok('no axiom loader unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('cdn.axiomads.io'));
+  ok('no perch space unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('data-perch-space'));
+  ok('no apitiny loader unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('cdn.apitiny.net'));
+  /* The former full-page sponsored showcase and sandboxed banner route are gone. */
+  ok('full-page sponsored showcase removed', !homeA.includes('data-testid="sponsored-showcase"') && !homeA.includes('Large sponsored page'));
+  ok('legacy sponsored banner route removed', (await get('/sponsored-banner', granted)).status === 404);
+  ok('ad never covers or gates the page content', !homeA.includes('min-h-[92svh]'));
+  /* Partner cards are pure anchors, click-only, and env-driven. */
+  const linksOn = (process.env.NEXT_PUBLIC_GV_SPONSORED_LINKS ?? '').trim() !== '';
+  ok('sponsored card only when NEXT_PUBLIC_GV_SPONSORED_LINKS is set', linksOn || !homeA.includes('data-testid="sponsored-card"'));
+  ok('sponsored card never injects a script or iframe', !/<(script|iframe)[^>]+sponsored/.test(homeA));
+  /* Ad-free surfaces stay ad-free. */
+  for (const path of ['/play/pocket-putt', '/login', '/profile', '/admin']) {
+    const body = (await get(path, granted)).text;
+    ok(`ad-free route has no ad markup: ${path}`, !body.includes('adsbygoogle') && !body.includes('cdn.axiomads.io') && !body.includes('data-perch-space'));
+  }
+  /* Policy & consent. */
+  const privacyBody = (await get('/privacy')).text;
+  ok('privacy explains opt-in ads and ad-free surfaces', privacyBody.includes('Advertising is optional and off unless the site owner turns it on') && privacyBody.includes('No ad script or ad frame ever loads'));
+  ok('privacy mentions sponsored partner card labelling', privacyBody.includes('Sponsored') && privacyBody.includes('rel=sponsored'));
+  /* ads.txt is honest: publisher lines when configured, 404 otherwise. */
+  const adsTxt = await get('/ads.txt');
+  const configured = (process.env.ADS_ENABLED === '1') && Boolean((process.env.ADS_TXT ?? process.env.ADSENSE_ADS_TXT ?? '').trim());
+  ok('ads.txt matches configuration (200 with lines or 404)', configured ? (adsTxt.status === 200 && adsTxt.text.includes('pub-')) : adsTxt.status === 404);
 }
 
-/* ---------- R133: second owner-directed interactive sponsored link ---------- */
-{
-  const granted = { Cookie: 'gv_consent=granted' };
-  const secondUrl = 'https://asiafilm.org/4/d843600d7632a988c35ed51802fa84db';
-  const homeSecond = (await get('/', granted)).text;
-  ok('second interactive sponsored link visible in home showcase', homeSecond.includes('data-testid="interactive-sponsored-link-ad-2"') && homeSecond.includes(secondUrl) && homeSecond.includes('data-sponsored-link="asiafilm-d843600d"'));
-  ok('second interactive sponsored link keeps first placement visible', homeSecond.includes('data-testid="interactive-sponsored-link-ad"') && homeSecond.includes('https://asiafilm.org/4/93b6e4001288bfcecf3d17af414f52bf'));
-  ok('second interactive sponsored link on game detail browsing page', (await get('/games/pocket-putt', granted)).text.includes(secondUrl));
-  ok('second interactive sponsored link on downloads browsing page', (await get('/downloads', granted)).text.includes(secondUrl));
-  ok('second interactive sponsored link on non-showcase public page', (await get('/privacy', granted)).text.includes(secondUrl));
-  ok('second interactive sponsored link Arabic label', (await get('/?lang=ar', granted)).text.includes(secondUrl) && (await get('/?lang=ar', granted)).text.includes('افتح الإعلان التفاعلي'));
-  ok('no second interactive sponsored link when consent denied', !(await get('/', { Cookie: 'gv_consent=denied' })).text.includes(secondUrl));
-  ok('no second interactive sponsored link on login', !(await get('/login', granted)).text.includes(secondUrl));
-  ok('no second interactive sponsored link on live play gate', !(await get('/play/pocket-putt', granted)).text.includes(secondUrl));
-  ok('no second interactive sponsored link in native app shell', !(await get('/', { ...granted, 'User-Agent': 'GameVerseApp/1.0' })).text.includes(secondUrl));
-  ok('second interactive destination is not loaded as script or iframe', !homeSecond.includes(`<script src="${secondUrl}`) && !homeSecond.includes(`<iframe src="${secondUrl}`));
-  ok('privacy counts three sponsored external links', (await get('/privacy')).text.includes('three clearly labelled sponsored external links'));
-}
 
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {

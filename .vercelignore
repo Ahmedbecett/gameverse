@@ -1,0 +1,14 @@
+# R134 — explicit allow-list style ignore file.
+# Only build junk is excluded; everything under public/ (including public/covers,
+# which was missing from production builds before 2026-10-29) is always uploaded.
+node_modules
+.next
+.git
+.vercel
+android-app
+tests
+tsconfig.tsbuildinfo
+*.log
+.DS_Store
+.env.local
+.env*.local
