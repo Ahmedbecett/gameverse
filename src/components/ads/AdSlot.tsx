@@ -1,43 +1,42 @@
-'use client';
-import { useEffect } from 'react';
-import { adsense } from '@/lib/ads';
+import { cookies, headers } from 'next/headers';
+import { adGate, adsense } from '@/lib/ads';
+import AdSlotInner from './AdSlotInner';
+
+const EEA = new Set([
+  'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE',
+  'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS',
+  'LI', 'NO', 'GB', 'CH'
+]);
 
 /*
- * R134 — one AdSense implementation for every slot.
- * Renders nothing at all unless ADS_ENABLED=1 AND NEXT_PUBLIC_ADSENSE_PUBLISHER
- * is set AND a numeric unit id exists for this slot name in
- * NEXT_PUBLIC_GV_AD_SLOTS (JSON, e.g. {"home_after_hero":"6130970010"}).
+ * R134 — one AdSense implementation for every slot, and the ONLY way an ad
+ * unit can reach the HTML. Being a server component, the gate is enforced for
+ * every render path — including pages that render <AdSlot> themselves, which is
+ * exactly how a unit used to leak onto /play and /login.
+ *
+ * Renders nothing unless: consent allows it, the route is not ad-free, the
+ * native shell is not in use, ADS_ENABLED=1, a publisher id and a numeric unit
+ * id exist for this slot name.
  */
-export default function AdSlot({ slot, className = '' }: { slot: string; className?: string }) {
-  const id = adsense.slots[slot] ?? '';
-  const publisher = adsense.publisher;
-  const enabled = adsense.scriptEnabled && Boolean(id) && Boolean(publisher);
-  if (!enabled) return null;
+export default async function AdSlot({ slot, className = '' }: { slot: string; className?: string }) {
+  const unitId = adsense.slots[slot] ?? '';
+  if (!adsense.scriptEnabled || !unitId) return null;
+
+  const requestHeaders = await headers();
+  const country = (requestHeaders.get('x-vercel-ip-country') ?? '').toUpperCase();
+  const saved = (await cookies()).get('gv_consent')?.value;
+  const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
+
+  const gate = adGate({
+    path: requestHeaders.get('x-gv-path') ?? '',
+    granted,
+    userAgent: requestHeaders.get('user-agent') ?? ''
+  });
+  if (!gate.adsense) return null;
 
   return (
-    <div className={`mx-auto my-6 w-full max-w-5xl px-4 ${className}`} data-ad-slot={slot}>
-      <div className="mb-1 text-center text-[10px] font-semibold uppercase tracking-widest opacity-50">Ad</div>
-      <ins
-        className="adsbygoogle"
-        style={{ display: 'block' }}
-        data-ad-client={publisher}
-        data-ad-slot={id}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-      />
-      <AdPush slot={slot} />
+    <div className={className}>
+      <AdSlotInner slot={unitId} publisher={adsense.publisher} />
     </div>
   );
-}
-
-function AdPush({ slot }: { slot: string }) {
-  useEffect(() => {
-    try {
-      const w = window as unknown as { adsbygoogle?: unknown[] };
-      (w.adsbygoogle = w.adsbygoogle || []).push({});
-    } catch {
-      /* ad blocker or offline — the page stays fully functional */
-    }
-  }, [slot]);
-  return null;
 }
