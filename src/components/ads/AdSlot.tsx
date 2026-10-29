@@ -1,5 +1,6 @@
 import { cookies, headers } from 'next/headers';
 import { adGate, adsense } from '@/lib/ads';
+import { adsenseAllowedOn } from '@/lib/adPartners';
 import AdSlotInner from './AdSlotInner';
 
 const EEA = new Set([
@@ -33,6 +34,8 @@ export default async function AdSlot({ slot, className = '' }: { slot: string; c
     userAgent: requestHeaders.get('user-agent') ?? ''
   });
   if (!gate.adsense) return null;
+  /* R135 — split mode: a page running a third-party partner tag never also runs AdSense. */
+  if (!adsenseAllowedOn(requestHeaders.get('x-gv-path') ?? '')) return null;
 
   return (
     <div className={className}>

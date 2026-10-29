@@ -9,6 +9,7 @@ import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
 import PerchAd from '@/components/ads/PerchAd';
 import SponsoredCard from '@/components/ads/SponsoredCard';
+import PartnerZone from '@/components/ads/PartnerZone';
 import { adsense, adGate, networkEnabled } from '@/lib/ads';
 import { prefs } from '@/lib/prefs';
 import ConsentBanner from '@/components/consent/ConsentBanner';
@@ -99,6 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Header />
         {gate.sponsors ? <SponsoredCard lang={lang} /> : null}
         <main id="main" className="scroll-mt-24">{children}</main>
+        <PartnerZone />
         <AdSlot slot="footer" />
         {axiomOn ? (
           <>

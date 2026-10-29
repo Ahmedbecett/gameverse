@@ -704,6 +704,34 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
 }
 
 
+/* ---------- R135: third-party partner tags — isolated frame, split from AdSense ---------- */
+{
+  const granted = { Cookie: 'gv_consent=granted' };
+  const partners = (process.env.GV_AD_PARTNERS ?? '').trim();
+  const mode = (process.env.GV_AD_MODE ?? 'split').trim();
+  const home = (await get('/', granted)).text;
+  /* The network script must never sit in a GameVerse document. */
+  ok('partner tag script never inline on home', !home.includes('bauval.org') && !/id="container-[a-f0-9]{16,}"/.test(home));
+  ok('partner zone only inside an iframe when configured', partners === '' || home.includes('/partner-frame?p=') || !home.includes('data-testid="partner-zone"'));
+  /* Frame route: allow-listed partners only, blank otherwise. */
+  const unknown = await get('/partner-frame?p=does-not-exist', granted);
+  ok('partner frame blank for unknown partner', unknown.status === 200 && !unknown.text.includes('bauval.org'));
+  const denied = await get('/partner-frame?p=bauval&path=/games', { Cookie: 'gv_consent=denied' });
+  ok('partner frame blank without consent', denied.status === 200 && !denied.text.includes('bauval.org'));
+  const adFree = await get('/partner-frame?p=bauval&path=/play/dune-duel', granted);
+  ok('partner frame blank on ad-free route', adFree.status === 200 && !adFree.text.includes('bauval.org'));
+  if (partners !== '') {
+    ok('partner frame serves tag for allow-listed partner on eligible route', (await get('/partner-frame?p=bauval&path=/games', granted)).text.includes('bauval.org'));
+    ok('partner frame refuses arbitrary src injection', !(await get('/partner-frame?p=bauval&path=/games&src=https://evil.example', granted)).text.includes('evil.example'));
+    ok('partner iframe is sandboxed without same-origin or top navigation', home.includes('allow-scripts allow-popups') && !home.includes('allow-same-origin') || !home.includes('data-testid="partner-zone"'));
+    /* split mode: a page with the partner tag must not ship an AdSense unit */
+    if (mode === 'split' && home.includes('data-testid="partner-zone"')) {
+      ok('split mode keeps AdSense off partner pages', !home.includes('class="adsbygoogle"'));
+    }
+  }
+  ok('privacy discloses the isolated third-party frame', (await get('/privacy')).text.includes('dedicated same-origin frame'));
+}
+
 /* ---------- R120: survivor + sokoban originals ---------- */
 for (const [slug, title] of [['nova-horde', 'Nova Horde'], ['crate-courier', 'Crate Courier']]) {
   const gp = await get(`/games/${slug}`);
