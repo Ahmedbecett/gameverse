@@ -71,3 +71,32 @@ node tools/smoke.mjs https://gameverse-henna.vercel.app
 ```
 Checks: cover art 200 (the 2026-10-29 regression), favicon, manifest, sitemap,
 robots, ads.txt state, security headers, no removed ad host, no ad on `/play`.
+
+---
+
+# Third-party networks (R135)
+
+Adsterra-style tags (`<script src="https://bauval.org/…">` + `container-<hash>`)
+are supported **without ever injecting them into a GameVerse page**:
+
+```
+GV_AD_MODE=split
+GV_AD_PARTNERS=[{"name":"bauval","src":"https://bauval.org/21/<hash>","container":"container-<hash>","height":250,"routes":["/","/games","/downloads"]}]
+```
+
+How it works:
+
+1. `PartnerZone` (server component) checks the shared gate (consent, native shell,
+   ad-free routes) **and** the partner's own route allow-list.
+2. It renders `<iframe src="/partner-frame?p=bauval&path=/games" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox">`.
+   No `allow-same-origin` → the tag gets an **opaque origin** (no cookies, no storage,
+   no access to the GameVerse DOM or session). No `allow-top-navigation` → a tag
+   that tries to redirect the tab **cannot**.
+3. `/partner-frame` only serves the tag for a partner present in `GV_AD_PARTNERS`;
+   `?p=` and `?path=` can never carry a URL, so it is not an open proxy.
+4. `GV_AD_MODE`: `split` (default — partner on its routes, AdSense elsewhere,
+   never both on one page) · `adsense` · `partner` · `mixed`.
+
+**Compliance note:** AdSense policy does not allow its ads on pages that also run
+interstitial/pop-up style advertising. `split` keeps the two apart by route; if you
+ever set `mixed`, you accept that risk for those pages.
