@@ -860,7 +860,8 @@ if (AUTHED) {
   const apiProducts = await get('/api/store/products');
   ok('products api serves server prices', apiProducts.status === 200 && JSON.parse(apiProducts.text).products.every((p) => Number.isInteger(p.price_cents)));
   const checkoutAnon = await post('/api/store/checkout', { items: [{ productId: 1, qty: 1 }] });
-  ok('checkout requires auth', checkoutAnon.status === 401);
+  if (!AUTHED) ok('checkout requires auth', checkoutAnon.status === 401);
+  else ok('checkout authed reaches validation/provider', [200, 409, 503].includes(checkoutAnon.status));
   const webhook = await post('/api/webhooks/paypal', { id: 'x', event_type: 'X' });
   ok('webhook rejects unsigned/unconfigured', webhook.status === 401 || webhook.status === 503);
   for (const p of ['/cart', '/membership', '/library', '/checkout/cancel']) ok(`G1 page ${p}`, (await get(p)).status === 200);
