@@ -1,31 +1,27 @@
+'use client';
 import { useId } from 'react';
 
-/*
- * Brand mark per the Global Platform Blueprint (AR deck): an orange fox head
- * cradling a white gamepad — the platform's single visual identity, used in
- * the header, the footer and the join CTA. "Game" stays neutral, "Verse"
- * carries the brand orange.
- */
-export default function BrandLogo({ size = 30 }: { size?: number }) {
-  const gid = `gvb${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+/* Blueprint AR-2 identity: violet→electric gradient rounded badge with a white
+   gamepad glyph (deck page 1 mockup header logo). */
+export default function BrandLogo({ size = 34 }: { size?: number }) {
+  const id = useId();
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      {/* fox head: two pointed ears + rounded cheeks */}
-      <path
-        d="M13 5 L20.5 10.2 Q24 9.2 27.5 10.2 L35 5 L38.2 15.4 Q44 20.4 44 28 C44 38.5 35 45 24 45 C13 45 4 38.5 4 28 Q4 20.4 9.8 15.4 Z"
-        fill={`url(#${gid})`}
-      />
-      {/* white gamepad */}
-      <rect x="11.5" y="22.5" width="25" height="13.5" rx="6.75" fill="#ffffff" />
-      <circle cx="18.6" cy="29.2" r="1.9" fill="#ea580c" />
-      <circle cx="29.2" cy="27" r="1.5" fill="#ea580c" />
-      <circle cx="32.4" cy="31" r="1.5" fill="#ea580c" />
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ display: 'block' }}>
       <defs>
-        <linearGradient id={gid} x1="4" y1="5" x2="44" y2="45" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#fb923c" />
-          <stop offset="1" stopColor="#ea580c" />
+        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#8b5cf6" />
+          <stop offset="1" stopColor="#38bdf8" />
         </linearGradient>
       </defs>
+      <rect x="1" y="1" width="46" height="46" rx="13" fill={`url(#${id}g)`} />
+      <rect x="1" y="1" width="46" height="46" rx="13" fill="none" stroke="rgba(255,255,255,.25)" />
+      <path
+        d="M15 17h18a7 7 0 0 1 7 7v4.5a5 5 0 0 1-9 3L28.6 29h-9.2L17 31.5a5 5 0 0 1-9-3V24a7 7 0 0 1 7-7z"
+        fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round"
+      />
+      <path d="M16.5 22v5M14 24.5h5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="30.5" cy="23" r="1.6" fill="#fff" />
+      <circle cx="34" cy="26.5" r="1.6" fill="#fff" />
     </svg>
   );
 }

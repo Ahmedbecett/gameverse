@@ -5,6 +5,7 @@ import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { todaysChallenge } from '@/lib/challenges';
+import { listNews } from '@/lib/devstats';
 import { gameOfDay, utcDayStr, untilNextUtcDay, getCollection, collectionItems } from '@/lib/collections';
 import GameCard from '@/components/games/GameCard';
 import { personalizedHome } from '@/lib/personalized';
@@ -24,6 +25,10 @@ export default async function Home() {
     listGames({ type: 'play', limit: 6 }),
     listGames({ type: 'download', limit: 6 }),
     listGames({ type: 'play', sort: 'plays', limit: 4 })
+  ]);
+  const [trending, news] = await Promise.all([
+    listGames({ sort: 'plays', limit: 10 }),
+    listNews(3)
   ]);
   const both = await listGames({ type: 'both', limit: 6 });
   let dlRows = [...downloads, ...both.filter((b) => !downloads.some((d) => d.id === b.id))].slice(0, 6);
@@ -69,9 +74,46 @@ export default async function Home() {
             <p className="mut mx-auto mt-3 max-w-2xl text-sm md:text-base">{t(lang, 'hero_sub')}</p>
           </div>
           <HeroCarousel slides={slides} browse={t(lang, 'browse_games')} />
-          <p className="mut tiny mt-4" data-testid="real-stats">
-            {stats?.games} games · {stats?.sessions} {t(lang, 'play_sessions')} · {stats?.downloads} downloads
-          </p>
+          {/* AR-2 deck p1 — real stats as four cards (verified DB counters only) */}
+          {stats ? (
+            <div className="statgrid mt-6" data-testid="real-stats">
+              {([
+                [stats.games, 'stat_games', '🎮'],
+                [stats.sessions, 'stat_sessions', '⚡'],
+                [stats.downloads, 'stat_downloads', '⬇️'],
+                [stats.users, 'stat_members', '👥']
+              ] as const).map(([v, k, ic]) => (
+                <div key={k} className="panel p-3 text-center">
+                  <p className="text-xl font-extrabold" style={{ color: 'var(--electric)' }}>{Number(v).toLocaleString('en-US')}</p>
+                  <p className="mut tiny mt-1"><span aria-hidden="true">{ic}</span> {t(lang, k)}</p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+
+          {/* AR-2 deck p1 — trending rail (most-played, real counters) */}
+          {trending.length ? (
+            <section className="mt-8" aria-label={t(lang, 'trending')}>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-lg font-extrabold md:text-xl">🔥 {t(lang, 'trending')}</h2>
+                <Link className="navlink tiny" href="/games?sort=plays">{t(lang, 'view_all')} →</Link>
+              </div>
+              <div className="rail">
+                {trending.map((g) => (
+                  <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }}
+                    href={g.game_type !== 'download' ? `/play/${g.slug}` : `/games/${g.slug}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={g.cover_image} alt={`${g.title} cover art`} width={320} height={180} loading="lazy"
+                      style={{ width: '100%', height: 88, objectFit: 'cover', display: 'block' }} />
+                    <span className="flex flex-col gap-1 p-2">
+                      <span className="font-bold" style={{ fontSize: 12.5 }}>{g.title}</span>
+                      <span className="badge" style={{ alignSelf: 'flex-start' }}>{g.game_type !== 'download' ? t(lang, 'play_now') : t(lang, 'download')}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {/* Two promo banners — violet live / green download, like the mockup */}
           <div className="mt-6 grid gap-4 md:grid-cols-2" data-testid="home-panels">
@@ -111,19 +153,19 @@ export default async function Home() {
             </div>
           </div>
 
-          {/* Three quick tiles */}
+          {/* AR-2 deck p1 — quick access trio: browser / download / store */}
           <div className="mt-4 grid gap-4 md:grid-cols-3">
             {([
-              { href: '/original-games', title: t(lang, 'originals_title'), sub: t(lang, 'tile_originals_sub'), icon: <path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 4l-2 16" /> },
-              { href: '/games?sort=plays', title: t(lang, 'featured'), sub: t(lang, 'tile_featured_sub'), icon: <path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z" /> },
-              { href: '/games?sort=new', title: t(lang, 'latest_games'), sub: t(lang, 'tile_latest_sub'), icon: <path d="M13 2 4 14h6l-1 8 9-12h-6z" /> }
+              { href: '/games?type=play', title: t(lang, 'nav_browser'), sub: t(lang, 'trio_browser_sub'), mix: 'var(--violet)', icon: <path d="M7 8h10a4 4 0 0 1 4 4v3a3 3 0 0 1-5.4 1.8L14 15h-4l-1.6 1.8A3 3 0 0 1 3 15v-3a4 4 0 0 1 4-4z" /> },
+              { href: '/downloads', title: t(lang, 'dl_panel'), sub: t(lang, 'trio_dl_sub'), mix: 'var(--green)', icon: <path d="M12 3v12M7 10l5 5 5-5M4 21h16" /> },
+              { href: '/store', title: t(lang, 'nav_store'), sub: t(lang, 'trio_store_sub'), mix: 'var(--electric)', icon: <path d="M6 7h12l1.5 13h-15zM9 7a3 3 0 0 1 6 0" /> }
             ]).map((tile) => (
-              <Link key={tile.href} href={tile.href} className="panel no-underline p-4" style={{ color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className="panel flex items-center justify-center" style={{ width: 44, height: 44, borderRadius: 12, background: 'color-mix(in srgb, var(--electric) 18%, var(--bg-soft))' }}>
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{tile.icon}</svg>
+              <Link key={tile.href} href={tile.href} className="panel glow no-underline p-5" style={{ color: 'var(--text)', background: `linear-gradient(140deg, color-mix(in srgb, ${tile.mix} 26%, var(--panel)), var(--panel-2))`, display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span className="panel flex items-center justify-center" style={{ width: 46, height: 46, borderRadius: 12, background: 'color-mix(in srgb, var(--bg-soft) 70%, transparent)' }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={tile.mix} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{tile.icon}</svg>
                 </span>
                 <span className="flex-1">
-                  <span className="block font-bold" style={{ fontSize: 14 }}>{tile.title}</span>
+                  <span className="block font-extrabold" style={{ fontSize: 15 }}>{tile.title}</span>
                   <span className="mut tiny">{tile.sub}</span>
                 </span>
                 <span aria-hidden="true" className="mut">←</span>
@@ -157,7 +199,7 @@ export default async function Home() {
 
       {personal ? <PersonalizedHome data={personal} lang={lang} /> : null}
 
-      <AdSlot slot="home_top" />
+      <AdSlot slot="home_top" className="ad-space" />
 
       {/* Row 1 — Play Online */}
       <section className="mx-auto max-w-7xl px-4 py-8">
@@ -250,6 +292,24 @@ export default async function Home() {
             : <Link className="btn" href="/login">{t(lang, 'create_account')}</Link>}
         </div>
       </section>
+
+      {/* AR-2 deck p1 — latest news strip (real editorial rows) */}
+      {news.length ? (
+        <section className="mx-auto max-w-7xl px-4 py-4" aria-label={t(lang, 'latest_news')}>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-extrabold md:text-xl">📰 {t(lang, 'latest_news')}</h2>
+            <Link className="navlink tiny" href="/news">{t(lang, 'view_all')} →</Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">
+            {news.map((n) => (
+              <Link key={n.id} className="panel no-underline p-4" style={{ color: 'var(--text)' }} href={n.slug ? `/news/${n.slug}` : '/news'}>
+                <p className="mut tiny">{new Date(n.created_at).toLocaleDateString(lang === 'ar' ? 'ar-DZ' : lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                <p className="mt-1 font-bold" style={{ fontSize: 14 }}>{(n as unknown as Record<string, string>)[`title_${lang}`] ?? n.title_en}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {/* R116: deterministic daily pick + the studio's curated set */}
       {gotd ? (

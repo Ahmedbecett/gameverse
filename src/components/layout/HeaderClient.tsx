@@ -36,6 +36,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
   const nav = (
     <>
       <Link className="navlink" href="/games">{labels.games}</Link>
+      <Link className="navlink" href="/games?type=play">{labels.browserGames}</Link>
       <Link className="navlink" href="/downloads">{labels.downloads}</Link>
       <Link className="navlink" href="/store">{labels.store}</Link>
       <Link className="navlink" href="/original-games">{labels.originals}</Link>
@@ -73,20 +74,19 @@ export default function HeaderClient({ lang, user, labels }: Props) {
         )}
       </div>
 
-      <button className="btn ghost small md:hidden" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
+      <button className="btn ghost small md:hidden" style={{ minWidth: 44, minHeight: 44 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
       {open ? (
-        <div className="panel absolute inset-x-4 top-16 z-50 p-4 flex flex-col gap-3 md:hidden">
+        <div className="panel absolute inset-x-2 top-16 z-50 p-4 flex flex-col gap-1 md:hidden" style={{ maxHeight: 'calc(100vh - 80px)', overflowY: 'auto' }}>
+          <form role="search" action="/search" className="mb-2">
+            <input className="input" name="q" placeholder={labels.search} aria-label={labels.search} />
+          </form>
           {nav}
           {user ? <Link className="navlink" href="/for-you">{labels.forYou}</Link> : null}
-          <Link className="navlink" href="/store">{labels.store}</Link>
           {user ? <Link className="navlink" href="/library">{labels.library}</Link> : null}
           <Link className="navlink" href="/membership">{labels.membership}</Link>
-          <Link className="navlink" href="/community">{labels.community}</Link>
-          <Link className="navlink" href="/profile">{labels.profile}</Link>
-          <Link className="navlink" href="/categories">{labels.categories}</Link>
-          <Link className="navlink" href="/news">{labels.news}</Link>
-          <form role="search" action="/search"><input className="input" name="q" placeholder={labels.search} aria-label={labels.search} /></form>
-          <div className="flex gap-2">
+          <Link className="navlink" href="/profile">{user ? (user.username ?? labels.profile) : labels.profile}</Link>
+          <Link className="navlink" href="/support">Support</Link>
+          <div className="mt-2 flex gap-2">
             <select className="input" aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
               <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
             </select>
@@ -94,11 +94,11 @@ export default function HeaderClient({ lang, user, labels }: Props) {
           </div>
           {user ? (
             <>
-              {user.role === 'admin' ? <Link className="btn small" href="/admin">{labels.admin}</Link> : null}
-              <button className="btn ghost small" onClick={signOut}>{labels.signOut}</button>
+              {user.role === 'admin' ? <Link className="btn small mt-2" href="/admin">{labels.admin}</Link> : null}
+              <button className="btn ghost small mt-2" onClick={signOut}>{labels.signOut}</button>
             </>
           ) : (
-            <Link className="btn small" href="/login">{labels.signIn}</Link>
+            <Link className="btn small mt-2" href="/login">{labels.signIn}</Link>
           )}
         </div>
       ) : null}

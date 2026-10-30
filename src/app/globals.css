@@ -12,9 +12,9 @@
   --violet: #a855f7;
   --green: #22c55e;
   --danger: #f87171;
-  /* Blueprint brand orange (logo, CTAs) */
-  --brand: #f97316;
-  --brand-2: #fb923c;
+  /* Blueprint AR-2 brand violet (logo accent, CTAs) */
+  --brand: #8b5cf6;
+  --brand-2: #a78bfa;
 }
 html[data-theme="light"] {
   --bg: #f4f6ff;
@@ -26,8 +26,8 @@ html[data-theme="light"] {
   --muted: #5a6491;
   --electric: #0284c7;
   --violet: #7c3aed;
-  --brand: #ea580c;
-  --brand-2: #f97316;
+  --brand: #7c3aed;
+  --brand-2: #8b5cf6;
   --green: #15803d;
   --danger: #b91c1c;
 }
@@ -76,4 +76,22 @@ html[lang="ar"] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
 .card-game:hover img { transform: scale(1.03); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* AR-2 phase 1 — mobile-first polish: full-width content, big touch targets,
+   breathing room around ad units, horizontal snap rails. */
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: 152px; gap: 12px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.rail > * { scroll-snap-align: start; }
+.statgrid { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 768px) { .statgrid { grid-template-columns: repeat(4, 1fr); } }
+.ad-space { margin: 16px auto; max-width: 7xl; }
+@media (max-width: 767px) {
+  .navlink { font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; padding: 8px 2px; }
+  .btn { min-height: 46px; padding: 12px 20px; font-size: 15px; }
+  .btn.small { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  .chip { min-height: 40px; padding: 8px 16px; }
+  .tiny { font-size: 12.5px; }
+  .input, textarea.input, select.input { font-size: 15px; padding: 12px 12px; }
+  .card-game img { height: 110px !important; }
+  .ad-space { margin: 20px 0; }
 }
