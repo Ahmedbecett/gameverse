@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import { site } from '@/lib/seo';
+import BrandLogo from './BrandLogo';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,15 +11,31 @@ export default async function Footer() {
   const { lang } = await prefs();
   return (
     <footer className="mt-16 border-t" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+      {/* Blueprint deck (slide 13) — join CTA band */}
+      <div className="border-b" style={{ borderColor: 'var(--line)' }}>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-8 text-center md:flex-row md:justify-between md:text-start">
+          <div className="flex items-center gap-3">
+            <BrandLogo size={44} />
+            <div>
+              <p className="text-xl font-extrabold">
+                Game<span style={{ color: 'var(--brand)' }}>Verse</span>
+              </p>
+              <p className="mut tiny mt-1">{t(lang, 'cta_thanks')}</p>
+            </div>
+          </div>
+          <div className="flex flex-col items-center gap-2 md:items-end">
+            <p className="font-bold">{t(lang, 'cta_join')}</p>
+            <a className="btn btn-brand no-underline" href={site.url} rel="noopener">
+              {site.url.replace(/^https?:\/\//, '')}
+            </a>
+          </div>
+        </div>
+      </div>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="flex items-center gap-2 text-lg font-extrabold">
-            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <rect x="2" y="8" width="28" height="17" rx="8" fill="url(#gvf)" />
-              <circle cx="11" cy="16.5" r="2.2" fill="#0b1122" /><circle cx="21.5" cy="14" r="1.7" fill="#0b1122" /><circle cx="24.5" cy="18.5" r="1.7" fill="#0b1122" />
-              <defs><linearGradient id="gvf" x1="0" y1="0" x2="32" y2="32"><stop stopColor="#38bdf8" /><stop offset="1" stopColor="#a855f7" /></linearGradient></defs>
-            </svg>
-            Game<span style={{ color: 'var(--violet)' }}>Verse</span>
+            <BrandLogo size={26} />
+            Game<span style={{ color: 'var(--brand)' }}>Verse</span>
           </p>
           <p className="mut tiny mt-2">{t(lang, 'tagline')}</p>
           <div className="mt-4 flex gap-2">

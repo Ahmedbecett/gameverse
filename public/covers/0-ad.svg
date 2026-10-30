@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#0e1630"/>
+<rect x="0" y="0" width="640" height="6" fill="#f97316"/>
+<text x="320" y="165" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="800" fill="#e8ecff" text-anchor="middle">0 A.D.</text>
+<text x="320" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="18" fill="#93a0c9" text-anchor="middle">open source · GPL-2.0</text>
+<text x="320" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#f97316" text-anchor="middle">Game<span fill="#38bdf8">Verse</span></text>
+</svg>

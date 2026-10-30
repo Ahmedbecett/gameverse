@@ -2,8 +2,8 @@ import { LANGS } from './i18n';
 
 export const site = {
   name: 'GameVerse',
-  tagline: 'Your Games. Your World.',
-  description: 'GameVerse is a global game platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, and discover new favorites.',
+  tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
+  description: 'GameVerse is a global gaming platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
   url: process.env.SITE_URL ?? 'https://gameverse.vercel.app',
   locale: 'en_US'
 };

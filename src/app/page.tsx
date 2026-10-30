@@ -60,6 +60,14 @@ export default async function Home() {
     <>
       <section className="hero-bg">
         <div className="mx-auto max-w-7xl px-4 py-10 md:py-14">
+          {/* Blueprint deck (slides 1+4) — hero header */}
+          <div className="mb-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-widest" style={{ color: 'var(--brand)' }}>
+              {t(lang, 'hero_eyebrow')}
+            </p>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl">{t(lang, 'hero_title')}</h1>
+            <p className="mut mx-auto mt-3 max-w-2xl text-sm md:text-base">{t(lang, 'hero_sub')}</p>
+          </div>
           <HeroCarousel slides={slides} browse={t(lang, 'browse_games')} />
           <p className="mut tiny mt-4" data-testid="real-stats">
             {stats?.games} games · {stats?.sessions} {t(lang, 'play_sessions')} · {stats?.downloads} downloads
@@ -122,6 +130,28 @@ export default async function Home() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Blueprint deck (slide 3) — platform features band */}
+      <section className="mx-auto max-w-7xl px-4 py-8" aria-label={t(lang, 'feat_title')}>
+        <h2 className="mb-4 text-xl font-extrabold">{t(lang, 'feat_title')}</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {(
+            [
+              ['feat_games', '🎮'],
+              ['feat_store', '🛒'],
+              ['feat_cross', '📱'],
+              ['feat_community', '👥'],
+              ['feat_ads', '📣'],
+              ['feat_langs', '🌐']
+            ] as const
+          ).map(([key, icon]) => (
+            <div key={key} className="panel flex items-start gap-3 p-4">
+              <span aria-hidden="true" className="text-2xl">{icon}</span>
+              <p className="text-sm font-semibold">{t(lang, key)}</p>
+            </div>
+          ))}
         </div>
       </section>
 
