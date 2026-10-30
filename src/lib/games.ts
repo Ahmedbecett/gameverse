@@ -22,6 +22,14 @@ const SELECT = `
 
 export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; original?: boolean; limit?: number; offset?: number };
 
+/* Defensive row normalization: legacy/inserted rows may carry json objects
+   where arrays are expected (download_assets '{}') — never crash the UI. */
+function normGame(g: GameRow): GameRow {
+  if (g && !Array.isArray(g.download_assets)) g.download_assets = [];
+  if (g && !Array.isArray(g.platforms)) g.platforms = [];
+  return g;
+}
+
 export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   const where: string[] = [`g.status = 'published'`];
   const params: unknown[] = [];
@@ -33,11 +41,12 @@ export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
   const limit = Math.min(Number(o.limit ?? 24) || 24, 48);
   const offset = Math.max(Number(o.offset ?? 0) || 0, 0);
-  return q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params);
+  return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
 }
 
 export async function getGame(slug: string): Promise<GameRow | null> {
-  return one<GameRow>(`${SELECT} WHERE g.slug = $1`, [slug]);
+  const g = await one<GameRow>(`${SELECT} WHERE g.slug = $1`, [slug]);
+  return g ? normGame(g) : null;
 }
 
 export async function relatedGames(g: GameRow, limit = 4): Promise<GameRow[]> {

@@ -33,6 +33,9 @@ html[data-theme="light"] {
 }
 
 html, body { background: var(--bg); color: var(--text); }
+/* Hard guard: nothing — including third-party ad injects — may widen the
+   document beyond the viewport (root cause of the mobile "black band"). */
+html, body { max-width: 100%; overflow-x: clip; }
 body { font-family: ui-sans-serif, system-ui, "Segoe UI", Tahoma, Arial, sans-serif; }
 html[lang="ar"] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
 
@@ -85,13 +88,22 @@ html[lang="ar"] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
 .statgrid { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 768px) { .statgrid { grid-template-columns: repeat(4, 1fr); } }
 .ad-space { margin: 16px auto; max-width: 7xl; }
+/* Ad containment (layout-level only; ad code untouched): any injected unit
+   stays inside the column and can never push the page wider or cover nav. */
+.ad-space { max-width: 100%; overflow-x: clip; position: relative; z-index: 1; }
+.ad-space ins, .ad-space iframe, .ad-space div { max-width: 100% !important; }
 @media (max-width: 767px) {
   .navlink { font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; padding: 8px 2px; }
   .btn { min-height: 46px; padding: 12px 20px; font-size: 15px; }
-  .btn.small { min-height: 40px; padding: 8px 14px; font-size: 13px; }
+  .btn.small { min-height: 44px; min-width: 44px; padding: 8px 14px; font-size: 13px; }
   .chip { min-height: 40px; padding: 8px 16px; }
   .tiny { font-size: 12.5px; }
-  .input, textarea.input, select.input { font-size: 15px; padding: 12px 12px; }
+  .input, textarea.input, select.input { font-size: 16px; padding: 12px 12px; } /* 16px prevents iOS focus-zoom */
   .card-game img { height: 110px !important; }
   .ad-space { margin: 20px 0; }
 }
+
+/* Root-cause guard (mobile black-band): cap every element at the viewport
+   width so no first-party or injected third-party box can widen the document
+   and force the browser into zoomed-out overview mode. */
+body * { max-width: 100vw; }
