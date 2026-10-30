@@ -154,6 +154,14 @@ export async function getSubscription(subscriptionId: string): Promise<any> {
   return api<any>(c, `/v1/billing/subscriptions/${subscriptionId}`);
 }
 
+export async function cancelSubscription(subscriptionId: string, reason: string): Promise<void> {
+  const c = cfg();
+  await api<any>(c, `/v1/billing/subscriptions/${subscriptionId}/cancel`, {
+    method: 'POST',
+    body: JSON.stringify({ reason: reason.slice(0, 100) || 'owner-request' })
+  });
+}
+
 /* Official server-side webhook signature verification (no local cert juggling). */
 export async function verifyWebhookSignature(headers: Headers, rawBody: string): Promise<boolean> {
   const c = cfg();

@@ -72,3 +72,38 @@ export async function expireStaleMemberships(): Promise<number> {
   for (const s of stale) await downgradeToFree(s.user_id);
   return stale.length;
 }
+
+/* Server-side truth sync: ask PayPal for the subscription and mirror its real state.
+   Called from /membership/return, webhooks and the cron — never from client input. */
+export async function syncSubscriptionFromPaypal(subscriptionId: string): Promise<'active' | 'pending' | 'canceled' | 'expired' | 'suspended' | 'past_due' | 'unknown'> {
+  const sub = await one<{ id: string; user_id: string }>(
+    `SELECT id, user_id FROM gameverse.subscriptions WHERE paypal_subscription_id = $1`, [subscriptionId]);
+  if (!sub) return 'unknown';
+  const paypal = await import('./paypal');
+  const remote = await paypal.getSubscription(subscriptionId);
+  const remoteStatus = String(remote?.status ?? '').toLowerCase();
+  const periodEnd: string | null = remote?.billing_info?.next_billing_time ?? null;
+  const periodStart: string | null = remote?.billing_info?.last_payment_time ?? null;
+  let local: 'active' | 'pending' | 'canceled' | 'expired' | 'suspended' | 'past_due';
+  if (remoteStatus === 'active') local = 'active';
+  else if (remoteStatus === 'approval_pending' || remoteStatus === 'pending') local = 'pending';
+  else if (remoteStatus === 'cancelled') local = 'canceled';
+  else if (remoteStatus === 'expired') local = 'expired';
+  else if (remoteStatus === 'suspended') local = 'suspended';
+  else local = 'past_due';
+  await exec(
+    `UPDATE gameverse.subscriptions SET status = $1, current_period_start = $2, current_period_end = $3 WHERE id = $4`,
+    [local === 'past_due' ? 'past_due' : local, periodStart, periodEnd, sub.id]);
+  if (local === 'active') await grantFromSubscription(sub.user_id, subscriptionId, periodEnd);
+  if (local === 'canceled' || local === 'expired' || local === 'suspended') {
+    if (!periodEnd || new Date(periodEnd) < new Date()) await downgradeToFree(sub.user_id);
+    else await exec(`UPDATE gameverse.memberships SET expires_at = $2 WHERE user_id = $1`, [sub.user_id, periodEnd]);
+  }
+  return local;
+}
+
+export async function activeSubscriptionFor(userId: string) {
+  return one<{ id: string; paypal_subscription_id: string | null; status: string; plan_id: number; current_period_end: string | null }>(
+    `SELECT id, paypal_subscription_id, status, plan_id, current_period_end FROM gameverse.subscriptions
+      WHERE user_id = $1 AND status IN ('pending','active') ORDER BY created_at DESC LIMIT 1`, [userId]);
+}

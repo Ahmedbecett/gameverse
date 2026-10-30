@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { currentUser } from '@/lib/auth';
-import { listPlans, membershipFor, DEFAULT_BENEFITS } from '@/lib/membership';
+import { listPlans, membershipFor, DEFAULT_BENEFITS, activeSubscriptionFor } from '@/lib/membership';
 import { formatMoney } from '@/lib/money';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { SubscribeButton, CancelSubscriptionButton } from '@/components/membership/SubscribeButtons';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Membership — GameVerse', alternates: { canonical: '/membership' } };
@@ -16,6 +17,7 @@ export default async function MembershipPage() {
   const plans = await listPlans();
   const user = await currentUser();
   const membership = user ? await membershipFor(user) : null;
+  const sub = user ? await activeSubscriptionFor(user.id) : null;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -23,11 +25,16 @@ export default async function MembershipPage() {
       <h1 className="text-2xl font-extrabold">{t(lang, 'membership_title')}</h1>
       <p className="mut mt-2">{t(lang, 'membership_sub')}</p>
       {membership ? (
-        <p className="mt-3"><span className="badge ok">{t(lang, 'current_plan')}: {t(lang, TIER_KEY[membership.tier])}</span></p>
+        <p className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="badge ok">{t(lang, 'current_plan')}: {t(lang, TIER_KEY[membership.tier])}</span>
+          {sub?.status === 'active' || sub?.status === 'pending' ? (
+            <CancelSubscriptionButton label={t(lang, 'cancel_subscription')} confirm={t(lang, 'cancel_confirm')} />
+          ) : null}
+        </p>
       ) : null}
 
       {plans.length === 0 ? (
-        <p className="mut mt-6" data-testid="plans-empty">—</p>
+        <p className="mut mt-6" data-testid="plans-empty">{t(lang, 'payments_not_configured')}</p>
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-3" data-testid="plans-grid">
           {plans.map((p) => (
@@ -37,10 +44,8 @@ export default async function MembershipPage() {
               <ul className="mut mt-3 flex flex-col gap-1" style={{ fontSize: 13 }}>
                 {(Array.isArray(p.benefits?.items) ? p.benefits.items : DEFAULT_BENEFITS[p.tier]).map((b: string) => <li key={b}>✓ {b.replace(/_/g, ' ')}</li>)}
               </ul>
-              {/* P2 wires PayPal Subscriptions here. Until a plan has a real PayPal plan id,
-                  we show an honest note instead of a dead button (owner rule: no nonfunctional controls). */}
-              {p.paypal_plan_id ? (
-                <button type="button" className="btn mt-4 w-full" disabled data-testid="subscribe-pending">{t(lang, 'checkout_continue')}</button>
+              {membership?.tier === p.tier ? null : p.paypal_plan_id ? (
+                <SubscribeButton planId={p.id} label={t(lang, 'subscribe')} notConfigured={t(lang, 'payments_not_configured')} />
               ) : (
                 <p className="mut mt-4" style={{ fontSize: 12 }} data-testid="plan-pending-note">{t(lang, 'payments_not_configured')}</p>
               )}

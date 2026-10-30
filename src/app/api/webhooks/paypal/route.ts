@@ -44,8 +44,21 @@ export async function POST(req: Request) {
         }
         break;
       }
+      case 'BILLING.SUBSCRIPTION.ACTIVATED':
+      case 'BILLING.SUBSCRIPTION.UPDATED':
+      case 'BILLING.SUBSCRIPTION.SUSPENDED':
+      case 'BILLING.SUBSCRIPTION.CANCELLED':
+      case 'BILLING.SUBSCRIPTION.EXPIRED':
+      case 'PAYMENT.SALE.COMPLETED': {
+        const subId = event.resource?.id ?? event.resource?.billing_agreement_id ?? '';
+        if (subId) {
+          const { syncSubscriptionFromPaypal } = await import('@/lib/membership');
+          await syncSubscriptionFromPaypal(subId).catch((e) => console.error('webhook subscription sync', e));
+        }
+        break;
+      }
       default:
-        break; /* subscription events are handled in P2 */
+        break;
     }
     await exec(`UPDATE gameverse.payment_events SET processed_at = now() WHERE event_id = $1`, [event.id]);
   } catch (e) {

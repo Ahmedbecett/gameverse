@@ -107,8 +107,8 @@ CREATE TABLE IF NOT EXISTS gameverse.subscriptions (
   user_id                UUID NOT NULL REFERENCES gameverse.users(id) ON DELETE CASCADE,
   plan_id                INTEGER NOT NULL REFERENCES gameverse.membership_plans(id) ON DELETE RESTRICT,
   paypal_subscription_id TEXT UNIQUE,
-  status                 TEXT NOT NULL DEFAULT 'active'
-                         CHECK (status IN ('active','past_due','suspended','canceled','expired')),
+  status                 TEXT NOT NULL DEFAULT 'pending'
+                         CHECK (status IN ('pending','active','past_due','suspended','canceled','expired')),
   current_period_start   TIMESTAMPTZ,
   current_period_end     TIMESTAMPTZ,
   cancel_at_period_end   BOOLEAN NOT NULL DEFAULT false,

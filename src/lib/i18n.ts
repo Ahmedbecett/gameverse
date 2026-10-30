@@ -350,7 +350,13 @@ const dict = {
   clear_cart: { en: 'Empty cart', ar: 'إفراغ السلة', fr: 'Vider le panier' },
   remove_line: { en: 'Remove', ar: 'إزالة', fr: 'Retirer' },
   sign_in: { en: 'Sign in', ar: 'تسجيل الدخول', fr: 'Connexion' },
-  order_status: { en: 'Status', ar: 'الحالة', fr: 'Statut' }
+  order_status: { en: 'Status', ar: 'الحالة', fr: 'Statut' },
+  subscribe: { en: 'Subscribe', ar: 'اشترك', fr: 'S’abonner' },
+  cancel_subscription: { en: 'Cancel subscription', ar: 'إلغاء الاشتراك', fr: 'Résilier l’abonnement' },
+  cancel_confirm: { en: 'Cancel your subscription? Benefits stay until the period ends.', ar: 'تلغي اشتراكك؟ تبقى المزايا حتى نهاية الفترة.', fr: 'Résilier ? Les avantages restent jusqu’à la fin de la période.' },
+  membership_active: { en: 'Your membership is active.', ar: 'عضويتك فعّالة الآن.', fr: 'Votre abonnement est actif.' },
+  membership_pending: { en: 'Waiting for PayPal confirmation — refresh in a minute.', ar: 'بانتظار تأكيد PayPal — حدّث الصفحة بعد دقيقة.', fr: 'En attente de confirmation PayPal — actualisez dans une minute.' },
+  membership_fail: { en: 'The subscription was not completed. No charge was made.', ar: 'لم يكتمل الاشتراك. لم تُخصم أي مبالغ.', fr: 'Abonnement non abouti. Aucun débit.' }
 } as const;
 
 export type DictKey = keyof typeof dict;

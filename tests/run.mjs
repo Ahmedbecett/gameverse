@@ -877,5 +877,23 @@ if (AUTHED) {
   }
 }
 
+/* ---------- G2: memberships (PayPal Subscriptions, server-validated) ---------- */
+{
+  const mem = await get('/membership');
+  ok('membership page renders', mem.status === 200 && (mem.text.includes('data-testid="plans-grid"') || mem.text.includes('data-testid="plans-empty"')));
+  const plans = await get('/api/membership');
+  ok('membership api public plans + free default', plans.status === 200 && JSON.parse(plans.text).membership.tier === 'free');
+  ok('subscribe requires auth', (await post('/api/membership/subscribe', { planId: 1 })).status === 401);
+  ok('cancel requires auth', (await post('/api/membership/cancel', {})).status === 401);
+  ok('membership cron guarded', (await get('/api/cron/memberships')).status === 401);
+  const memRet = await get('/membership/return?subscription_id=I-FAKE');
+  ok('membership return gated for anon', [302, 307].includes(memRet.status));
+  if (AUTHED) {
+    ok('subscribe bad plan rejected', (await post('/api/membership/subscribe', { planId: 999999 })).status === 400);
+    const memAr = await get('/membership', { Cookie: 'gv_lang=ar' });
+    ok('membership localized (ar)', memAr.status === 200 && memAr.text.includes('العضوية'));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
