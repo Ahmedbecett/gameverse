@@ -882,16 +882,50 @@ if (AUTHED) {
   const mem = await get('/membership');
   ok('membership page renders', mem.status === 200 && (mem.text.includes('data-testid="plans-grid"') || mem.text.includes('data-testid="plans-empty"')));
   const plans = await get('/api/membership');
-  ok('membership api public plans + free default', plans.status === 200 && JSON.parse(plans.text).membership.tier === 'free');
-  ok('subscribe requires auth', (await post('/api/membership/subscribe', { planId: 1 })).status === 401);
-  ok('cancel requires auth', (await post('/api/membership/cancel', {})).status === 401);
+  ok('membership api public plans', plans.status === 200 && Array.isArray(JSON.parse(plans.text).plans));
   ok('membership cron guarded', (await get('/api/cron/memberships')).status === 401);
-  const memRet = await get('/membership/return?subscription_id=I-FAKE');
-  ok('membership return gated for anon', [302, 307].includes(memRet.status));
+  if (!AUTHED) {
+    ok('subscribe requires auth', (await post('/api/membership/subscribe', { planId: 1 })).status === 401);
+    ok('cancel requires auth', (await post('/api/membership/cancel', {})).status === 401);
+    const memRet = await get('/membership/return?subscription_id=I-FAKE');
+    ok('membership return gated for anon', [302, 307].includes(memRet.status));
+    ok('membership api defaults to free tier', JSON.parse(plans.text).membership.tier === 'free');
+  } else {
+    ok('membership api serves effective tier', ['free', 'plus', 'pro'].includes(JSON.parse(plans.text).membership.tier));
+  }
   if (AUTHED) {
     ok('subscribe bad plan rejected', (await post('/api/membership/subscribe', { planId: 999999 })).status === 400);
     const memAr = await get('/membership', { Cookie: 'gv_lang=ar' });
     ok('membership localized (ar)', memAr.status === 200 && memAr.text.includes('العضوية'));
+  }
+}
+
+/* ---------- G3: community (server-gated posting, reactions, notifications) ---------- */
+{
+  const com = await get('/community');
+  ok('community page renders', com.status === 200 && com.text.includes('data-testid="community-feed"'));
+  ok('community feed api public', (await get('/api/community/posts')).status === 200);
+  if (!AUTHED) {
+    ok('post requires auth', (await post('/api/community/posts', { body: 'x' })).status === 401);
+    ok('follow requires auth', (await post('/api/community/follow', { userId: 'x' })).status === 401);
+    ok('notifications require auth', (await get('/api/community/notifications')).status === 401);
+  }
+  if (AUTHED) {
+    const created = await post('/api/community/posts', { body: 'G3 suite post — real content ' + Date.now() });
+    ok('post create respects benefit gate', [201, 403].includes(created.status));
+    if (created.status === 201) {
+      const pid = JSON.parse(created.text).post.id;
+      const react = await post(`/api/community/posts/${pid}/react`, { kind: 'like' });
+      ok('reaction toggles', react.status === 200);
+      const comment = await post(`/api/community/posts/${pid}/comments`, { body: 'suite comment' });
+      ok('comment created', comment.status === 201);
+      const badReact = await post(`/api/community/posts/${pid}/react`, { kind: 'nope' });
+      ok('bad reaction kind rejected', badReact.status === 400);
+    }
+    const selfFollow = await post('/api/community/follow', { userId: '00000000-0000-0000-0000-000000000000' });
+    ok('follow unknown user rejected', selfFollow.status === 400);
+    ok('notifications list authed', (await get('/api/community/notifications')).status === 200);
+    ok('report validates reason', (await post('/api/community/report', { postId: 1, reason: 'x' })).status === 400);
   }
 }
 

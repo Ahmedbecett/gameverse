@@ -356,7 +356,17 @@ const dict = {
   cancel_confirm: { en: 'Cancel your subscription? Benefits stay until the period ends.', ar: 'تلغي اشتراكك؟ تبقى المزايا حتى نهاية الفترة.', fr: 'Résilier ? Les avantages restent jusqu’à la fin de la période.' },
   membership_active: { en: 'Your membership is active.', ar: 'عضويتك فعّالة الآن.', fr: 'Votre abonnement est actif.' },
   membership_pending: { en: 'Waiting for PayPal confirmation — refresh in a minute.', ar: 'بانتظار تأكيد PayPal — حدّث الصفحة بعد دقيقة.', fr: 'En attente de confirmation PayPal — actualisez dans une minute.' },
-  membership_fail: { en: 'The subscription was not completed. No charge was made.', ar: 'لم يكتمل الاشتراك. لم تُخصم أي مبالغ.', fr: 'Abonnement non abouti. Aucun débit.' }
+  membership_fail: { en: 'The subscription was not completed. No charge was made.', ar: 'لم يكتمل الاشتراك. لم تُخصم أي مبالغ.', fr: 'Abonnement non abouti. Aucun débit.' },
+  /* G3 — community */
+  nav_community: { en: 'Community', ar: 'المجتمع', fr: 'Communauté' },
+  post_placeholder: { en: 'Share a score, a tip, a build…', ar: 'شارك نتيجة، نصيحة، بناءً…', fr: 'Partagez un score, une astuce…' },
+  post_submit: { en: 'Post', ar: 'نشر', fr: 'Publier' },
+  empty_feed: { en: 'No posts yet — be the first.', ar: 'لا منشورات بعد — كن الأول.', fr: 'Aucun message — soyez le premier.' },
+  reply: { en: 'Write a comment…', ar: 'اكتب تعليقاً…', fr: 'Écrire un commentaire…' },
+  reply_send: { en: 'Send', ar: 'إرسال', fr: 'Envoyer' },
+  notifications_title: { en: 'Notifications', ar: 'الإشعارات', fr: 'Notifications' },
+  community_feed_sub: { en: 'Real posts from real players. Reading is open; posting is a Plus/Pro benefit validated server-side.', ar: 'منشورات حقيقية من لاعبين حقيقيين. القراءة مفتوحة والنشر ميزة بلس/برو تُتحقق خادمياً.', fr: 'Messages réels de joueurs réels. Lecture ouverte ; publication = avantage Plus/Pro validé côté serveur.' },
+  posting_needs_membership: { en: 'Posting is a Plus/Pro benefit. Upgrade from the Membership page.', ar: 'النشر ميزة بلس/برو. رقِّ عضويتك من صفحة العضوية.', fr: 'Publier est un avantage Plus/Pro. Passez à la page Abonnement.' }
 } as const;
 
 export type DictKey = keyof typeof dict;

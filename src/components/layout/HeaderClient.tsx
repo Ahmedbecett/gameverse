@@ -43,6 +43,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       <Link className="navlink" href="/developers">{labels.developers}</Link>
       <Link className="navlink" href="/categories">{labels.categories}</Link>
       <Link className="navlink" href="/news">{labels.news}</Link>
+      <Link className="navlink" href="/community">{labels.community}</Link>
     </>
   );
 
@@ -80,6 +81,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
           <Link className="navlink" href="/store">{labels.store}</Link>
           {user ? <Link className="navlink" href="/library">{labels.library}</Link> : null}
           <Link className="navlink" href="/membership">{labels.membership}</Link>
+          <Link className="navlink" href="/community">{labels.community}</Link>
           <Link className="navlink" href="/profile">{labels.profile}</Link>
           <Link className="navlink" href="/categories">{labels.categories}</Link>
           <Link className="navlink" href="/news">{labels.news}</Link>

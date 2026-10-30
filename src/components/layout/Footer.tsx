@@ -48,6 +48,7 @@ export default async function Footer() {
           <Link className="navlink" href="/challenges">{t(lang, 'nav_challenges')}</Link>
           <Link className="navlink" href="/categories">{t(lang, 'categories')}</Link>
           <Link className="navlink" href="/news">{t(lang, 'nav_news')}</Link>
+          <Link className="navlink" href="/community">{t(lang, 'nav_community')}</Link>
           <Link className="navlink" href="/developers">{t(lang, 'nav_dev')}</Link>
           <Link className="navlink" href="/about">{t(lang, 'nav_about')}</Link>
         </nav>
