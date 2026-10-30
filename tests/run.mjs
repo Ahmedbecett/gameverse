@@ -851,5 +851,30 @@ if (AUTHED) {
   }
 }
 
+/* ---------- G1: global platform — premium store, checkout honesty, library ---------- */
+{
+  const store = await get('/store');
+  ok('store page renders', store.status === 200 && (store.text.includes('data-testid="store-grid"') || store.text.includes('data-testid="store-empty"')));
+  const storeAr = await get('/store', { Cookie: 'gv_lang=ar' });
+  ok('store localized rtl (ar)', storeAr.status === 200 && storeAr.text.includes('dir="rtl"') && storeAr.text.includes('المتجر المميز'));
+  const apiProducts = await get('/api/store/products');
+  ok('products api serves server prices', apiProducts.status === 200 && JSON.parse(apiProducts.text).products.every((p) => Number.isInteger(p.price_cents)));
+  const checkoutAnon = await post('/api/store/checkout', { items: [{ productId: 1, qty: 1 }] });
+  ok('checkout requires auth', checkoutAnon.status === 401);
+  const webhook = await post('/api/webhooks/paypal', { id: 'x', event_type: 'X' });
+  ok('webhook rejects unsigned/unconfigured', webhook.status === 401 || webhook.status === 503);
+  for (const p of ['/cart', '/membership', '/library', '/checkout/cancel']) ok(`G1 page ${p}`, (await get(p)).status === 200);
+  if (AUTHED) {
+    const lib = await get('/api/library');
+    ok('library api authed', lib.status === 200 && Array.isArray(JSON.parse(lib.text).items));
+    const orders = await get('/api/store/orders');
+    ok('orders api authed', orders.status === 200 && Array.isArray(JSON.parse(orders.text).orders));
+    const settleBogus = await post('/api/store/settle', { orderId: '00000000-0000-0000-0000-000000000000' });
+    ok('settle unknown order 404', settleBogus.status === 404);
+    const checkout = await post('/api/store/checkout', { items: [{ productId: 999999, qty: 1 }] });
+    ok('checkout unknown product rejected', [409, 503].includes(checkout.status));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed (${AUTHED ? 'authed' : 'anon'})`);
 process.exit(fail ? 1 : 0);
