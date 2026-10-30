@@ -9,6 +9,7 @@ import { verifyWebhookSignature, paypalConfigured } from '@/lib/paypal';
 
 export async function POST(req: Request) {
   if (!paypalConfigured()) return NextResponse.json({ error: 'payments-not-configured' }, { status: 503 });
+  if (!process.env.PAYPAL_WEBHOOK_ID) return NextResponse.json({ error: 'webhook-id-not-configured' }, { status: 503 });
   const raw = await req.text();
   let ok = false;
   try { ok = await verifyWebhookSignature(req.headers, raw); } catch (e) { console.error('webhook verify error', e); }
