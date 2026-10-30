@@ -80,6 +80,12 @@ export default async function AdminDashboard() {
       </table>
       <h2 className="mt-8 text-lg font-bold">Developer portal & partnerships</h2>
       <Link className="btn ghost small mt-4" href="/admin/analytics" data-testid="admin-analytics-link">Traffic analytics (first-party)</Link>
+      <span className="flex flex-wrap gap-2 mt-2">
+        <Link className="btn ghost small" href="/admin/store" data-testid="admin-store-link">Store</Link>
+        <Link className="btn ghost small" href="/admin/memberships" data-testid="admin-memberships-link">Memberships</Link>
+        <Link className="btn ghost small" href="/admin/community" data-testid="admin-community-link">Community moderation</Link>
+        <Link className="btn ghost small" href="/admin/news" data-testid="admin-news-link">News CMS</Link>
+      </span>
       <DigestPanel optedIn={dig?.n ?? 0} />
       <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {([

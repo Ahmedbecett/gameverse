@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/auth';
 import { q } from '@/lib/db';
 import { getStudioForUser, listStudioSubmissions, type Submission } from '@/lib/devportal';
 import DevPortal from '@/components/dev/DevPortal';
+import DevAssetsAndStats from '@/components/dev/DevAssetsAndStats';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Developer dashboard', robots: { index: false, follow: false } };
@@ -20,6 +21,7 @@ export default async function DevPage() {
     q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
   ]);
   return (
+    <>
     <DevPortal
       userEmail={user.email}
       isAdmin={user.role === 'admin'}
@@ -37,5 +39,7 @@ export default async function DevPage() {
       }))}
       categories={categories}
     />
+      <DevAssetsAndStats />
+    </>
   );
 }
