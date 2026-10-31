@@ -379,6 +379,7 @@ const dict = {
   stat_downloads: { en: 'Downloads', ar: 'عملية تحميل', fr: 'Téléchargements' },
   stat_members: { en: 'Members', ar: 'عضو مسجل', fr: 'Membres inscrits' },
   latest_news: { en: 'Latest News', ar: 'أحدث الأخبار', fr: 'Dernières actualités' },
+  screenshots_title: { en: 'Screenshots', ar: 'لقطات من اللعبة', fr: 'Captures d’écran' },
   post_placeholder: { en: 'Share a score, a tip, a build…', ar: 'شارك نتيجة، نصيحة، بناءً…', fr: 'Partagez un score, une astuce…' },
   post_submit: { en: 'Post', ar: 'نشر', fr: 'Publier' },
   empty_feed: { en: 'No posts yet — be the first.', ar: 'لا منشورات بعد — كن الأول.', fr: 'Aucun message — soyez le premier.' },

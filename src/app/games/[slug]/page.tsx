@@ -146,6 +146,27 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       ) : null}
 
       <section className="mt-10">
+        {/* Official/community screenshots (free licenses, attribution shown) */}
+        {g.screenshots?.length ? (
+          <section className="mt-8" aria-label={t(lang, 'screenshots_title')}>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-extrabold md:text-xl">🖼️ {t(lang, 'screenshots_title')}</h2>
+            </div>
+            <div className="rail" style={{ gridAutoColumns: '260px' }}>
+              {g.screenshots.map((s, i) => (
+                <figure key={s.path} className="panel" style={{ margin: 0, overflow: 'hidden' }}>
+                  <a href={s.path} target="_blank" rel="noopener" aria-label={`${g.title} screenshot ${i + 1}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.path} alt={`${g.title} screenshot ${i + 1}`} width={1024} height={768} loading="lazy"
+                      style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />
+                  </a>
+                  <figcaption className="mut p-2" style={{ fontSize: 10.5, lineHeight: 1.4 }}>{s.credit} · {s.license}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <GameTabs
           labels={[t(lang, 'tab_desc'), t(lang, 'tab_info'), t(lang, 'tab_reviews')]}
           panels={[

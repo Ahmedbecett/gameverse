@@ -9,6 +9,7 @@ export type GameRow = {
   file_size_bytes: number | null; released_at: string | null; requirements: string; instructions: string;
   status: string; link_status: string; link_checked_at: string | null; created_at: string; updated_at: string;
   play_count: string; rating_avg: string | null; rating_count: string | null;
+  screenshots: { path: string; credit: string; license: string; source: string }[];
 };
 
 const SELECT = `
@@ -27,6 +28,7 @@ export type ListOpts = { q?: string; category?: string; platform?: string; sort?
 function normGame(g: GameRow): GameRow {
   if (g && !Array.isArray(g.download_assets)) g.download_assets = [];
   if (g && !Array.isArray(g.platforms)) g.platforms = [];
+  if (g && !Array.isArray(g.screenshots)) g.screenshots = [];
   return g;
 }
 
