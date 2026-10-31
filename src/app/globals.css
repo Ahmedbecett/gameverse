@@ -135,3 +135,11 @@ body * { max-width: 100vw; }
 .swipe-fade { position: absolute; top: 0; bottom: 0; width: 26px; pointer-events: none; z-index: 1; background: linear-gradient(to right, color-mix(in srgb, var(--bg) 50%, transparent), transparent); }
 .swipe-fade.flip { background: linear-gradient(to left, color-mix(in srgb, var(--bg) 50%, transparent), transparent); }
 @media (min-width: 768px) { .swipe-fade { display: none; } }
+
+/* Ad-overlay containment (owner directive: ads must never cover content or
+   block navigation). Neutralizes pointer-hijack wrappers injected by ad
+   scripts on real devices, while keeping actual ad iframes clickable.
+   Ad code files remain untouched — pure CSS at layout level. */
+div.kvy, div.kvy > div { pointer-events: none !important; }
+div.kvy { z-index: 30 !important; position: fixed !important; }
+div.kvy iframe { pointer-events: auto !important; }
