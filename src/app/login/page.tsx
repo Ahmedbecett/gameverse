@@ -24,7 +24,7 @@ export default async function LoginPage() {
             <defs><linearGradient id="gvl2" x1="0" y1="0" x2="32" y2="32"><stop stopColor="#38bdf8" /><stop offset="1" stopColor="#a855f7" /></linearGradient></defs>
           </svg>
           <div>
-            <p className="text-xl font-extrabold">Game<span style={{ color: 'var(--violet)' }}>Verse</span></p>
+            <p className="font-extrabold" style={{ fontSize: 21, letterSpacing: '.045em', lineHeight: 1.15 }}>Game<span style={{ color: 'var(--violet)', marginInlineStart: 2 }}>Verse</span></p>
             <p className="mut tiny">{t(lang, 'tagline')}</p>
           </div>
         </div>

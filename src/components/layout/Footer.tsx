@@ -17,8 +17,8 @@ export default async function Footer() {
           <div className="flex items-center gap-3">
             <BrandLogo size={44} />
             <div>
-              <p className="text-xl font-extrabold">
-                Game<span style={{ color: 'var(--brand)' }}>Verse</span>
+              <p className="font-extrabold" style={{ fontSize: 21, letterSpacing: '.045em', lineHeight: 1.15 }}>
+                Game<span style={{ color: 'var(--brand)', marginInlineStart: 2 }}>Verse</span>
               </p>
               <p className="mut tiny mt-1">{t(lang, 'cta_thanks')}</p>
             </div>
@@ -33,9 +33,9 @@ export default async function Footer() {
       </div>
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="flex items-center gap-2 text-lg font-extrabold">
+          <p className="flex items-center font-extrabold" style={{ gap: 10, fontSize: 19, letterSpacing: '.045em', lineHeight: 1.15 }}>
             <BrandLogo size={26} />
-            Game<span style={{ color: 'var(--brand)' }}>Verse</span>
+            Game<span style={{ color: 'var(--brand)', marginInlineStart: 2 }}>Verse</span>
           </p>
           <p className="mut tiny mt-2">{t(lang, 'tagline')}</p>
           <div className="mt-4 flex gap-2">
