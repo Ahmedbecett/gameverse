@@ -1,5 +1,6 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { Lang } from '@/lib/i18n';
@@ -28,12 +29,18 @@ export default function HeaderClient({ lang, user, labels }: Props) {
     setTheme(next);
   };
 
+  /* lock body scroll while the drawer is open */
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
   const signOut = async () => {
     await fetch('/api/auth/session', { method: 'DELETE' });
     window.location.reload();
   };
 
-  const nav = (
+  const desktopNav = (
     <>
       <Link className="navlink" href="/games">{labels.games}</Link>
       <Link className="navlink" href="/games?type=play">{labels.browserGames}</Link>
@@ -48,12 +55,19 @@ export default function HeaderClient({ lang, user, labels }: Props) {
     </>
   );
 
+  /* Mobile drawer rows: 48px targets, 16px text, clear hierarchy */
+  const row = (href: string, label: string) => (
+    <Link key={href + label} className="mnav-row" href={href} onClick={() => setOpen(false)}>
+      <span>{label}</span><span aria-hidden="true" className="mut">‹</span>
+    </Link>
+  );
+
   return (
     <div className="flex flex-1 items-center justify-end gap-3">
       <form className="hidden md:block" role="search" action="/search">
         <input className="input" style={{ width: 220 }} name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} aria-label={labels.search} />
       </form>
-      <nav className="hidden md:flex items-center gap-4">{nav}</nav>
+      <nav className="hidden md:flex items-center gap-4">{desktopNav}</nav>
 
       <div className="hidden md:flex items-center gap-2">
         <select className="input" style={{ width: 64, padding: '6px 8px' }} aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
@@ -74,33 +88,59 @@ export default function HeaderClient({ lang, user, labels }: Props) {
         )}
       </div>
 
-      <button className="btn ghost small md:hidden" style={{ minWidth: 44, minHeight: 44 }} onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">☰</button>
-      {open ? (
-        <div className="panel absolute inset-x-2 top-16 z-50 p-4 flex flex-col gap-1 md:hidden" style={{ maxHeight: 'calc(100vh - 80px)', overflowY: 'auto' }}>
-          <form role="search" action="/search" className="mb-2">
-            <input className="input" name="q" placeholder={labels.search} aria-label={labels.search} />
-          </form>
-          {nav}
-          {user ? <Link className="navlink" href="/for-you">{labels.forYou}</Link> : null}
-          {user ? <Link className="navlink" href="/library">{labels.library}</Link> : null}
-          <Link className="navlink" href="/membership">{labels.membership}</Link>
-          <Link className="navlink" href="/profile">{user ? (user.username ?? labels.profile) : labels.profile}</Link>
-          <Link className="navlink" href="/support">Support</Link>
-          <div className="mt-2 flex gap-2">
-            <select className="input" aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
-              <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
-            </select>
-            <button className="btn ghost small" onClick={toggleTheme}>{theme === 'dark' ? labels.light : labels.dark}</button>
+      {/* Mobile: animated hamburger, 44x44, never overlaps the logo (flex-none both sides) */}
+      <button
+        type="button"
+        className="burger md:hidden"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-controls="mobile-drawer"
+      >
+        <span /><span /><span />
+      </button>
+
+      {open && typeof document !== 'undefined' ? createPortal(
+        <>
+          <button type="button" className="mnav-backdrop md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <div id="mobile-drawer" className="mnav-drawer md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+            <form role="search" action="/search" className="mnav-search">
+              <input className="input" name="q" placeholder={labels.search} aria-label={labels.search} />
+            </form>
+            <nav className="mnav-list" aria-label="Main">
+              {row('/', labels.home)}
+              {row('/games', labels.games)}
+              {row('/games?type=play', labels.browserGames)}
+              {row('/downloads', labels.downloads)}
+              {row('/store', labels.store)}
+              {row('/original-games', labels.originals)}
+              {row('/challenges', labels.challenges)}
+              {row('/community', labels.community)}
+              {row('/news', labels.news)}
+              {row('/developers', labels.developers)}
+              {row('/categories', labels.categories)}
+            </nav>
+            <p className="mnav-head">{labels.profile}</p>
+            <nav className="mnav-list" aria-label="Account">
+              {user ? row('/for-you', labels.forYou) : null}
+              {user ? row('/library', labels.library) : null}
+              {row('/membership', labels.membership)}
+              {row('/profile', user ? (user.username ?? labels.profile) : labels.profile)}
+              {row('/support', 'Support')}
+              {user?.role === 'admin' ? row('/admin', labels.admin) : null}
+            </nav>
+            <div className="mnav-foot">
+              <select className="input" aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
+                <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
+              </select>
+              <button className="btn ghost small" onClick={toggleTheme}>{theme === 'dark' ? labels.light : labels.dark}</button>
+              {user
+                ? <button className="btn ghost small" onClick={signOut}>{labels.signOut}</button>
+                : <Link className="btn small" href="/login" onClick={() => setOpen(false)}>{labels.signIn}</Link>}
+            </div>
           </div>
-          {user ? (
-            <>
-              {user.role === 'admin' ? <Link className="btn small mt-2" href="/admin">{labels.admin}</Link> : null}
-              <button className="btn ghost small mt-2" onClick={signOut}>{labels.signOut}</button>
-            </>
-          ) : (
-            <Link className="btn small mt-2" href="/login">{labels.signIn}</Link>
-          )}
-        </div>
+        </>,
+        document.body
       ) : null}
     </div>
   );

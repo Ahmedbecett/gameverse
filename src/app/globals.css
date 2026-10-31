@@ -107,3 +107,31 @@ html[lang="ar"] body { font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
    width so no first-party or injected third-party box can widen the document
    and force the browser into zoomed-out overview mode. */
 body * { max-width: 100vw; }
+
+/* Mobile drawer navigation — professional hamburger (AR-2 refinement round) */
+.burger { flex: none; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg-soft); display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; cursor: pointer; padding: 0; }
+.burger span { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--text); transition: transform .25s ease, opacity .2s ease; }
+.burger[aria-expanded="true"] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded="true"] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.mnav-backdrop { position: fixed; inset: 0; background: rgba(3, 6, 16, .62); backdrop-filter: blur(2px); border: 0; z-index: 39; cursor: pointer; }
+.mnav-drawer { position: fixed; inset-inline: 0; top: 69px; bottom: 0; z-index: 50; background: var(--bg); border-top: 1px solid var(--line); overflow-y: auto; padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 4px; animation: mnav-in .22s ease; }
+@keyframes mnav-in { from { transform: translateY(-12px); opacity: .4; } to { transform: none; opacity: 1; } }
+.mnav-search { margin-bottom: 10px; }
+.mnav-head { margin: 14px 4px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mnav-list { display: flex; flex-direction: column; }
+.mnav-row { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 6px; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.mnav-row:active { background: var(--panel); }
+.mnav-foot { margin-top: auto; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+/* swipe affordance for rails: edge fades + slim scrollbar */
+.rail { mask-image: linear-gradient(90deg, transparent 0, #000 20px, #000 calc(100% - 20px), transparent 100%); }
+.rail::-webkit-scrollbar { height: 4px; }
+.rail::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--violet) 60%, transparent); border-radius: 99px; }
+@media (max-width: 767px) {
+  .hero-bg > div { padding-top: 24px; padding-bottom: 24px; }
+}
+
+/* hero carousel swipe cue */
+.swipe-fade { position: absolute; top: 0; bottom: 0; width: 26px; pointer-events: none; z-index: 1; background: linear-gradient(to right, color-mix(in srgb, var(--bg) 50%, transparent), transparent); }
+.swipe-fade.flip { background: linear-gradient(to left, color-mix(in srgb, var(--bg) 50%, transparent), transparent); }
+@media (min-width: 768px) { .swipe-fade { display: none; } }
