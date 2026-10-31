@@ -13,9 +13,9 @@ export default async function Header() {
   return (
     <header className="sticky top-0 z-40 border-b" style={{ borderColor: 'var(--line)', background: 'color-mix(in srgb, var(--bg) 82%, transparent)', backdropFilter: 'blur(10px)' }}>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 no-underline" aria-label="GameVerse home">
+        <Link href="/" className="flex items-center no-underline" style={{ gap: 10 }} aria-label="GameVerse home">
           <BrandLogo size={30} />
-          <span className="text-lg font-extrabold tracking-tight">
+          <span className="font-extrabold" style={{ fontSize: 18, letterSpacing: '.02em', whiteSpace: 'nowrap', lineHeight: 1 }}>
             Game<span style={{ color: 'var(--brand)' }}>Verse</span>
           </span>
         </Link>

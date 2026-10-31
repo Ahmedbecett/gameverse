@@ -40,15 +40,15 @@ export default async function Footer() {
           <p className="mut tiny mt-2">{t(lang, 'tagline')}</p>
           <div className="mt-4 flex gap-2">
             <a className="panel flex items-center justify-center no-underline" href="https://wa.me/213784302071" rel="noopener" aria-label="WhatsApp"
-              style={{ width: 36, height: 36, borderRadius: 10 }}>
+              style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z" /><path d="M9 9.5c.4 2.6 2.9 5 5.5 5.4l1-1.4 2 .9-.4 1.6c-3.6.6-8.6-4.3-8-8l1.6-.4.9 2z" /></svg>
             </a>
             <a className="panel flex items-center justify-center no-underline" href="mailto:ahmedbecetti41@gmail.com" aria-label="Email"
-              style={{ width: 36, height: 36, borderRadius: 10 }}>
+              style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg>
             </a>
             <a className="panel flex items-center justify-center no-underline" href="https://t.me/GameVerseGames" rel="noopener" aria-label="Telegram — GameVerse | Play More"
-              style={{ width: 36, height: 36, borderRadius: 10 }}>
+              style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" fill="#229ED9" />
                 <path d="M17.3 7.3 15.9 15c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.4c-.2.2-.3.3-.6.3l.2-3 5.5-5c.2-.2 0-.3-.3-.1l-6.8 4.3-2.9-.9c-.6-.2-.6-.6.1-.9l11.4-4.4c.5-.2 1 .1.8 1.2z" fill="#fff" />
@@ -56,8 +56,8 @@ export default async function Footer() {
             </a>
           </div>
         </div>
-        <nav className="flex flex-col gap-2" aria-label={t(lang, 'quick_links')}>
-          <p className="font-bold" style={{ fontSize: 13 }}>{t(lang, 'quick_links')}</p>
+        <nav className="foot-col" aria-label={t(lang, 'quick_links')}>
+          <p className="foot-head">{t(lang, 'quick_links')}</p>
           <Link className="navlink" href="/">{t(lang, 'nav_home')}</Link>
           <Link className="navlink" href="/games?type=play">{t(lang, 'live_panel')}</Link>
           <Link className="navlink" href="/downloads">{t(lang, 'dl_panel')}</Link>
@@ -70,8 +70,8 @@ export default async function Footer() {
           <Link className="navlink" href="/developers">{t(lang, 'nav_dev')}</Link>
           <Link className="navlink" href="/about">{t(lang, 'nav_about')}</Link>
         </nav>
-        <nav className="flex flex-col gap-2" aria-label={t(lang, 'support_col')}>
-          <p className="font-bold" style={{ fontSize: 13 }}>{t(lang, 'support_col')}</p>
+        <nav className="foot-col" aria-label={t(lang, 'support_col')}>
+          <p className="foot-head">{t(lang, 'support_col')}</p>
           <Link className="navlink" href="/support">{t(lang, 'support_title')}</Link>
           <Link className="navlink" href="/support#faq">{t(lang, 'help_faq')}</Link>
           <Link className="navlink" href="/support#report">{t(lang, 'help_report')}</Link>
@@ -80,8 +80,8 @@ export default async function Footer() {
           <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
           <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram — GameVerse | Play More</a>
         </nav>
-        <nav className="flex flex-col gap-2" aria-label={t(lang, 'legal_col')}>
-          <p className="font-bold" style={{ fontSize: 13 }}>{t(lang, 'legal_col')}</p>
+        <nav className="foot-col" aria-label={t(lang, 'legal_col')}>
+          <p className="foot-head">{t(lang, 'legal_col')}</p>
           <Link className="navlink" href="/privacy">{t(lang, 'footer_privacy')}</Link>
           <Link className="navlink" href="/terms">{t(lang, 'footer_terms')}</Link>
           <Link className="navlink" href="/copyright">{t(lang, 'copyright_title')}</Link>

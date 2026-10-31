@@ -175,6 +175,30 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* Phase-2 hierarchy: featured spotlight (game of the day) right after the hero */}
+      {gotd ? (
+        <section className="mx-auto max-w-7xl px-4 pt-6" aria-label={t(lang, 'game_of_the_day')}>
+          <div className="panel glow relative overflow-hidden" data-testid="gotd-banner" data-gotd-slug={gotd.slug} style={{ minHeight: 250, borderRadius: 'var(--r-lg)' }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={gotd.cover_image} alt={`${gotd.title} cover art`} width={1280} height={720}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }} />
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 38%, color-mix(in srgb, var(--violet) 18%, transparent))' }} />
+            <div className="relative flex flex-wrap items-center gap-5 p-6 md:p-8">
+              <div className="flex-1" style={{ minWidth: 240 }}>
+                <p className="tiny font-bold uppercase" style={{ color: 'var(--electric)', letterSpacing: '.08em' }}>⭐ {t(lang, 'game_of_the_day')} — {utcToday}</p>
+                <h2 className="mt-2 text-3xl font-extrabold md:text-4xl">{gotd.title}</h2>
+                <p className="mut mt-2 text-sm" style={{ maxWidth: 520 }}>{gotd.description}</p>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <Link className="btn green" href={`/play/${gotd.slug}`}>{t(lang, 'play_now')} ←</Link>
+                  <Link className="navlink tiny" href="/game-of-the-day">{t(lang, 'past_picks')} →</Link>
+                  <span className="badge">{t(lang, 'next_pick_in')} {countdown}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {/* Blueprint deck (slide 3) — platform features band */}
       <section className="mx-auto max-w-7xl px-4 py-8" aria-label={t(lang, 'feat_title')}>
         <h2 className="mb-4 text-xl font-extrabold">{t(lang, 'feat_title')}</h2>
@@ -312,29 +336,6 @@ export default async function Home() {
       ) : null}
 
       {/* R116: deterministic daily pick + the studio's curated set */}
-      {gotd ? (
-        <section className="mx-auto max-w-7xl px-4 pb-4">
-          <div className="panel glow relative overflow-hidden" data-testid="gotd-banner" data-gotd-slug={gotd.slug} style={{ minHeight: 190 }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={gotd.cover_image} alt={`${gotd.title} cover art`} width={1280} height={720}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.5 }} />
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 88%, transparent) 34%, transparent)' }} />
-            <div className="relative flex flex-wrap items-center gap-5 p-6">
-              <div className="flex-1" style={{ minWidth: 240 }}>
-                <p className="tiny" style={{ color: 'var(--electric)' }}>⭐ {t(lang, 'game_of_the_day')} — {utcToday}</p>
-                <h2 className="mt-1 text-2xl font-extrabold">{gotd.title}</h2>
-                <p className="mut tiny mt-2" style={{ maxWidth: 480 }}>{gotd.description}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <Link className="btn green" href={`/play/${gotd.slug}`}>{t(lang, 'play_now')} ←</Link>
-                  <Link className="navlink tiny" href="/game-of-the-day">{t(lang, 'past_picks')} →</Link>
-                  <span className="badge">{t(lang, 'next_pick_in')} {countdown}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
       {picks.length ? (
         <section className="mx-auto max-w-7xl px-4 py-6" data-testid="editors-picks">
           <div className="flex flex-wrap items-center justify-between gap-2">

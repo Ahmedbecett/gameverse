@@ -58,7 +58,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
   /* Mobile drawer rows: 48px targets, 16px text, clear hierarchy */
   const row = (href: string, label: string) => (
     <Link key={href + label} className="mnav-row" href={href} onClick={() => setOpen(false)}>
-      <span>{label}</span><span aria-hidden="true" className="mut">‹</span>
+      <span>{label}</span><span aria-hidden="true" className="mut flip-rtl">‹</span>
     </Link>
   );
 
