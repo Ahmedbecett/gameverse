@@ -11,7 +11,7 @@ export default async function Header() {
   const { lang } = await prefs();
   const user = await currentUser();
   return (
-    <header className="sticky top-0 z-40 border-b" style={{ borderColor: 'var(--line)', background: 'color-mix(in srgb, var(--bg) 82%, transparent)', backdropFilter: 'blur(10px)' }}>
+    <header className="site-header sticky top-0 z-40 border-b" style={{ borderColor: 'color-mix(in srgb, var(--electric) 28%, var(--line))' }}>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
         <Link href="/" className="flex items-center no-underline" style={{ gap: 12 }} aria-label="GameVerse home">
           <BrandLogo size={30} />

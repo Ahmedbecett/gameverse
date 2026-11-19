@@ -4,6 +4,7 @@ import { listGames } from '@/lib/games';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { gameCover } from '@/lib/cover';
 import GameActions from '@/components/games/GameActions';
 
 export const dynamic = 'force-dynamic';
@@ -47,7 +48,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
             <article key={g.id} className="panel card-game">
               <Link href={`/games/${g.slug}`} aria-label={g.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.cover_image} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
+                <img src={gameCover(g)} alt={`${g.title} cover art`} width={640} height={360} data-original-cover={g.cover_image} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex items-center justify-between gap-2">

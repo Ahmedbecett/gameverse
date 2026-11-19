@@ -4,6 +4,7 @@ import { listCategories, listGames, storeCounts, type GameRow } from '@/lib/game
 import { prefs } from '@/lib/prefs';
 import { t, type Lang } from '@/lib/i18n';
 import { localizedAlternates, site } from '@/lib/seo';
+import { gameCover } from '@/lib/cover';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import GameCard from '@/components/games/GameCard';
 
@@ -91,7 +92,7 @@ export default async function GameStorePage({ searchParams }: { searchParams: Pr
             <h1 id="store-title" className="mt-4 text-3xl font-extrabold leading-tight md:text-5xl store-title-glow">
               {t(lang, 'game_store_title')}
             </h1>
-            <p className="mut mt-4 max-w-xl" style={{ fontSize: 16, lineHeight: 1.8 }}>{t(lang, 'game_store_sub')}</p>
+            <p className="mut store-sub mt-4">{t(lang, 'game_store_sub')}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link className="btn btn-brand" href="#shelf">{t(lang, 'game_store_explore')}</Link>
               <Link className="btn ghost" href="/games?type=play">{t(lang, 'game_store_live_cta')}</Link>
@@ -109,11 +110,11 @@ export default async function GameStorePage({ searchParams }: { searchParams: Pr
         {featured && tab === 'all' && !q && !category ? (
           <section className="store-featured mt-8" data-testid="game-store-featured">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={featured.cover_image} alt="" aria-hidden="true" className="store-featured-art" loading="lazy" />
+            <img src={gameCover(featured)} alt="" aria-hidden="true" className="store-featured-art" data-original-cover={featured.cover_image} loading="lazy" />
             <div className="store-featured-body">
               <span className="store-eyebrow">{t(lang, 'game_store_featured')}</span>
               <h2 className="mt-2 text-2xl font-extrabold">{featured.title}</h2>
-              <p className="mut mt-2" style={{ fontSize: 14, lineHeight: 1.7 }}>{featured.description}</p>
+              <p className="mut store-desc mt-2">{featured.description}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <span className="badge ok">★ {Number(featured.play_count ?? 0).toLocaleString('en-US')} {t(lang, 'play_sessions')}</span>
                 {featured.category_name ? <span className="badge">{featured.category_name}</span> : null}
@@ -129,8 +130,8 @@ export default async function GameStorePage({ searchParams }: { searchParams: Pr
         <section id="shelf" className="mt-10 scroll-mt-20" aria-label={t(lang, 'nav_game_store')}>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="text-xl font-extrabold">{t(lang, 'nav_game_store')}</h2>
-              <p className="mut mt-1" style={{ fontSize: 13 }}>{rows.length} {t(lang, 'results_count')} · {t(lang, 'game_store_count')}</p>
+              <h2 className="store-section-title font-extrabold">{t(lang, 'nav_game_store')}</h2>
+              <p className="mut store-desc mt-1">{rows.length} {t(lang, 'results_count')} · {t(lang, 'game_store_count')}</p>
             </div>
             <form role="search" action="/game-store" method="get" className="flex flex-wrap gap-2">
               {tab !== 'all' ? <input type="hidden" name="tab" value={tab} /> : null}
@@ -179,7 +180,7 @@ export default async function GameStorePage({ searchParams }: { searchParams: Pr
         <section className="panel store-premium mt-12 flex flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-lg font-extrabold">{t(lang, 'game_store_premium_title')}</h2>
-            <p className="mut mt-1" style={{ fontSize: 14 }}>{t(lang, 'game_store_premium_sub')}</p>
+            <p className="mut store-desc mt-1">{t(lang, 'game_store_premium_sub')}</p>
           </div>
           <Link className="btn ghost small" href="/store">{t(lang, 'game_store_premium_link')}</Link>
         </section>

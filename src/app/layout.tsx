@@ -90,6 +90,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
+        {/* One lightweight, animated cosmic layer for every route. Three tiny WebP
+            variants keep first paint fast; decorative only, never in the a11y tree. */}
+        <link rel="preload" as="image" href="/marketing/game-store-hero-800.webp" media="(max-width: 640px)" />
+        <link rel="preload" as="image" href="/marketing/game-store-hero-1400.webp" media="(min-width: 641px)" />
+        <div className="site-cosmos" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/marketing/game-store-hero-800.webp" />
+            <source media="(max-width: 1400px)" srcSet="/marketing/game-store-hero-1400.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marketing/game-store-hero-1672.webp" alt="" decoding="async" fetchPriority="high" />
+          </picture>
+          <span className="cosmos-orb cosmos-orb-a" />
+          <span className="cosmos-orb cosmos-orb-b" />
+          <span className="cosmos-scan" />
+        </div>
+        <div className="site-shell">
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'${cstate}',analytics_storage:'${cstate}',ad_user_data:'${cstate}',ad_personalization:'${cstate}',wait_for_update:400});`
@@ -131,6 +147,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PageBeacon />
         {/* R118 — offline layer: caches the shell + visited pages so original games keep working without a network. */}
         <SwRegister />
+        </div>
       </body>
     </html>
   );
