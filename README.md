@@ -33,7 +33,8 @@ Required Vercel envs: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `BR
 `ADMIN_RATE_LIMIT_PER_HOUR`. Names only live in `.env.example`.
 
 ## Official domain
-The production origin is `https://gameverse-henna.vercel.app` (free Vercel domain, HTTPS).
+The production origin is `https://gamevers.is-pro.dev` (custom domain on Vercel, HTTPS).
+The former Vercel origin `https://gameverse-henna.vercel.app` answers with a 308 redirect to it.
 `NEXT_PUBLIC_SITE_URL` is the single source of truth for canonical URLs, sitemap,
 robots.txt, Open Graph, JSON-LD, share links and PayPal return URLs. To move to a
 paid domain later, add it in Vercel and change only this env value — no code change,

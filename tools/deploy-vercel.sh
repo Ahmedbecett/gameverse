@@ -16,4 +16,4 @@ echo "▶ deploying prebuilt output"
 npx vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
 
 echo "▶ smoke test"
-node tools/smoke.mjs https://gameverse-henna.vercel.app
+node tools/smoke.mjs https://gamevers.is-pro.dev

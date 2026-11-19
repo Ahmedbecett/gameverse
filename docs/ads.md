@@ -67,7 +67,7 @@ variable unset the loader is never emitted, which is the safest state.
 ## Verifying a deployment
 
 ```bash
-node tools/smoke.mjs https://gameverse-henna.vercel.app
+node tools/smoke.mjs https://gamevers.is-pro.dev
 ```
 Checks: cover art 200 (the 2026-10-29 regression), favicon, manifest, sitemap,
 robots, ads.txt state, security headers, no removed ad host, no ad on `/play`.

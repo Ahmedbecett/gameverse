@@ -1,5 +1,5 @@
 /* GameVerse smoke test — run against any deployment URL.
-   usage: node tools/smoke.mjs https://gameverse-henna.vercel.app */
+   usage: node tools/smoke.mjs https://gamevers.is-pro.dev */
 const BASE = (process.argv[2] || process.env.SMOKE_URL || '').replace(/\/$/, '');
 if (!BASE) {
   console.error('usage: node tools/smoke.mjs <base-url>');

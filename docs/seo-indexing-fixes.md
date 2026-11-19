@@ -1,6 +1,7 @@
 # Search Console indexing fixes — 2026-11-19
 
-Signals from Google Search Console (`Page indexing`, property `gameverse-henna.vercel.app`):
+Signals from Google Search Console (`Page indexing`, old property `gameverse-henna.vercel.app`;
+the new canonical property is `gamevers.is-pro.dev`):
 17 × *Alternate page with proper canonical tag*, 1 × *Soft 404*,
 18 × *Crawled — currently not indexed*, 2 × *Excluded by noindex tag*,
 56 × *Discovered — currently not indexed*.
@@ -32,10 +33,11 @@ Signals from Google Search Console (`Page indexing`, property `gameverse-henna.v
    used instead.
 
 ## Official origin (2026-11-19)
-Production is pinned to the verified Vercel domain `https://gameverse-henna.vercel.app`.
-The unverified free subdomain from InfinityFree was removed from the Vercel
-project; no code or data depends on it. `NEXT_PUBLIC_SITE_URL` is the single switch
-for every absolute URL. A paid domain later only changes that env value.
+Production is pinned to `https://gamevers.is-pro.dev`. The former Vercel origin
+`https://gameverse-henna.vercel.app` is kept only as a 308 redirect to the new
+canonical host; the old InfinityFree subdomain was removed entirely.
+`NEXT_PUBLIC_SITE_URL` is the single switch for every absolute URL. A future
+domain only changes that env value.
 
 ## Owner steps after deploy
 

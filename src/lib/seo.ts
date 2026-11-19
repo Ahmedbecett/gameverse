@@ -5,7 +5,7 @@ import { prefs } from './prefs';
 /* Official origin. NEXT_PUBLIC_SITE_URL is the single switch for canonical,
    sitemap, robots, OG, JSON-LD, share links and PayPal return URLs. A paid
    domain later only changes this value — no code rebuild or DB migration. */
-export const OFFICIAL_SITE_URL = 'https://gameverse-henna.vercel.app';
+export const OFFICIAL_SITE_URL = 'https://gamevers.is-pro.dev';
 
 export const site = {
   name: 'GameVerse',
