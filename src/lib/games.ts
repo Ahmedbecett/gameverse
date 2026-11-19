@@ -89,3 +89,16 @@ export async function homeStats() {
             (SELECT count(*) FROM gameverse.users)::text AS users`
   );
 }
+
+/* Store counters come from the same published rows the shelf renders — no
+   hardcoded catalogue numbers and no mock entries. */
+export async function storeCounts() {
+  return one<{ games: string; playable: string; downloadable: string; android: string; pc: string }>(
+    `SELECT count(*)::text AS games,
+            count(*) FILTER (WHERE game_type <> 'download')::text AS playable,
+            count(*) FILTER (WHERE game_type <> 'play')::text AS downloadable,
+            count(*) FILTER (WHERE 'Android' = ANY(platforms))::text AS android,
+            count(*) FILTER (WHERE platforms && ARRAY['Windows','macOS','Linux'])::text AS pc
+       FROM gameverse.games WHERE status = 'published'`
+  );
+}

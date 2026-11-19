@@ -858,6 +858,21 @@ if (AUTHED) {
   }
 }
 
+/* ---------- Game Store: real games, live + downloads, glowing shelf ---------- */
+{
+  const shelf = await get('/game-store');
+  ok('game store 200 with real shelf', shelf.status === 200 && shelf.text.includes('data-testid="game-store-grid"') && shelf.text.includes('data-testid="game-store-featured"'));
+  ok('game store has playable + download real games', shelf.text.includes('/play/') && shelf.text.includes('/games/mindustry'));
+  ok('game store hero art served', ((await get('/marketing/game-store-hero.png')).headers.get('content-type') ?? '').includes('image/'));
+  ok('game store tabs include android and pc', shelf.text.includes('data-testid="game-store-tabs"') && shelf.text.includes('Android') && shelf.text.includes('PC'));
+  const android = await get('/game-store?tab=android');
+  ok('game store android filter real', android.status === 200 && android.text.includes('Android'));
+  const online = await get('/game-store?tab=online');
+  ok('game store online filter real', online.status === 200 && online.text.includes('Shadow Dash'));
+  ok('game store category filter', (await get('/game-store?category=racing')).text.includes('SuperTuxKart'));
+  ok('game store canonical', shelf.text.includes('rel="canonical"'));
+}
+
 /* ---------- G1: global platform — premium store, checkout honesty, library ---------- */
 {
   const store = await get('/store');
@@ -972,7 +987,7 @@ if (AUTHED) {
   ok('article canonical set', art.text.includes('rel="canonical"') && art.text.includes('/news/article-1'));
   const sm = await get('/sitemap.xml');
   ok('sitemap includes news articles', sm.text.includes('/news/article-1'));
-  ok('sitemap includes store/membership/community', sm.text.includes('/store') && sm.text.includes('/membership') && sm.text.includes('/community'));
+  ok('sitemap includes game-store/store/membership/community', sm.text.includes('/game-store') && sm.text.includes('/store') && sm.text.includes('/membership') && sm.text.includes('/community'));
   const newsList = await get('/news');
   ok('news list links to articles', newsList.text.includes('data-testid="news-link-1"'));
   const missArt = await get('/news/does-not-exist-xyz');

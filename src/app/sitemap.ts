@@ -14,6 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const statics: MetadataRoute.Sitemap = [
     { url: `${site.url}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${site.url}/games`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${site.url}/game-store`, changeFrequency: 'daily', priority: 0.9 },
     { url: `${site.url}/downloads`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${site.url}/original-games`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${site.url}/categories`, changeFrequency: 'weekly', priority: 0.7 },

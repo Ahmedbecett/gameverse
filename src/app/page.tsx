@@ -72,6 +72,9 @@ export default async function Home() {
             </p>
             <h1 className="mt-2 text-3xl font-extrabold tracking-tight md:text-5xl">{t(lang, 'hero_title')}</h1>
             <p className="mut mx-auto mt-3 max-w-2xl text-sm md:text-base">{t(lang, 'hero_sub')}</p>
+            <div className="mt-5 flex justify-center">
+              <Link href="/game-store" className="btn btn-brand" data-testid="home-game-store-cta">{t(lang, 'nav_game_store')} ✦</Link>
+            </div>
           </div>
           <HeroCarousel slides={slides} browse={t(lang, 'browse_games')} />
           {/* AR-2 deck p1 — real stats as four cards (verified DB counters only) */}
