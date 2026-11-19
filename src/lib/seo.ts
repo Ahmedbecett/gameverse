@@ -1,17 +1,17 @@
 import type { Metadata } from 'next';
 import { LANGS, type Lang } from './i18n';
 import { prefs } from './prefs';
+import { canonicalOrigin, FALLBACK_ORIGIN } from './origin';
 
-/* Official origin. NEXT_PUBLIC_SITE_URL is the single switch for canonical,
-   sitemap, robots, OG, JSON-LD, share links and PayPal return URLs. A paid
-   domain later only changes this value — no code rebuild or DB migration. */
-export const OFFICIAL_SITE_URL = 'https://gamevers.is-pro.dev';
+/* Official origin is env-driven while the custom domain awaits DNS ownership
+   verification. It stays on the verified Vercel origin until that switch. */
+export const OFFICIAL_SITE_URL = FALLBACK_ORIGIN;
 
 export const site = {
   name: 'GameVerse',
   tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
   description: 'GameVerse is a global gaming platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? OFFICIAL_SITE_URL).replace(/\/$/, ''),
+  url: canonicalOrigin(),
   locale: 'en_US'
 };
 
@@ -46,7 +46,7 @@ export async function localizedAlternates(path: string): Promise<Metadata['alter
 export function publicOrigin(req?: { url: string }): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
   if (configured) return configured;
-  return req ? new URL(req.url).origin : site.url;
+  return req ? new URL(req.url).origin : canonicalOrigin();
 }
 
 export function websiteJsonLd() {

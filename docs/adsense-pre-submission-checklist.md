@@ -1,6 +1,6 @@
 # GameVerse — AdSense pre-submission checklist (real checks only)
 
-Status snapshot 2026-10-20 (production: https://gamevers.is-pro.dev):
+Status snapshot 2026-10-20 (production: https://gameverse-henna.vercel.app):
 
 - [x] Original content of real value: 4 original playable HTML5 games (own engines, own art)
       + 4 open-source titles with licensing notes and official-source links.
@@ -13,5 +13,5 @@ Status snapshot 2026-10-20 (production: https://gamevers.is-pro.dev):
 - [x] ads.txt served at /ads.txt with the owner's real publisher line (env-gated).
 - [x] Ownership snippet (adsbygoogle.js?client=ca-pub-6858364141205978) in every page head.
 - [x] robots.txt + sitemap.xml live; admin/api/profile excluded from indexing.
-- [ ] OWNER: add https://gamevers.is-pro.dev in AdSense → Sites (verification file already deployed at /google16fac1570d0d10bd.html).
+- [ ] OWNER: add https://gameverse-henna.vercel.app in AdSense → Sites (verification file already deployed at /google16fac1570d0d10bd.html).
 - [ ] OWNER: after status flips to Ready, create In-article + Display units and paste ids into GV_AD_SLOTS (JSON), then redeploy.

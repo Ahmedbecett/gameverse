@@ -33,12 +33,17 @@ Required Vercel envs: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `BR
 `ADMIN_RATE_LIMIT_PER_HOUR`. Names only live in `.env.example`.
 
 ## Official domain
-The production origin is `https://gamevers.is-pro.dev` (custom domain on Vercel, HTTPS).
-The former Vercel origin `https://gameverse-henna.vercel.app` answers with a 308 redirect to it.
+The live production origin is `https://gameverse-henna.vercel.app` (verified Vercel domain, HTTPS).
+The custom domain `https://gamevers.is-pro.dev` is already attached to the Vercel
+project with its CNAME in place, but Vercel still requires a root-domain TXT record
+that only the owner of `is-pro.dev` can add. Until Vercel reports it `verified`,
+the site continues to serve normally on the Vercel origin and no 308 redirect is active.
+
 `NEXT_PUBLIC_SITE_URL` is the single source of truth for canonical URLs, sitemap,
-robots.txt, Open Graph, JSON-LD, share links and PayPal return URLs. To move to a
-paid domain later, add it in Vercel and change only this env value — no code change,
-no database migration, no data loss.
+robots.txt, Open Graph, JSON-LD, share links and PayPal return URLs. Once the
+custom domain is verified, changing only that env value to
+`https://gamevers.is-pro.dev` makes it primary and automatically arms the 308
+redirect from the old host. No code rebuild, database migration or data loss.
 
 ## Content rules enforced by design
 - Downloadable games link official release pages/artifacts; link health is verified by real

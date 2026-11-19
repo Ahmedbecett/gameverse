@@ -21,12 +21,12 @@
 <div class="box">
   <h1>No connection</h1>
   <p>GameVerse streams every game live from the cloud — check your internet connection and we will bring the arcade back instantly.</p>
-  <button onclick="location.href='https://gamevers.is-pro.dev'">Retry</button>
+  <button onclick="location.href='https://gameverse-henna.vercel.app'">Retry</button>
   <p style="margin-top:26px"><span class="dot"></span><span class="dot"></span><span class="dot"></span></p>
 </div>
 <script>
   // auto-retry every 6s so the app heals itself when connectivity returns
-  setInterval(function(){ fetch('https://gamevers.is-pro.dev', {mode:'no-cors'}).then(function(){ location.href='https://gamevers.is-pro.dev'; }).catch(function(){}); }, 6000);
+  setInterval(function(){ fetch('https://gameverse-henna.vercel.app', {mode:'no-cors'}).then(function(){ location.href='https://gameverse-henna.vercel.app'; }).catch(function(){}); }, 6000);
 </script>
 </body>
 </html>

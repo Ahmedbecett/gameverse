@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { isLang } from '@/lib/i18n';
 import { pagePartnersFor } from '@/lib/adPartners';
+import { canonicalHost, legacyHost } from '@/lib/origin';
 import type { NextRequest } from 'next/server';
 
 /*
@@ -28,18 +29,13 @@ const STRICT_CSP =
 const RELAXED_CSP =
   "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; media-src 'self' https:; upgrade-insecure-requests";
 
-/* The old Vercel origin stays reachable only as a permanent redirect. This
-   keeps every path/query intact and avoids duplicate content while the custom
-   domain is the canonical origin for links, sitemap, canonical tags and APIs. */
-const CANONICAL_HOST = 'gamevers.is-pro.dev';
-const LEGACY_HOSTS = new Set(['gameverse-henna.vercel.app']);
-
+/* The 308 redirect is armed only after the custom domain is verified and set
+   as the env-driven canonical origin. Until then the old host serves normally. */
 export function middleware(req: NextRequest) {
-  const host = (req.headers.get('host') ?? '').split(':')[0].toLowerCase();
-  if (LEGACY_HOSTS.has(host)) {
+  if (legacyHost(req.headers.get('host'))) {
     const target = new URL(req.url);
     target.protocol = 'https:';
-    target.host = CANONICAL_HOST;
+    target.host = canonicalHost();
     return NextResponse.redirect(target, 308);
   }
 

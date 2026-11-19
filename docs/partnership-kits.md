@@ -11,7 +11,7 @@ takes minutes. Pitch texts are final; asset checklist at the bottom.
 - Pitch (paste in submission notes):
   "GameVerse Studio submits four original HTML5 titles (Memory Grid, NumFuse, Pixel Trail,
   Neon Lane). Own canvas engines, mobile+desktop controls, no third-party assets.
-  Platform page: https://gamevers.is-pro.dev — contact ahmedbecetti41@gmail.com."
+  Platform page: https://gameverse-henna.vercel.app — contact ahmedbecetti41@gmail.com."
 
 ## 2) Poki (free, no fee) — application email sent 2026-10-21 to hello@poki.com
 - Apply/submit: https://developers.poki.com/guide/share (owner account).
@@ -39,5 +39,5 @@ takes minutes. Pitch texts are final; asset checklist at the bottom.
 - Cover 1280×720: public/covers/<slug>.png (originals) ✅
 - Short description (EN/AR/FR): games table ✅
 - Controls text: games.instructions ✅
-- Playable URL for review: https://gamevers.is-pro.dev/play/<slug> ✅
+- Playable URL for review: https://gameverse-henna.vercel.app/play/<slug> ✅
 - Gameplay recording: produce 30–60 s screen capture per game before submission (owner or agent).

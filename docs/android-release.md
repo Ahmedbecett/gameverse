@@ -2,7 +2,7 @@
 
 ## Architecture (why the app updates itself)
 `android-app/` is a thin **native WebView shell** (`app.gameverse.mobile`, Java, zero
-third-party libraries). It loads the live site `https://gamevers.is-pro.dev`
+third-party libraries). It loads the live site `https://gameverse-henna.vercel.app`
 (`BuildConfig.SITE_URL`). Consequences:
 
 - **Every website deploy is instantly live inside the app** — games, content, i18n,
@@ -39,7 +39,7 @@ Signing SHA-256 (v2.7.0/2700): `ed72c677433deb2e34924b3fd5b2a76f1efbe2bdd544eb71
 ## Publishing paths
 1. **Google Play (recommended, owner action):** needs a Play Console developer account
    (one-time USD 25 fee — owner's decision & registration). Upload the **AAB**, point
-   the privacy-policy field at `https://gamevers.is-pro.dev/privacy`,
+   the privacy-policy field at `https://gameverse-henna.vercel.app/privacy`,
    content rating: games are non-violent arcade (answer questionnaire honestly),
    target API 34 satisfies current Play requirements.
    *Honest risk note:* Play reviews WebView-based apps for "minimum functionality";
@@ -59,7 +59,7 @@ signing SHA-256 fingerprint above.
 
 ## Direct download link (free distribution)
 The signed APK is also served from the site itself:
-`https://gamevers.is-pro.dev/dl/gameverse-2.7.0.apk`
+`https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk`
 On every shell rebuild: copy the new APK to `public/dl/gameverse-<version>.apk`,
 update the test in `tests/run.mjs` (R111b block) and this doc, then deploy.
 Share this link freely — it needs no account and installs straight to the phone.
