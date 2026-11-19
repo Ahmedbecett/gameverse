@@ -49,7 +49,7 @@ function ContinueCard({ game, lang }: { game: ContinueGame; lang: Lang }) {
     <article className="panel card-game overflow-hidden" data-testid="continue-card">
       <Link href={`/play/${game.slug}`} aria-label={`${t(lang, 'continue_playing')}: ${game.title}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={originalCover(game)} alt={`${game.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 132, objectFit: 'cover', display: 'block' }} />
+        <img src={originalCover(game.cover_image)} alt={`${game.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 132, objectFit: 'cover', display: 'block' }} />
       </Link>
       <div className="flex flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">

@@ -72,7 +72,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               {rows.map((g) => (
                 <li key={g.id} className="panel flex flex-wrap items-center gap-4 p-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={originalCover(g)} alt={`${g.title} cover art`} width={160} height={90} loading="lazy" style={{ width: 96, height: 54, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--line)' }} />
+                  <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={160} height={90} loading="lazy" style={{ width: 96, height: 54, objectFit: 'cover', borderRadius: 10, border: '1px solid var(--line)' }} />
                   <div className="min-w-0 flex-1">
                     <Link href={`/games/${g.slug}`} className="no-underline" style={{ color: 'var(--text)' }}><strong style={{ fontSize: 15 }}>{g.title}</strong></Link>
                     <div className="mt-1 flex flex-wrap gap-1">

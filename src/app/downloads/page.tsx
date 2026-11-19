@@ -48,7 +48,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
             <article key={g.id} className="panel card-game">
               <Link href={`/games/${g.slug}`} aria-label={g.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={originalCover(g)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
+                <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex items-center justify-between gap-2">

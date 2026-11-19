@@ -61,7 +61,7 @@ ok('home community banner', home.text.includes('data-testid="community-banner"')
 ok('home hero carousel (mockup)', home.text.includes('data-testid="hero-carousel"'));
 ok('home three library rows', home.text.includes('(Play Online)') && home.text.includes('(Download)') && home.text.includes('(Original Games)'));
 ok('footer four columns', home.text.includes('Quick links') && home.text.includes('Legal'));
-ok('game cards carry real art', home.text.includes('/covers/memory-grid.png') && home.text.includes('/covers/mindustry.jpg'));
+ok('game cards carry real art', home.text.includes('/covers/memory-grid.webp?v=gv3') && home.text.includes('/covers/mindustry.jpg?v=gv3'));
 ok('global animated cosmos backdrop on every route', home.text.includes('site-cosmos') && home.text.includes('game-store-hero-800.webp') && home.text.includes('cosmos-orb-a'));
 ok('original catalogue covers restored (no generated art)', home.text.includes('/covers/memory-grid.png?v=gv3') && !home.text.includes('data:image/svg+xml;charset=utf-8'));
 ok('real adsense unit wired (owner slot)', home.text.includes('adsbygoogle') && home.text.includes('6130970010') && home.text.includes('ca-pub-6858364141205978'));
@@ -71,7 +71,8 @@ const games = await get('/games');
 ok('library 200', games.status === 200);
 ok('search finds Mindustry', (await get('/games?q=mindustry')).text.includes('Mindustry'));
 ok('empty search state', (await get('/games?q=zzzqqxx')).text.includes('data-testid="empty-results"'));
-ok('original cover art served', ((await get('/covers/memory-grid.png')).headers.get('content-type') ?? '').includes('image/'));
+ok('original cover art served', ((await get('/covers/memory-grid.webp')).headers.get('content-type') ?? '').includes('image/'));
+ok('previously missing original covers now deployed', (await get('/covers/veloren-gameplay-v1.jpg')).status === 200 && (await get('/covers/neon-lane.webp')).status === 200 && (await get('/covers/dungeon-crawl-stone-soup.jpg')).status === 200);
 const sidebar = await get('/games?type=play');
 ok('library sidebar layout', sidebar.status === 200 && sidebar.text.includes('data-testid="games-sidebar"'));
 ok('library live/download split', sidebar.text.includes('Live Play Games') || sidebar.text.includes('الألعاب المباشرة'));
