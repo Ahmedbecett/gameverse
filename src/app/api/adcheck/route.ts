@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { partnerById } from '@/lib/adPartners';
+import { site } from '@/lib/seo';
 
 /*
  * R137 — /api/adcheck?p=<partner>: server-side probe of a partner's tag.
@@ -34,7 +35,7 @@ export async function GET(req: NextRequest) {
       redirect: 'follow',
       headers: {
         'User-Agent': MOBILE_UA,
-        Referer: 'https://gameverse-henna.vercel.app/',
+        Referer: `${site.url}/`,
         Accept: '*/*'
       }
     });

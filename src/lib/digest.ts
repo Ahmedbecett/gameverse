@@ -1,5 +1,6 @@
 import { q, one, exec } from '@/lib/db';
 import { sendMail } from '@/lib/mail';
+import { site } from '@/lib/seo';
 
 /* Weekly digest built ONLY from the recipient's real rows (sessions, best scores,
    badges). Opt-in only; every attempt is logged in digest_sends. No marketing lists,
@@ -26,7 +27,7 @@ export async function buildDigest(userId: string): Promise<{ subject: string; te
     `Hello ${user.username ?? 'player'},`,
     '',
     `Your GameVerse week (last 7 days):`,
-    totalPlays ? `- ${totalPlays} play session(s) across ${sessions.length} game(s).` : '- No play sessions this week — your games are waiting at https://gameverse-henna.vercel.app/games',
+    totalPlays ? `- ${totalPlays} play session(s) across ${sessions.length} game(s).` : `- No play sessions this week — your games are waiting at ${site.url}/games`,
     ...sessions.map((s) => `  · ${s.title}: ${s.plays} play(s), best score ${s.best ?? 0}`),
     badges.length ? `- New badge(s): ${badges.map((b) => `${b.icon} ${b.name}`).join(', ')}` : '- No new badges this week.',
     '',

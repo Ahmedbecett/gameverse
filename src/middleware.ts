@@ -17,8 +17,9 @@ import type { NextRequest } from 'next/server';
  *
  * Server-side gate: anonymous visitors get a clean 307 to the sign-in gate on
  * /admin and /dev. Admin pages still re-verify the session AND the admin role
- * server-side. R101-A2: ?lang=xx sets the locale cookie so hreflang URLs
- * render that locale.
+ * server-side. R101-A2: ?lang=xx sets the locale cookie and is forwarded as
+ * x-gv-lang so metadata (self-referencing canonical + hreflang) matches the
+ * rendered locale on the FIRST request, before the browser returns the cookie.
  */
 
 const STRICT_CSP =
@@ -33,6 +34,11 @@ export function middleware(req: NextRequest) {
      banner per-route) via a request header — the documented middleware pattern. */
   const fwd = new Headers(req.headers);
   fwd.set('x-gv-path', path);
+  /* Never trust a client-supplied locale header: resolve it from ?lang first,
+     then from the signed-in browser cookie, then fall back to English. */
+  const requestedLang = req.nextUrl.searchParams.get('lang');
+  const cookieLang = req.cookies.get('gv_lang')?.value;
+  fwd.set('x-gv-lang', isLang(requestedLang) ? requestedLang : isLang(cookieLang) ? cookieLang : 'en');
 
   /* R137: relaxed CSP only where a page-placement partner owns this route. */
   const csp = pagePartnersFor(path).length > 0 ? RELAXED_CSP : STRICT_CSP;

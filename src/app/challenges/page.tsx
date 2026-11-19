@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { todaysChallenge } from '@/lib/challenges';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import AdSlot from '@/components/ads/AdSlot';
 import ChallengeCountdown from '@/components/challenges/ChallengeCountdown';
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Daily Challenges',
     description: 'One featured game every day with a live leaderboard built from real recorded play sessions. Beat today’s top score on GameVerse.',
-    alternates: { canonical: '/challenges', languages: langAlternates(`${site.url}/challenges`) }
+    alternates: await localizedAlternates('/challenges')
   };
 }
 

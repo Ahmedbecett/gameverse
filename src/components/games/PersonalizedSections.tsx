@@ -118,7 +118,7 @@ export function ForYouDashboard({ data, lang }: { data: PersonalizedData; lang: 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="mut tiny" style={{ fontWeight: 700 }}>{t(lang, 'top_categories')}:</span>
             {data.topCategories.map((c) => (
-              <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name} · {c.games}</Link>
+              <Link key={c.slug} className="chip" href={`/games/category/${c.slug}`}>{c.name} · {c.games}</Link>
             ))}
           </div>
         ) : <p className="mut tiny mt-3">{t(lang, 'recommendations_learn')}</p>}

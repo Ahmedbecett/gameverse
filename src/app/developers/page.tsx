@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import { q } from '@/lib/db';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'GameVerse Developers — Publish your HTML5 game',
     description: 'Independent game developers can publish HTML5 games on GameVerse: self-service studio profiles, secure build uploads, admin review, real launch statistics and a full audit trail.',
-    alternates: { canonical: '/developers', languages: langAlternates(`${site.url}/developers`) }
+    alternates: await localizedAlternates('/developers')
   };
 }
 

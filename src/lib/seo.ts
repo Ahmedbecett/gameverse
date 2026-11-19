@@ -1,19 +1,52 @@
-import { LANGS } from './i18n';
+import type { Metadata } from 'next';
+import { LANGS, type Lang } from './i18n';
+import { prefs } from './prefs';
+
+/* Official origin. NEXT_PUBLIC_SITE_URL is the single switch for canonical,
+   sitemap, robots, OG, JSON-LD, share links and PayPal return URLs. A paid
+   domain later only changes this value — no code rebuild or DB migration. */
+export const OFFICIAL_SITE_URL = 'https://gameverse-henna.vercel.app';
 
 export const site = {
   name: 'GameVerse',
   tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
   description: 'GameVerse is a global gaming platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
-  url: process.env.SITE_URL ?? 'https://gameverse.vercel.app',
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? process.env.SITE_URL ?? OFFICIAL_SITE_URL).replace(/\/$/, ''),
   locale: 'en_US'
 };
 
-/* hreflang alternates for the cookie+query locale system (R101-A2):
-   clean URL = English (x-default), ?lang=xx = other locales. */
-export function langAlternates(path: string): Record<string, string> {
-  const out: Record<string, string> = { 'x-default': path, en: path };
-  for (const l of LANGS) if (l !== 'en') out[l] = `${path}?lang=${l}`;
-  return out;
+/* R101-A2 / indexing fix 2026-11-19
+   Locales are persisted in a cookie but exposed as ?lang=xx so a user can share
+   a link. Google treats each of those URLs as a real page: it must therefore
+   SELF-canonicalise (Google's hreflang guidance), otherwise Search Console
+   reports "Alternate page with proper canonical tag" and drops it from the
+   index. x-default (and English) always point at the clean URL. */
+export function localizedPath(path: string, lang: Lang = 'en'): string {
+  if (lang === 'en') return path;
+  const [pathname, query = ''] = path.split('?');
+  const params = new URLSearchParams(query);
+  params.set('lang', lang);
+  return `${pathname}?${params.toString()}`;
+}
+
+export function langAlternates(path: string, lang: Lang = 'en'): Metadata['alternates'] {
+  const languages: Record<string, string> = { 'x-default': path };
+  for (const l of LANGS) languages[l] = localizedPath(path, l);
+  return { canonical: localizedPath(path, lang), languages };
+}
+
+/* Async wrapper for metadata functions: the middleware forwards the effective
+   locale in x-gv-lang so ?lang=xx works on the very first (cookie-less) hit. */
+export async function localizedAlternates(path: string): Promise<Metadata['alternates']> {
+  return langAlternates(path, (await prefs()).lang);
+}
+
+/* Server-side callbacks (PayPal return/cancel, HTTP Referer for trusted checks)
+   must follow the same canonical origin as the public site. */
+export function publicOrigin(req?: { url: string }): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '');
+  if (configured) return configured;
+  return req ? new URL(req.url).origin : site.url;
 }
 
 export function websiteJsonLd() {

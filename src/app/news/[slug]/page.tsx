@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { prefs } from '@/lib/prefs';
 import { t, type Lang } from '@/lib/i18n';
 import { getNewsBySlug, type NewsRow } from '@/lib/devstats';
-import { site } from '@/lib/seo';
+import { site, localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -17,10 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${r.title_en} — GameVerse News`,
     description: r.body_en.slice(0, 155),
-    alternates: {
-      canonical: `/news/${r.slug}`,
-      languages: { en: `/news/${r.slug}`, ar: `/news/${r.slug}?lang=ar`, fr: `/news/${r.slug}?lang=fr` }
-    }
+    alternates: await localizedAlternates(`/news/${r.slug}`)
   };
 }
 

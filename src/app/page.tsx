@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { listGames, homeStats, getGame } from '@/lib/games';
-import { q, one } from '@/lib/db';
+import { listGames, listCategories, homeStats, getGame } from '@/lib/games';
+import { one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
@@ -35,7 +35,7 @@ export default async function Home() {
   // Flagship open-source title always featured in the home download row (curated, real row).
   const flagship = await getGame('mindustry');
   if (flagship && !dlRows.some((g) => g.id === flagship.id)) dlRows[dlRows.length - 1] = flagship;
-  const cats = await q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name LIMIT 8`);
+  const cats = (await listCategories()).slice(0, 8);
   const stats = await homeStats();
   const [challenge, devStats] = await Promise.all([
     todaysChallenge(),
@@ -276,7 +276,7 @@ export default async function Home() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link className="chip active" href="/games">{t(lang, 'all')}</Link>
-          {cats.map((c) => <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
+          {cats.map((c) => <Link key={c.slug} className="chip" href={`/games/category/${c.slug}`}>{c.name}</Link>)}
         </div>
       </section>
 

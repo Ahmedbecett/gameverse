@@ -40,6 +40,7 @@ ok('axiom verification meta on home (R123)', (await get('/')).text.includes('axi
 ok('robots blocks admin', (await get('/robots.txt')).text.includes('/admin'));
 const sitemap = await get('/sitemap.xml');
 ok('sitemap includes game pages', sitemap.status === 200 && sitemap.text.includes('/games/mindustry'));
+ok('sitemap includes clean category pages', sitemap.text.includes('/games/category/racing'));
 const cap = await get('/api/captcha');
 const capJ = JSON.parse(cap.text);
 ok('captcha endpoint serves svg challenge', cap.status === 200 && capJ.id && capJ.svg.includes('<svg'));
@@ -75,6 +76,10 @@ ok('library live/download split', sidebar.text.includes('Live Play Games') || si
 ok('category filter racing', (await get('/games?category=racing')).text.includes('SuperTuxKart') && (await get('/games?category=racing')).text.includes('Neon Lane'));
 ok('action category filter', (await get('/games?category=action')).text.includes('GTA'));
 ok('sandbox category filter', (await get('/games?category=sandbox')).text.includes('Minecraft'));
+ok('unknown category is a real 404, not a soft 404', (await get('/games?category=shooting')).status === 404);
+ok('empty category is a real 404, not a soft 404', (await get('/games?category=arcade')).status === 404);
+const catRacing = await get('/games/category/racing');
+ok('clean category page indexable', catRacing.status === 200 && catRacing.text.includes('data-testid="category-page-title"') && catRacing.text.includes('rel="canonical"'));
 
 const gp = await get('/games/mindustry');
 ok('game page 200', gp.status === 200);
@@ -319,6 +324,8 @@ for (const [code, needle] of [['es', 'Inicio'], ['pt-BR', 'Início'], ['tr', 'An
 const esGame = await get('/games/shadow-dash?lang=es');
 ok('game description localized (es)', esGame.status === 200 && esGame.text.includes('Corre, salta y atraviesa'));
 ok('hreflang carries all bundle-B locales', esGame.text.includes('?lang=es') && esGame.text.includes('?lang=pt-BR') && esGame.text.includes('?lang=tr') && esGame.text.includes('?lang=id'));
+ok('localized URL self-canonicalises (no alternate-page exclusion)', /rel="canonical" href="[^"]*\?lang=es"/.test(esGame.text));
+ok('localized page renders in requested locale on first hit', esGame.text.includes('lang="es"'));
 ok('unknown player profile 404s', (await get('/players/definitely-not-a-player-xyz')).status === 404);
 
 if (AUTHED) {

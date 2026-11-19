@@ -3,7 +3,7 @@ import { cookies, headers } from 'next/headers';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { site, websiteJsonLd } from '@/lib/seo';
+import { site, websiteJsonLd, localizedPath } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
@@ -16,32 +16,40 @@ import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
 import SwRegister from '@/components/layout/SwRegister';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  /* Kept for the existing Axiom Ads site-ownership verification (harmless meta tag). */
-  verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
-  title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
-  description: site.description,
-  alternates: { canonical: '/' },
-  openGraph: {
-    title: `${site.name} — ${site.tagline}`,
+/* The canonical is derived from the middleware-provided pathname so pages
+   without their own metadata never accidentally canonicalise to the homepage.
+   Child pages still override it with their own (localised) alternates. */
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const path = requestHeaders.get('x-gv-path') ?? '/';
+  const { lang } = await prefs();
+  return {
+    metadataBase: new URL(site.url),
+    /* Kept for the existing Axiom Ads site-ownership verification (harmless meta tag). */
+    verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
+    title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
     description: site.description,
-    url: site.url,
-    siteName: site.name,
-    type: 'website'
-  },
-  twitter: { card: 'summary_large_image', title: `${site.name} — ${site.tagline}`, description: site.description },
-  robots: { index: true, follow: true },
-  manifest: '/manifest.webmanifest',
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }
-    ],
-    apple: '/icons/icon-192.png',
-    shortcut: '/favicon.ico'
-  }
-};
+    alternates: { canonical: localizedPath(path, lang) },
+    openGraph: {
+      title: `${site.name} — ${site.tagline}`,
+      description: site.description,
+      url: site.url,
+      siteName: site.name,
+      type: 'website'
+    },
+    twitter: { card: 'summary_large_image', title: `${site.name} — ${site.tagline}`, description: site.description },
+    robots: { index: true, follow: true },
+    manifest: '/manifest.webmanifest',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }
+      ],
+      apple: '/icons/icon-192.png',
+      shortcut: '/favicon.ico'
+    }
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#0b0e1a',

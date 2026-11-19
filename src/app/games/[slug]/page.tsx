@@ -7,7 +7,7 @@ import { prefs } from '@/lib/prefs';
 import { cookies } from 'next/headers';
 import { isLang } from '@/lib/i18n';
 import { t } from '@/lib/i18n';
-import { site, videoGameJsonLd, langAlternates } from '@/lib/seo';
+import { site, videoGameJsonLd, localizedAlternates } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import GameCard from '@/components/games/GameCard';
 import GameActions from '@/components/games/GameActions';
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: g.title,
     description: g.description,
-    alternates: { canonical: `/games/${g.slug}`, languages: langAlternates(`/games/${g.slug}`) },
+    alternates: await localizedAlternates(`/games/${g.slug}`),
     openGraph: {
       title: g.title, description: g.description, url: `${site.url}/games/${g.slug}`, type: 'website',
       images: [{ url: coverUrl(g.cover_image), width: 1280, height: 720, alt: `${g.title} cover art` }]

@@ -1,12 +1,16 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/seo';
-import { listGames } from '@/lib/games';
+import { listCategories, listGames } from '@/lib/games';
+import { listCollections } from '@/lib/collections';
+import { listPublishedProducts } from '@/lib/store';
 import { q } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const games = await listGames({ limit: 48 });
+  const [games, categories, collections, products] = await Promise.all([
+    listGames({ limit: 48 }), listCategories(), listCollections(), listPublishedProducts()
+  ]);
   const statics: MetadataRoute.Sitemap = [
     { url: `${site.url}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${site.url}/games`, changeFrequency: 'daily', priority: 0.9 },
@@ -18,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/challenges`, changeFrequency: 'daily', priority: 0.7 },
     { url: `${site.url}/developers`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${site.url}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${site.url}/achievements`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${site.url}/support`, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${site.url}/copyright`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${site.url}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
@@ -37,8 +42,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const newsUrls: MetadataRoute.Sitemap = news.map((n) => ({
     url: `${site.url}/news/${n.slug}`, lastModified: new Date(n.updated_at ?? n.created_at), changeFrequency: 'monthly' as const, priority: 0.5
   }));
+  const categoryUrls: MetadataRoute.Sitemap = categories.map((c) => ({
+    url: `${site.url}/games/category/${c.slug}`, changeFrequency: 'weekly' as const, priority: 0.7
+  }));
+  const collectionUrls: MetadataRoute.Sitemap = collections.map((c) => ({
+    url: `${site.url}/collections/${c.slug}`,
+    lastModified: c.created_at ? new Date(c.created_at) : undefined,
+    changeFrequency: 'weekly' as const, priority: 0.5
+  }));
   const storeUrls: MetadataRoute.Sitemap = [
     { url: `${site.url}/store`, changeFrequency: 'daily', priority: 0.8 },
+    ...products.map((p) => ({ url: `${site.url}/store/${p.slug}`, changeFrequency: 'weekly' as const, priority: 0.6 })),
     { url: `${site.url}/membership`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${site.url}/community`, changeFrequency: 'daily', priority: 0.6 }
   ];
@@ -46,5 +60,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     `SELECT username FROM gameverse.users WHERE profile_public = true AND username IS NOT NULL ORDER BY created_at LIMIT 100`
   );
   const profileUrls: MetadataRoute.Sitemap = profiles.map((p) => ({ url: `${site.url}/players/${encodeURIComponent(p.username)}`, changeFrequency: 'weekly' as const, priority: 0.3 }));
-  return [...statics, ...gameUrls, ...newsUrls, ...storeUrls, ...profileUrls];
+  return [...statics, ...categoryUrls, ...gameUrls, ...newsUrls, ...collectionUrls, ...storeUrls, ...profileUrls];
 }

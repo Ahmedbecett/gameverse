@@ -21,6 +21,29 @@ const SELECT = `
     LEFT JOIN LATERAL (SELECT count(*) AS play_count FROM gameverse.play_sessions p WHERE p.game_id = g.id) ps ON true
     LEFT JOIN LATERAL (SELECT avg(r.rating) AS rating_avg, count(*) AS rating_count FROM gameverse.reviews r WHERE r.game_id = g.id) rv ON true`;
 
+export type CategoryRow = { id: number; name: string; slug: string; description: string; game_count: string };
+
+/* A category with no published game is an empty page: Google classifies that
+   as a soft 404. Only categories with real content are indexable. */
+export async function listCategories(): Promise<CategoryRow[]> {
+  return q<CategoryRow>(
+    `SELECT c.id, c.name, c.slug, c.description, count(g.id)::text AS game_count
+       FROM gameverse.categories c
+       JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
+      GROUP BY c.id, c.name, c.slug, c.description ORDER BY c.name`
+  );
+}
+
+export async function getCategory(slug: string): Promise<CategoryRow | null> {
+  return one<CategoryRow>(
+    `SELECT c.id, c.name, c.slug, c.description, count(g.id)::text AS game_count
+       FROM gameverse.categories c
+       JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
+      WHERE c.slug = $1 GROUP BY c.id, c.name, c.slug, c.description HAVING count(g.id) > 0`,
+    [slug]
+  );
+}
+
 export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; original?: boolean; limit?: number; offset?: number };
 
 /* Defensive row normalization: legacy/inserted rows may carry json objects
