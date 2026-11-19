@@ -4,7 +4,7 @@ import { listCategories, listGames, storeCounts, type GameRow } from '@/lib/game
 import { prefs } from '@/lib/prefs';
 import { t, type Lang } from '@/lib/i18n';
 import { localizedAlternates, site } from '@/lib/seo';
-import { gameCover } from '@/lib/cover';
+import { originalCover } from '@/lib/cover';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import GameCard from '@/components/games/GameCard';
 
@@ -110,7 +110,7 @@ export default async function GameStorePage({ searchParams }: { searchParams: Pr
         {featured && tab === 'all' && !q && !category ? (
           <section className="store-featured mt-8" data-testid="game-store-featured">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={gameCover(featured)} alt="" aria-hidden="true" className="store-featured-art" data-original-cover={featured.cover_image} loading="lazy" />
+            <img src={originalCover(featured)} alt="" aria-hidden="true" className="store-featured-art" loading="lazy" />
             <div className="store-featured-body">
               <span className="store-eyebrow">{t(lang, 'game_store_featured')}</span>
               <h2 className="mt-2 text-2xl font-extrabold">{featured.title}</h2>

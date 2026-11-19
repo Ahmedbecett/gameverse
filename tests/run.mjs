@@ -63,7 +63,7 @@ ok('home three library rows', home.text.includes('(Play Online)') && home.text.i
 ok('footer four columns', home.text.includes('Quick links') && home.text.includes('Legal'));
 ok('game cards carry real art', home.text.includes('/covers/memory-grid.png') && home.text.includes('/covers/mindustry.jpg'));
 ok('global animated cosmos backdrop on every route', home.text.includes('site-cosmos') && home.text.includes('game-store-hero-800.webp') && home.text.includes('cosmos-orb-a'));
-ok('generated vector covers replace blank thumbnails', home.text.includes('data:image/svg+xml') && home.text.includes('data-original-cover="/covers/'));
+ok('original catalogue covers restored (no generated art)', home.text.includes('/covers/memory-grid.png?v=gv3') && !home.text.includes('data:image/svg+xml;charset=utf-8'));
 ok('real adsense unit wired (owner slot)', home.text.includes('adsbygoogle') && home.text.includes('6130970010') && home.text.includes('ca-pub-6858364141205978'));
 ok('footer telegram channel with icon', home.text.includes('t.me/GameVerseGames') && home.text.includes('GameVerse | Play More'));
 
@@ -867,7 +867,7 @@ if (AUTHED) {
   ok('game store has playable + download real games', shelf.text.includes('/play/') && shelf.text.includes('/games/mindustry'));
   ok('game store hero art served', ((await get('/marketing/game-store-hero.png')).headers.get('content-type') ?? '').includes('image/'));
   ok('optimized animated backdrop assets served', ((await get('/marketing/game-store-hero-800.webp')).headers.get('content-type') ?? '').includes('image/') && ((await get('/marketing/game-store-hero-1400.webp')).headers.get('content-type') ?? '').includes('image/'));
-  ok('game store covers are generated from real rows', shelf.text.includes('data:image/svg+xml') && shelf.text.includes('data-original-cover="/covers/'));
+ok('game store uses original cover images', shelf.text.includes('/covers/shadow-dash.jpg?v=gv3') && !shelf.text.includes('data:image/svg+xml;charset=utf-8'));
   ok('game store tabs include android and pc', shelf.text.includes('data-testid="game-store-tabs"') && shelf.text.includes('Android') && shelf.text.includes('PC'));
   const android = await get('/game-store?tab=android');
   ok('game store android filter real', android.status === 200 && android.text.includes('Android'));

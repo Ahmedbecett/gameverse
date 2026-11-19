@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { GameRow } from '@/lib/games';
 import type { Lang } from '@/lib/i18n';
 import { t } from '@/lib/i18n';
-import { gameCover } from '@/lib/cover';
+import { originalCover } from '@/lib/cover';
 
 /* Phase-2 game card: 16:9 art frame with gradient scrim, category badge on art,
    hover/focus play CTA, standardized info stack and action row. */
@@ -14,7 +14,7 @@ export default function GameCard({ g, lang }: { g: GameRow; lang: Lang }) {
       <Link href={isPlay ? `/play/${g.slug}` : `/games/${g.slug}`} aria-label={g.title} className="no-underline">
         <span className="art">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={gameCover(g)} alt={`${g.title} cover art`} width={640} height={360} data-original-cover={g.cover_image} loading="lazy" />
+          <img src={originalCover(g)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" />
           {g.category_name ? <span className="badge art-badge" style={{ background: 'color-mix(in srgb, var(--bg) 70%, transparent)' }}>{g.category_name}</span> : null}
           <span className="art-cta" aria-hidden="true">
             {isPlay

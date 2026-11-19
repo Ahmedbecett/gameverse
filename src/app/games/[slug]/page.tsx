@@ -14,7 +14,7 @@ import GameActions from '@/components/games/GameActions';
 import GameTabs from '@/components/games/GameTabs';
 import ShareRow from '@/components/games/ShareRow';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
-import { gameCover } from '@/lib/cover';
+import { originalCover } from '@/lib/cover';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={gameCover(g)} alt={`${g.title} cover art`} width={1280} height={720} data-original-cover={g.cover_image}
+          <img src={originalCover(g)} alt={`${g.title} cover art`} width={1280} height={720}
             style={{ width: '100%', borderRadius: 'var(--r-lg)', border: '1px solid var(--line)', aspectRatio: '16 / 9', objectFit: 'cover', boxShadow: 'var(--shadow-1)' }} />
         </div>
         <div>

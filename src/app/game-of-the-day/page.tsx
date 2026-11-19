@@ -4,7 +4,7 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { gameOfDay, utcDayStr, untilNextUtcDay } from '@/lib/collections';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
-import { gameCover } from '@/lib/cover';
+import { originalCover } from '@/lib/cover';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Game of the Day — GameVerse', description: 'One hand-verified playable game per UTC day, picked deterministically. See today\'s pick and the past week.', alternates: { canonical: '/game-of-the-day' } };
@@ -41,7 +41,7 @@ export default async function GameOfTheDayPage({ searchParams }: { searchParams:
       {pick ? (
         <div className="panel glow relative mt-3 overflow-hidden" style={{ minHeight: 240 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={gameCover(pick)} alt={`${pick.title} cover art`} width={1280} height={720} data-original-cover={pick.cover_image}
+          <img src={originalCover(pick)} alt={`${pick.title} cover art`} width={1280} height={720}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.45 }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 40%, transparent)' }} />
           <div className="relative p-6 md:p-8">

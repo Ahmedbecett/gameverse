@@ -92,14 +92,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {/* One lightweight, animated cosmic layer for every route. Three tiny WebP
             variants keep first paint fast; decorative only, never in the a11y tree. */}
-        <link rel="preload" as="image" href="/marketing/game-store-hero-800.webp" media="(max-width: 640px)" />
-        <link rel="preload" as="image" href="/marketing/game-store-hero-1400.webp" media="(min-width: 641px)" />
+        <link rel="preload" as="image" href="/marketing/game-store-hero-800.webp?v=gv3" media="(max-width: 640px)" />
+        <link rel="preload" as="image" href="/marketing/game-store-hero-1400.webp?v=gv3" media="(min-width: 641px)" />
         <div className="site-cosmos" aria-hidden="true">
           <picture>
-            <source media="(max-width: 640px)" srcSet="/marketing/game-store-hero-800.webp" />
-            <source media="(max-width: 1400px)" srcSet="/marketing/game-store-hero-1400.webp" />
+            <source media="(max-width: 640px)" srcSet="/marketing/game-store-hero-800.webp?v=gv3" />
+            <source media="(max-width: 1400px)" srcSet="/marketing/game-store-hero-1400.webp?v=gv3" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/marketing/game-store-hero-1672.webp" alt="" decoding="async" fetchPriority="high" />
+            <img src="/marketing/game-store-hero-1672.webp?v=gv3" alt="" decoding="async" fetchPriority="high" />
           </picture>
           <span className="cosmos-orb cosmos-orb-a" />
           <span className="cosmos-orb cosmos-orb-b" />
