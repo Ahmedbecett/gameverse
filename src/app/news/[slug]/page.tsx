@@ -5,6 +5,7 @@ import { t, type Lang } from '@/lib/i18n';
 import { getNewsBySlug, type NewsRow } from '@/lib/devstats';
 import { site } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import JsonLd from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${r.title_en} — GameVerse News`,
     description: r.body_en.slice(0, 155),
     alternates: {
-      canonical: `/news/${r.slug}`,
-      languages: { en: `/news/${r.slug}`, ar: `/news/${r.slug}?lang=ar`, fr: `/news/${r.slug}?lang=fr` }
+      canonical: `/news/${r.slug}`
     }
   };
 }
@@ -48,7 +48,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
         <h1 className="mt-2 text-2xl font-extrabold">{pick(r, lang, 'title')}</h1>
         <div className="mut mt-4" style={{ lineHeight: 1.9, whiteSpace: 'pre-wrap' }}>{pick(r, lang, 'body')}</div>
       </article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd data={jsonLd} />
     </div>
   );
 }

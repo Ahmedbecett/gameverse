@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listGames } from '@/lib/games';
@@ -23,7 +24,7 @@ export default async function OriginalsPage() {
       {featured ? (
         <section className="panel glow relative mt-6 overflow-hidden" data-testid="originals-featured" style={{ minHeight: 260 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={featured.cover_image} alt={`${featured.title} cover art`} width={1280} height={720} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <GameCover src={featured.cover_image} alt={`${featured.title} cover art`} width={1280} height={720} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 30%, color-mix(in srgb, var(--violet) 30%, transparent))' }} />
           <div className="relative flex flex-wrap items-center gap-6 p-6 md:p-10">
             <div className="flex-1" style={{ minWidth: 240 }}>

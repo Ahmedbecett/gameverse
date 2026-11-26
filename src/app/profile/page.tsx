@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
@@ -89,7 +90,7 @@ export default async function ProfilePage() {
               {favorites.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.cover_image} alt={`${f.title} cover art`} width={96} height={54} loading="lazy" style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} />
+                  <GameCover src={f.cover_image} alt={`${f.title} cover art`} width={96} height={54} loading="lazy" style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} />
                   <Link href={`/games/${f.slug}`} className="no-underline" style={{ color: 'var(--text)' }}><strong style={{ fontSize: 14 }}>{f.title}</strong></Link>
                   <span className="flex gap-1">{f.platforms.slice(0, 2).map((p) => <span key={p} className="badge">{p}</span>)}</span>
                   <span className="mut ms-auto" aria-hidden="true" style={{ color: 'var(--violet)' }}>♥</span>

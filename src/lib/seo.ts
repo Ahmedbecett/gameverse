@@ -1,5 +1,3 @@
-import { LANGS } from './i18n';
-
 export const site = {
   name: 'GameVerse',
   tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
@@ -8,12 +6,10 @@ export const site = {
   locale: 'en_US'
 };
 
-/* hreflang alternates for the cookie+query locale system (R101-A2):
-   clean URL = English (x-default), ?lang=xx = other locales. */
-export function langAlternates(path: string): Record<string, string> {
-  const out: Record<string, string> = { 'x-default': path, en: path };
-  for (const l of LANGS) if (l !== 'en') out[l] = `${path}?lang=${l}`;
-  return out;
+/* Cookie-based translations do not have stable, independently indexable URLs.
+   Do not advertise hreflang until locale-specific URLs and canonicals exist. */
+export function langAlternates(_path: string): Record<string, string> {
+  return {};
 }
 
 export function websiteJsonLd() {
@@ -43,8 +39,7 @@ export function videoGameJsonLd(g: {
     url: `${site.url}/games/${g.slug}`,
     image: g.cover.startsWith('http') ? g.cover : `${site.url}${g.cover}`,
     gamePlatform: g.platforms.map((p) => (p === 'Web' ? 'WebBrowser' : p)),
-    author: { '@type': 'Organization', name: g.developer || 'GameVerse Studio' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+    author: { '@type': 'Organization', name: g.developer || 'GameVerse Studio' }
   };
   if (g.ratingAvg && g.ratingCount && g.ratingCount > 0) {
     obj.aggregateRating = { '@type': 'AggregateRating', ratingValue: g.ratingAvg, ratingCount: g.ratingCount };

@@ -71,6 +71,7 @@ export const COVER_PATH = '__gv__/cover';
 export async function publishSubmission(s: Submission, adminEmail: string): Promise<number> {
   if (s.published_game_id) {
     await exec(`UPDATE gameverse.games SET status = 'published', updated_at = now() WHERE id = $1`, [s.published_game_id]);
+    await exec(`UPDATE gameverse.dev_submissions SET status = 'published', reviewed_at = now(), reviewed_by = $2, updated_at = now() WHERE id = $1`, [s.id, adminEmail]);
     return s.published_game_id;
   }
   const hasCover = await one<{ n: string }>(

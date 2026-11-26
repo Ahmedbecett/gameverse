@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const g = await getGame(slug);
   if (!g || g.status !== 'published' || g.game_type === 'download') return { robots: { index: false, follow: false } };
-  return { title: `Play ${g.title}`, description: g.description, alternates: { canonical: `/play/${g.slug}` } };
+  return { title: `Play ${g.title}`, description: g.description, alternates: { canonical: `/games/${g.slug}` }, robots: { index: false, follow: true } };
 }
 
 const fmtBytes = (n: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '');
@@ -62,7 +62,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
               <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
               <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
               <div className="mt-4">
-                <AuthPanel labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
+                <AuthPanel returnTo={`/play/${g.slug}`} labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
               </div>
             </div>
           ) : g.play_kind === 'original' && g.engine ? (

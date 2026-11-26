@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -71,7 +72,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={g.cover_image} alt={`${g.title} cover art`} width={1280} height={720}
+          <GameCover src={g.cover_image} alt={`${g.title} cover art`} width={1280} height={720}
             style={{ width: '100%', borderRadius: 'var(--r-lg)', border: '1px solid var(--line)', aspectRatio: '16 / 9', objectFit: 'cover', boxShadow: 'var(--shadow-1)' }} />
         </div>
         <div>
@@ -102,7 +103,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
           ) : null}
 
           <div id="download" className="mt-5">
-            <GameActions gameId={g.id} slug={g.slug} gameType={g.game_type} assets={g.download_assets} lang={lang} labels={{ play: t(lang, 'play_now'), download: t(lang, 'download'), fav: t(lang, 'add_favorite'), unfav: t(lang, 'remove_favorite'), report: t(lang, 'report'), reason: t(lang, 'report_reason'), submit: t(lang, 'submit') }} />
+            <GameActions gameId={g.id} slug={g.slug} gameType={g.game_type} assets={g.download_assets} hasSource={!!g.download_url} lang={lang} labels={{ play: t(lang, 'play_now'), download: t(lang, 'download'), fav: t(lang, 'add_favorite'), unfav: t(lang, 'remove_favorite'), report: t(lang, 'report'), reason: t(lang, 'report_reason'), submit: t(lang, 'submit') }} />
           </div>
 
           <table className="table mt-5">
@@ -114,7 +115,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
               <tr>
                 <th>{t(lang, 'source')}</th>
                 <td>
-                  {g.download_url ? <a href={g.download_url} rel="noopener nofollow" style={{ color: 'var(--electric)' }}>{new URL(g.download_url).hostname}</a> : '—'}
+                  {g.download_url ? <a href={g.download_url} rel="noopener nofollow" style={{ color: 'var(--electric)' }}>{g.download_url}</a> : '—'}
                   {' '}
                   <span className={`badge ${g.link_status === 'ok' ? 'ok' : g.link_status === 'broken' ? 'bad' : ''}`}>
                     {g.link_status === 'ok' ? t(lang, 'link_ok') : g.link_status === 'broken' ? t(lang, 'link_broken') : t(lang, 'link_unchecked')}

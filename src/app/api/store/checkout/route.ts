@@ -28,6 +28,7 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof PaymentNotConfigured) return NextResponse.json({ error: 'payments-not-configured' }, { status: 503 });
     if (e instanceof Error && e.message.startsWith('product-unavailable')) return NextResponse.json({ error: e.message }, { status: 409 });
+    if (e instanceof Error && ['bad-items', 'invalid-cart-currency-or-price'].includes(e.message)) return NextResponse.json({ error: e.message }, { status: 400 });
     if (e instanceof Error && e.message === 'empty-cart') return NextResponse.json({ error: 'empty-cart' }, { status: 400 });
     console.error('checkout failed', e);
     return NextResponse.json({ error: 'checkout-failed' }, { status: 502 });

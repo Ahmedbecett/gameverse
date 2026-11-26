@@ -99,7 +99,10 @@ ok('pageview beacon accepted', pvRes.status===200);
 const gpPage = await get('/games/shadow-dash');
 ok('og image + share links', gpPage.text.includes('og:image') && gpPage.text.includes('wa.me') && gpPage.text.includes('twitter.com/intent') && gpPage.text.includes('t.me/share'));
 ok('consent mode bootstrap', gpPage.text.includes("gtag('consent','default'"));
-ok('hreflang alternates', gpPage.text.includes('hrefLang'));
+ok('cookie translations do not advertise unstable hreflang URLs', !gpPage.text.includes('hrefLang'));
+ok('gated play pages excluded from sitemap', !sitemap.text.includes('/play/shadow-dash'));
+ok('download search filters results', !(await get('/downloads?q=zzzqqxx')).text.includes('Mindustry'));
+ok('new original game and cover', (await get('/games/meteor-catch')).status === 200 && (await get('/covers/meteor-catch.svg')).status === 200);
 const privPage = await get('/privacy');
 ok('privacy mentions consent', privPage.status===200 && /consent/i.test(privPage.text));
 ok('pixel wheels win+android real artifacts', dl.text.includes('Pixel Wheels') && dl.text.includes('Android (apk)') && dl.text.includes('Windows 64 (zip)'));
@@ -318,7 +321,7 @@ for (const [code, needle] of [['es', 'Inicio'], ['pt-BR', 'Início'], ['tr', 'An
 }
 const esGame = await get('/games/shadow-dash?lang=es');
 ok('game description localized (es)', esGame.status === 200 && esGame.text.includes('Corre, salta y atraviesa'));
-ok('hreflang carries all bundle-B locales', esGame.text.includes('?lang=es') && esGame.text.includes('?lang=pt-BR') && esGame.text.includes('?lang=tr') && esGame.text.includes('?lang=id'));
+ok('cookie locales do not advertise unstable hreflang URLs', !esGame.text.includes('hrefLang'));
 ok('unknown player profile 404s', (await get('/players/definitely-not-a-player-xyz')).status === 404);
 
 if (AUTHED) {

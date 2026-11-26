@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
   const sp = await searchParams;
   const title = sp.q ? `Search: ${sp.q}` : sp.category ? `Category: ${sp.category}` : 'Game Library';
-  return { title, alternates: { canonical: '/games' }, robots: { index: true, follow: true } };
+  return { title, alternates: { canonical: '/games' }, robots: { index: !Object.keys(sp).some((key) => ['q', 'category', 'platform', 'type', 'sort', 'page'].includes(key) && sp[key]), follow: true } };
 }
 
 const platformChips = (lang: Lang, type: string, active?: string) => (
@@ -26,12 +26,15 @@ const platformChips = (lang: Lang, type: string, active?: string) => (
 export default async function GamesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { lang } = await prefs();
+  const page = Math.max(1, Math.min(1000, Math.floor(Number(sp.page) || 1)));
+  const offset = (page - 1) * 24;
+  const pageHref = (n: number) => { const query = new URLSearchParams(); for (const [k, v] of Object.entries(sp)) if (v && k !== 'page') query.set(k, v); if (n > 1) query.set('page', String(n)); const str = query.toString(); return `/games${str ? `?${str}` : ''}`; };
   const [live, downloads, cats] = await Promise.all([
-    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'play' ? sp.platform : undefined, sort: sp.sort, type: 'play', limit: 24 }),
-    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'download' ? sp.platform : undefined, sort: sp.sort, type: 'download', limit: 24 }),
+    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'play' ? sp.platform : undefined, sort: sp.sort, type: 'play', limit: 24, offset }),
+    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'download' ? sp.platform : undefined, sort: sp.sort, type: 'download', limit: 24, offset }),
     q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
   ]);
-  const both = await listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 24 });
+  const both = await listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 24, offset });
   const liveRows = [...live, ...both];
   const dlRows = [...downloads, ...both];
   return (
@@ -87,6 +90,10 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
             </div>
           )}
         </section>
+        {(page > 1 || live.length === 24 || downloads.length === 24 || both.length === 24) ? <nav className="mt-8 flex gap-3" aria-label="Pagination">
+          {page > 1 ? <Link className="btn ghost" href={pageHref(page - 1)}>← Previous</Link> : null}
+          {(live.length === 24 || downloads.length === 24 || both.length === 24) ? <Link className="btn ghost" href={pageHref(page + 1)}>Next →</Link> : null}
+        </nav> : null}
       </div>
     </div>
   );

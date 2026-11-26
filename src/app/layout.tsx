@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
-  alternates: { canonical: '/' },
   openGraph: {
     title: `${site.name} — ${site.tagline}`,
     description: site.description,
