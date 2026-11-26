@@ -2,9 +2,10 @@
    Network cover checks are deliberately not run: unreachable is not proof of a broken image.
 
    2026-11-26: also enforces the cover-art contract that the audit showed we were
-   breaking everywhere — every shipped cover must be <= 260 KB and 16:9 within a
-   small tolerance, and any cover a migration *replaces* must no longer ship. Run
-   it in CI (`npm run audit`) so a 2 MB PNG cannot come back. */
+   breaking everywhere — every cover the catalogue serves must be <= 260 KB and
+   16:9 within a small tolerance. Older paths a migration superseded stay on disk
+   (old links and cached clients must never 404) but are exempt from the size and
+   ratio rules. Run it in CI (`npm run audit`) so a 2 MB PNG cannot come back. */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import pg from 'pg';
@@ -40,24 +41,23 @@ const imageSize = (full) => {
   }
   return null; // svg: vector, ratio is authored, skip
 };
-/* Paths retired by a migration (old_path) are historical and must not ship as live covers. */
+/* Paths retired by a migration (old_path) are historical: they must keep resolving
+   on disk (a cached client or an old link must never hit a 404) but must not be the
+   value a row points at any more — that is what the migrations enforce. */
 const retired = new Set();
 for (const f of migrationFiles) {
   const sql = readFileSync(`migrations/${f}`, 'utf8');
-  // ('slug', '/covers/old', '/covers/new') and ('/covers/old', '/covers/new')
   for (const m of sql.matchAll(/\('(?:[a-z0-9-]+)',\s*'\/covers\/([a-zA-Z0-9_.-]+)'|\('\/covers\/([a-zA-Z0-9_.-]+)'/g)) retired.add(`/covers/${m[1] ?? m[2]}`);
 }
-
-/* Live cover paths = what seed/migrations still point at, minus the paths a
-   migration has retired (old_path column) — those are historical, not shipped. */
-const referenced = new Set();
-for (const file of files) for (const m of readFileSync(file, 'utf8').matchAll(/\/covers\/[a-zA-Z0-9_.-]+/g)) referenced.add(m[0]);
+const covers = new Set();
+for (const file of files) for (const m of readFileSync(file, 'utf8').matchAll(/\/covers\/[a-zA-Z0-9_.-]+/g)) covers.add(m[0]);
 let errors = 0;
-for (const cover of referenced) if (!localExists(cover) && !retired.has(cover)) { console.error('Missing bundled cover:', cover); errors++; }
-const covers = new Set([...referenced].filter((c) => !retired.has(c)));
+/* Any path a shipped file mentions must exist — retired or not (no broken images). */
+for (const cover of covers) if (!localExists(cover)) { console.error('Missing bundled cover:', cover); errors++; }
 
-/* Contract checks apply to files the catalogue actually serves. */
-for (const cover of covers) {
+/* Contract checks apply to the current (non-retired) art only. */
+const current = new Set([...covers].filter((c) => !retired.has(c)));
+for (const cover of current) {
   const full = resolve(publicRoot, '.' + cover);
   if (!existsSync(full)) continue;
   const size = statSync(full).size;
@@ -79,7 +79,7 @@ for (const f of ['src/components/games/GameCard.tsx']) {
 const canvas = readFileSync('src/components/games/GameCanvas.tsx', 'utf8');
 const engines = readdirSync('src/games/engines').filter(f => f.endsWith('.ts')).map(f => f.slice(0, -3));
 for (const engine of engines) if (!canvas.includes(`'${engine}':`) && !canvas.includes(`${engine}:`)) { console.error('Unregistered engine:', engine); errors++; }
-console.log(`Checked ${covers.size} bundled cover paths and ${engines.length} engine registrations.`);
+console.log(`Checked ${covers.size} bundled cover paths (${current.size} current, ${retired.size} historical) and ${engines.length} engine registrations.`);
 if (process.env.DATABASE_URL) {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   try {
