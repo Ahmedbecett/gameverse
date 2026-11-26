@@ -45,6 +45,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       <Link className="navlink" href="/games">{labels.games}</Link>
       <Link className="navlink" href="/games?type=play">{labels.browserGames}</Link>
       <Link className="navlink" href="/downloads">{labels.downloads}</Link>
+      <Link className="navlink" href="/game-store">{labels.gameStore}</Link>
       <Link className="navlink" href="/store">{labels.store}</Link>
       <Link className="navlink" href="/original-games">{labels.originals}</Link>
       <Link className="navlink" href="/challenges">{labels.challenges}</Link>
@@ -64,12 +65,12 @@ export default function HeaderClient({ lang, user, labels }: Props) {
 
   return (
     <div className="flex flex-1 items-center justify-end gap-3">
-      <form className="hidden md:block" role="search" action="/search">
+      <form className="hidden xl:block" role="search" action="/search">
         <input className="input" style={{ width: 220 }} name="q" value={q} onChange={(e) => setQ(e.target.value)} placeholder={labels.search} aria-label={labels.search} />
       </form>
-      <nav className="hidden md:flex items-center gap-4">{desktopNav}</nav>
+      <nav className="hidden xl:flex items-center gap-4">{desktopNav}</nav>
 
-      <div className="hidden md:flex items-center gap-2">
+      <div className="hidden xl:flex items-center gap-2">
         <select className="input" style={{ width: 64, padding: '6px 8px' }} aria-label={labels.language} value={lang} onChange={(e) => switchLang(e.target.value as Lang)}>
           <option value="en">EN</option><option value="ar">ع</option><option value="fr">FR</option><option value="es">ES</option><option value="pt-BR">PT</option><option value="tr">TR</option><option value="id">ID</option>
         </select>
@@ -91,7 +92,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
       {/* Mobile: animated hamburger, 44x44, never overlaps the logo (flex-none both sides) */}
       <button
         type="button"
-        className="burger md:hidden"
+        className="burger xl:hidden"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-label={open ? 'Close menu' : 'Open menu'}
@@ -102,8 +103,8 @@ export default function HeaderClient({ lang, user, labels }: Props) {
 
       {open && typeof document !== 'undefined' ? createPortal(
         <>
-          <button type="button" className="mnav-backdrop md:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <div id="mobile-drawer" className="mnav-drawer md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+          <button type="button" className="mnav-backdrop xl:hidden" aria-label="Close menu" onClick={() => setOpen(false)} />
+          <div id="mobile-drawer" className="mnav-drawer xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <form role="search" action="/search" className="mnav-search">
               <input className="input" name="q" placeholder={labels.search} aria-label={labels.search} />
             </form>
@@ -112,6 +113,7 @@ export default function HeaderClient({ lang, user, labels }: Props) {
               {row('/games', labels.games)}
               {row('/games?type=play', labels.browserGames)}
               {row('/downloads', labels.downloads)}
+              {row('/game-store', labels.gameStore)}
               {row('/store', labels.store)}
               {row('/original-games', labels.originals)}
               {row('/challenges', labels.challenges)}

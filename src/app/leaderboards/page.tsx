@@ -4,15 +4,13 @@ import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Leaderboards',
-  description: 'Global leaderboards for GameVerse original games — real recorded play sessions from registered players, weekly and all-time.',
-  alternates: { canonical: '/leaderboards', languages: langAlternates('/leaderboards') }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: 'Leaderboards', description: 'Global leaderboards for GameVerse original games — real recorded play sessions from registered players, weekly and all-time.', alternates: await localizedAlternates('/leaderboards') };
+}
 
 type Row = { slug: string; title: string; username: string | null; score: number; completed_at: string };
 

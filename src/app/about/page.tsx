@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import { one } from '@/lib/db';
 import EdgeCard from '@/components/layout/EdgeCard';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'About GameVerse',
     description: 'GameVerse is an independent international gaming platform: original browser games, legal open-source downloads and a self-service portal for independent developers.',
-    alternates: { canonical: '/about', languages: langAlternates(`${site.url}/about`) }
+    alternates: await localizedAlternates('/about')
   };
 }
 

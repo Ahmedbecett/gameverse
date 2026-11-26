@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Terms of Use', description: 'GameVerse terms of use.', alternates: { canonical: '/terms', languages: langAlternates(`${site.url}/terms`) }, robots: { index: true, follow: true } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: 'Terms of Use', description: 'GameVerse terms of use.', alternates: await localizedAlternates('/terms'), robots: { index: true, follow: true } };
+}
 
 const EN = [
   ['Original games', 'Games published by GameVerse Studio are our original work. You may play them free for personal use; redistribution or resale is not permitted.'],

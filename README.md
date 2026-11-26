@@ -27,10 +27,23 @@ npm run dev
 vercel link && vercel --prod
 npm run test:functional https://<your-deployment>
 ```
-Required Vercel envs: `DATABASE_URL`, `SITE_URL`, `ADMIN_EMAIL`, `BREVO_API_KEY`,
+Required Vercel envs: `DATABASE_URL`, `NEXT_PUBLIC_SITE_URL`, `ADMIN_EMAIL`, `BREVO_API_KEY`,
 `MAIL_SENDER`, `FIREBASE_SERVICE_ACCOUNT_JSON`, `ADS_ENABLED`, `ADSENSE_PUBLISHER`,
 `ADSENSE_ADS_TXT`, `NEXT_PUBLIC_ADSENSE_PUBLISHER`, `NEXT_PUBLIC_GV_AD_SLOTS`,
 `ADMIN_RATE_LIMIT_PER_HOUR`. Names only live in `.env.example`.
+
+## Official domain
+The live production origin is `https://gameverse-henna.vercel.app` (verified Vercel domain, HTTPS).
+The custom domain `https://gamevers.is-pro.dev` is already attached to the Vercel
+project with its CNAME in place, but Vercel still requires a root-domain TXT record
+that only the owner of `is-pro.dev` can add. Until Vercel reports it `verified`,
+the site continues to serve normally on the Vercel origin and no 308 redirect is active.
+
+`NEXT_PUBLIC_SITE_URL` is the single source of truth for canonical URLs, sitemap,
+robots.txt, Open Graph, JSON-LD, share links and PayPal return URLs. Once the
+custom domain is verified, changing only that env value to
+`https://gamevers.is-pro.dev` makes it primary and automatically arms the 308
+redirect from the old host. No code rebuild, database migration or data loss.
 
 ## Content rules enforced by design
 - Downloadable games link official release pages/artifacts; link health is verified by real

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = { title: 'Privacy Policy', description: 'How GameVerse handles your data.', alternates: { canonical: '/privacy', languages: langAlternates(`${site.url}/privacy`) }, robots: { index: true, follow: true } };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: 'Privacy Policy', description: 'How GameVerse handles your data.', alternates: await localizedAlternates('/privacy'), robots: { index: true, follow: true } };
+}
 
 const EN = [
   ['What we collect', 'Account data (Gmail address and display name) when you register with our email verification code sent via Brevo; favorites, reviews, play-session records (score and duration) and download-log entries you create; admin verification codes sent by email.'],

@@ -5,7 +5,7 @@ import { one, q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { userAchievements } from '@/lib/achievements';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   return {
     title: `${username} — GameVerse player`,
     description: `Public GameVerse player profile: achievements and best scores recorded in real play sessions.`,
-    alternates: { canonical: `/players/${encodeURIComponent(username)}`, languages: langAlternates(`${site.url}/players/${encodeURIComponent(username)}`) }
+    alternates: await localizedAlternates(`/players/${encodeURIComponent(username)}`)
   };
 }
 

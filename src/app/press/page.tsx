@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { one } from '@/lib/db';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Press & media kit — GameVerse',
     description: 'Facts, brand assets, advertising inventory and partnership channels for journalists and advertisers. Every number on this page is read live from our database.',
-    alternates: { canonical: '/press', languages: langAlternates(`${site.url}/press`) }
+    alternates: await localizedAlternates('/press')
   };
 }
 

@@ -3,10 +3,11 @@ import Link from 'next/link';
 import { todaysChallenge } from '@/lib/challenges';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import AdSlot from '@/components/ads/AdSlot';
 import ChallengeCountdown from '@/components/challenges/ChallengeCountdown';
+import { originalCover } from '@/lib/cover';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Daily Challenges',
     description: 'One featured game every day with a live leaderboard built from real recorded play sessions. Beat today’s top score on GameVerse.',
-    alternates: { canonical: '/challenges', languages: langAlternates(`${site.url}/challenges`) }
+    alternates: await localizedAlternates('/challenges')
   };
 }
 
@@ -31,7 +32,7 @@ export default async function ChallengesPage() {
         <>
           <div className="panel glow mt-6 grid gap-6 p-6 md:grid-cols-[240px_1fr]" data-testid="challenge-today">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={game.cover_image} alt={`${game.title} cover art`} width={320} height={180}
+            <img src={originalCover(game.cover_image)} alt={`${game.title} cover art`} width={320} height={180}
               style={{ width: '100%', height: 135, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--line)' }} />
             <div>
               <p className="mut tiny">{t(lang, 'todays_game')} · <ChallengeCountdown /></p>

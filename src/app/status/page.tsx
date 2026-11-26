@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Platform status — GameVerse',
     description: 'Live self-checked status of GameVerse core systems, measured at render time from our own database.',
-    alternates: { canonical: '/status', languages: langAlternates(`${site.url}/status`) }
+    alternates: await localizedAlternates('/status')
   };
 }
 

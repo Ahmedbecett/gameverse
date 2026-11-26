@@ -11,7 +11,7 @@ export default async function Header() {
   const { lang } = await prefs();
   const user = await currentUser();
   return (
-    <header className="sticky top-0 z-40 border-b" style={{ borderColor: 'var(--line)', background: 'color-mix(in srgb, var(--bg) 82%, transparent)', backdropFilter: 'blur(10px)' }}>
+    <header className="site-header sticky top-0 z-40 border-b" style={{ borderColor: 'color-mix(in srgb, var(--electric) 28%, var(--line))' }}>
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
         <Link href="/" className="flex items-center no-underline" style={{ gap: 12 }} aria-label="GameVerse home">
           <BrandLogo size={30} />
@@ -28,7 +28,7 @@ export default async function Header() {
             originals: t(lang, 'nav_originals'), profile: t(lang, 'nav_profile'), admin: t(lang, 'nav_admin'),
             categories: t(lang, 'categories'), news: t(lang, 'nav_news'), forYou: t(lang, 'nav_for_you'),
             challenges: t(lang, 'nav_challenges'), developers: t(lang, 'nav_dev'), browserGames: t(lang, 'nav_browser'),
-            store: t(lang, 'nav_store'), library: t(lang, 'nav_library'), membership: t(lang, 'nav_membership'), community: t(lang, 'nav_community'),
+            store: t(lang, 'nav_store'), gameStore: t(lang, 'nav_game_store'), library: t(lang, 'nav_library'), membership: t(lang, 'nav_membership'), community: t(lang, 'nav_community'),
             search: t(lang, 'search_placeholder'), signIn: t(lang, 'enter_login'), signOut: t(lang, 'sign_out'),
             language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light')
           }}

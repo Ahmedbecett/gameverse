@@ -3,7 +3,7 @@ import { cookies, headers } from 'next/headers';
 import './globals.css';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
-import { site, websiteJsonLd } from '@/lib/seo';
+import { site, websiteJsonLd, localizedPath } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import AdSlot from '@/components/ads/AdSlot';
 import AxiomAd from '@/components/ads/AxiomAd';
@@ -16,31 +16,40 @@ import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
 import SwRegister from '@/components/layout/SwRegister';
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  /* Kept for the existing Axiom Ads site-ownership verification (harmless meta tag). */
-  verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
-  title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
-  description: site.description,
-  openGraph: {
-    title: `${site.name} — ${site.tagline}`,
+/* The canonical is derived from the middleware-provided pathname so pages
+   without their own metadata never accidentally canonicalise to the homepage.
+   Child pages still override it with their own (localised) alternates. */
+export async function generateMetadata(): Promise<Metadata> {
+  const requestHeaders = await headers();
+  const path = requestHeaders.get('x-gv-path') ?? '/';
+  const { lang } = await prefs();
+  return {
+    metadataBase: new URL(site.url),
+    /* Kept for the existing Axiom Ads site-ownership verification (harmless meta tag). */
+    verification: { other: { 'axiom-verify': 'axiom-verify-sjhMX4m7X6hvS47ySkniHkVo' } },
+    title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
     description: site.description,
-    url: site.url,
-    siteName: site.name,
-    type: 'website'
-  },
-  twitter: { card: 'summary_large_image', title: `${site.name} — ${site.tagline}`, description: site.description },
-  robots: { index: true, follow: true },
-  manifest: '/manifest.webmanifest',
-  icons: {
-    icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }
-    ],
-    apple: '/icons/icon-192.png',
-    shortcut: '/favicon.ico'
-  }
-};
+    alternates: { canonical: localizedPath(path, lang) },
+    openGraph: {
+      title: `${site.name} — ${site.tagline}`,
+      description: site.description,
+      url: site.url,
+      siteName: site.name,
+      type: 'website'
+    },
+    twitter: { card: 'summary_large_image', title: `${site.name} — ${site.tagline}`, description: site.description },
+    robots: { index: true, follow: true },
+    manifest: '/manifest.webmanifest',
+    icons: {
+      icon: [
+        { url: '/favicon.ico', sizes: 'any' },
+        { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }
+      ],
+      apple: '/icons/icon-192.png',
+      shortcut: '/favicon.ico'
+    }
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#0b0e1a',
@@ -81,6 +90,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
       <body>
+        {/* One lightweight, animated cosmic layer for every route. Three tiny WebP
+            variants keep first paint fast; decorative only, never in the a11y tree. */}
+        <link rel="preload" as="image" href="/marketing/game-store-hero-800.webp?v=gv3" media="(max-width: 640px)" />
+        <link rel="preload" as="image" href="/marketing/game-store-hero-1400.webp?v=gv3" media="(min-width: 641px)" />
+        <div className="site-cosmos" aria-hidden="true">
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/marketing/game-store-hero-800.webp?v=gv3" />
+            <source media="(max-width: 1400px)" srcSet="/marketing/game-store-hero-1400.webp?v=gv3" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marketing/game-store-hero-1672.webp?v=gv3" alt="" decoding="async" fetchPriority="high" />
+          </picture>
+          <span className="cosmos-orb cosmos-orb-a" />
+          <span className="cosmos-orb cosmos-orb-b" />
+          <span className="cosmos-scan" />
+        </div>
+        <div className="site-shell">
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'${cstate}',analytics_storage:'${cstate}',ad_user_data:'${cstate}',ad_personalization:'${cstate}',wait_for_update:400});`
@@ -122,6 +147,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <PageBeacon />
         {/* R118 — offline layer: caches the shell + visited pages so original games keep working without a network. */}
         <SwRegister />
+        </div>
       </body>
     </html>
   );

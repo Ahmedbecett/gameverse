@@ -50,9 +50,9 @@ export default function HeroCarousel({ slides, browse }: { slides: Slide[]; brow
         />
       ))}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(95deg, color-mix(in srgb, var(--bg) 94%, transparent) 28%, color-mix(in srgb, var(--violet) 26%, transparent) 78%, color-mix(in srgb, var(--electric) 22%, transparent))' }} />
-      <div className="relative px-6 py-12 md:px-12 md:py-16" style={{ minHeight: 300 }}>
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl" style={{ maxWidth: 560 }}>{s.title}</h2>
-        <p className="mt-3 font-semibold" style={{ color: 'var(--electric)', maxWidth: 520 }}>{s.sub}</p>
+      <div className="hero-carousel-copy relative px-6 py-12 md:px-12 md:py-16">
+        <h2 className="hero-carousel-title font-extrabold" style={{ maxWidth: 620 }}>{s.title}</h2>
+        <p className="hero-carousel-sub mt-3" style={{ maxWidth: 560 }}>{s.sub}</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className="btn" href={s.href}>{s.cta} ←</Link>
           <Link className="btn ghost" href="/games">{browse}</Link>

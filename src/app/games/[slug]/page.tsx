@@ -5,31 +5,29 @@ import { notFound } from 'next/navigation';
 import { getGame, relatedGames } from '@/lib/games';
 import { q, one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
-import { cookies } from 'next/headers';
-import { isLang } from '@/lib/i18n';
 import { t } from '@/lib/i18n';
-import { site, videoGameJsonLd, langAlternates } from '@/lib/seo';
+import { site, videoGameJsonLd, localizedAlternates } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import GameCard from '@/components/games/GameCard';
 import GameActions from '@/components/games/GameActions';
 import GameTabs from '@/components/games/GameTabs';
 import ShareRow from '@/components/games/ShareRow';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { originalCover } from '@/lib/cover';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const g = await getGame(slug);
-  const langRaw = (await cookies()).get('gv_lang')?.value;
-  const mLang = isLang(langRaw) ? langRaw : 'en';
+  const { lang: mLang } = await prefs();
   const mLoc = g && mLang !== 'en' ? await one<{ description: string }>(`SELECT description FROM gameverse.games_i18n WHERE game_id = $1 AND lang = $2`, [g.id, mLang]) : null;
   if (g && mLoc?.description) (g as { description: string }).description = mLoc.description;
   if (!g || g.status !== 'published') return { robots: { index: false, follow: false } };
   return {
     title: g.title,
     description: g.description,
-    alternates: { canonical: `/games/${g.slug}`, languages: langAlternates(`/games/${g.slug}`) },
+    alternates: await localizedAlternates(`/games/${g.slug}`),
     openGraph: {
       title: g.title, description: g.description, url: `${site.url}/games/${g.slug}`, type: 'website',
       images: [{ url: coverUrl(g.cover_image), width: 1280, height: 720, alt: `${g.title} cover art` }]
@@ -72,7 +70,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr]">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <GameCover src={g.cover_image} alt={`${g.title} cover art`} width={1280} height={720}
+          <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={1280} height={720}
             style={{ width: '100%', borderRadius: 'var(--r-lg)', border: '1px solid var(--line)', aspectRatio: '16 / 9', objectFit: 'cover', boxShadow: 'var(--shadow-1)' }} />
         </div>
         <div>

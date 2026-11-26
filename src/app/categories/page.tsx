@@ -15,7 +15,7 @@ export default async function CategoriesPage() {
   const cats = await q<{ name: string; slug: string; n: string }>(
     `SELECT c.name, c.slug, count(g.id)::text AS n
        FROM gameverse.categories c
-       LEFT JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
+       JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
       GROUP BY c.id, c.name, c.slug ORDER BY c.name`
   );
   return (
@@ -25,7 +25,7 @@ export default async function CategoriesPage() {
       <p className="mut mt-2">{t(lang, 'categories_sub')}</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4" data-testid="category-tiles">
         {cats.map((c) => (
-          <Link key={c.slug} href={`/games?category=${c.slug}`} className="panel glow no-underline p-5" style={{ color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Link key={c.slug} href={`/games/category/${c.slug}`} className="panel glow no-underline p-5" style={{ color: 'var(--text)', display: 'flex', alignItems: 'center', gap: 14 }}>
             <span className="panel flex items-center justify-center" style={{ width: 52, height: 52, borderRadius: 14, background: 'color-mix(in srgb, var(--violet) 16%, var(--bg-soft))' }}>
               <CategoryIcon slug={c.slug} id={c.slug} />
             </span>
