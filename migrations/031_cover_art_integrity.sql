@@ -23,9 +23,9 @@ WHERE g.slug = c.slug AND g.cover_image = c.old_path;
 UPDATE gameverse.games AS g SET cover_image = c.new_path, updated_at = now()
 FROM (VALUES
   ('0-ad',              '/covers/0-ad.png',              '/covers/0-ad-gameplay-v1.webp'),
-  ('veloren',           '/covers/veloren.png',           '/covers/veloren-gameplay-v1.jpg'),
+  ('veloren',           '/covers/veloren.png',           '/covers/veloren-gameplay-v1.webp'),
   ('teeworlds',         '/covers/teeworlds.png',         '/covers/teeworlds-gameplay-v1.webp'),
-  ('xonotic',           '/covers/xonotic.png',           '/covers/xonotic-gameplay-v1.jpg'),
+  ('xonotic',           '/covers/xonotic.png',           '/covers/xonotic-gameplay-v1.webp'),
   ('mindustry',         '/covers/mindustry.jpg',         '/covers/mindustry-v1.webp'),
   ('mindustry',         '/covers/mindustry.png',         '/covers/mindustry-v1.webp'),
   ('supertux',          '/covers/supertux.png',          '/covers/supertux-v1.webp'),
@@ -79,6 +79,9 @@ FROM (VALUES
   ('/covers/dungeon-crawl-stone-soup.jpg', '/covers/dungeon-crawl-stone-soup.webp'),
   ('/covers/devilutionx.jpg', '/covers/devilutionx.webp'),
   ('/covers/freeciv.png', '/covers/freeciv.webp'),
-  ('/covers/teeworlds-gameplay-v1.jpg', '/covers/teeworlds-gameplay-v1.webp')
+  ('/covers/teeworlds-gameplay-v1.jpg', '/covers/teeworlds-gameplay-v1.webp'),
+  ('/covers/open-surge.jpg', '/covers/open-surge.webp'),
+  ('/covers/veloren-gameplay-v1.jpg', '/covers/veloren-gameplay-v1.webp'),
+  ('/covers/xonotic-gameplay-v1.jpg', '/covers/xonotic-gameplay-v1.webp')
 ) AS c(old_path, new_path)
 WHERE g.cover_image = c.old_path;

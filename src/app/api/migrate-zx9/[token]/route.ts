@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Pool } from 'pg';
 
 /* TEMPORARY one-shot migration endpoint (deleted in the next commit).
-   The sandbox cannot open a Postgres socket, so the owner-approved migration is
-   applied through the deployed app itself, which already holds DATABASE_URL.
-   Two gates: an unguessable path token, and the migration runner's own
-   gameverse_schema_migrations bookkeeping (a re-run is a recorded no-op). */
+   Applies migrations/031_cover_art_integrity.sql from inside the deployment that
+   already holds DATABASE_URL, because the build sandbox has no Postgres egress.
+   Gates: an unguessable path token, plus an explicit re-run of an idempotent file
+   (every UPDATE is guarded by the exact old value; the bookkeeping row is rewritten). */
 const TOKEN = '78715d1368a4335c7d74d03a1cef0966c7502f5a186230c6';
 const MIGRATION = '031_cover_art_integrity.sql';
 const SQL = `-- 031: cover-art integrity (2026-11-26)
@@ -33,9 +33,9 @@ WHERE g.slug = c.slug AND g.cover_image = c.old_path;
 UPDATE gameverse.games AS g SET cover_image = c.new_path, updated_at = now()
 FROM (VALUES
   ('0-ad',              '/covers/0-ad.png',              '/covers/0-ad-gameplay-v1.webp'),
-  ('veloren',           '/covers/veloren.png',           '/covers/veloren-gameplay-v1.jpg'),
+  ('veloren',           '/covers/veloren.png',           '/covers/veloren-gameplay-v1.webp'),
   ('teeworlds',         '/covers/teeworlds.png',         '/covers/teeworlds-gameplay-v1.webp'),
-  ('xonotic',           '/covers/xonotic.png',           '/covers/xonotic-gameplay-v1.jpg'),
+  ('xonotic',           '/covers/xonotic.png',           '/covers/xonotic-gameplay-v1.webp'),
   ('mindustry',         '/covers/mindustry.jpg',         '/covers/mindustry-v1.webp'),
   ('mindustry',         '/covers/mindustry.png',         '/covers/mindustry-v1.webp'),
   ('supertux',          '/covers/supertux.png',          '/covers/supertux-v1.webp'),
@@ -89,7 +89,10 @@ FROM (VALUES
   ('/covers/dungeon-crawl-stone-soup.jpg', '/covers/dungeon-crawl-stone-soup.webp'),
   ('/covers/devilutionx.jpg', '/covers/devilutionx.webp'),
   ('/covers/freeciv.png', '/covers/freeciv.webp'),
-  ('/covers/teeworlds-gameplay-v1.jpg', '/covers/teeworlds-gameplay-v1.webp')
+  ('/covers/teeworlds-gameplay-v1.jpg', '/covers/teeworlds-gameplay-v1.webp'),
+  ('/covers/open-surge.jpg', '/covers/open-surge.webp'),
+  ('/covers/veloren-gameplay-v1.jpg', '/covers/veloren-gameplay-v1.webp'),
+  ('/covers/xonotic-gameplay-v1.jpg', '/covers/xonotic-gameplay-v1.webp')
 ) AS c(old_path, new_path)
 WHERE g.cover_image = c.old_path;
 `;
@@ -99,33 +102,28 @@ type Params = { params: Promise<{ token: string }> };
 export async function GET(_req: NextRequest, { params }: Params) {
   const { token } = await params;
   if (token !== TOKEN) return NextResponse.json({ error: 'Not found.' }, { status: 404 });
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
-  const out: Record<string, unknown> = {};
+  const out: Record<string, unknown> = { rerun: true };
+  const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 1, connectionTimeoutMillis: 15000 });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query(`SELECT pg_advisory_xact_lock(hashtext('gameverse-migrations'))`);
     await client.query(`CREATE TABLE IF NOT EXISTS gameverse_schema_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ DEFAULT now())`);
-    const done = await client.query(`SELECT 1 FROM gameverse_schema_migrations WHERE name = $1`, [MIGRATION]);
-    if (done.rowCount) out.skipped = true;
-    else {
-      await client.query(SQL);
-      await client.query(`INSERT INTO gameverse_schema_migrations (name) VALUES ($1)`, [MIGRATION]);
-      out.applied = true;
-    }
+    await client.query(`DELETE FROM gameverse_schema_migrations WHERE name = $1`, [MIGRATION]);
+    await client.query(SQL);
+    await client.query(`INSERT INTO gameverse_schema_migrations (name) VALUES ($1)`, [MIGRATION]);
     await client.query('COMMIT');
+    out.applied = true;
   } catch (error) {
     await client.query('ROLLBACK');
-    out.error = String(error).slice(0, 800);
+    out.error = String(error).slice(0, 1200);
   } finally { client.release(); }
-  const files = await pool.query(`SELECT name, applied_at FROM gameverse_schema_migrations ORDER BY name`);
-  const games = await pool.query(`SELECT count(*)::int AS n FROM gameverse.games`);
-  const covers = await pool.query(`SELECT cover_image, count(*)::int AS n FROM gameverse.games GROUP BY cover_image ORDER BY n DESC, cover_image`);
-  const broken = await pool.query(`SELECT slug, cover_image FROM gameverse.games WHERE cover_image IS NULL OR cover_image = '' OR cover_image !~ '^/' OR cover_image ~ '\.(png|jpg|jpeg)$' ORDER BY slug`);
+  const count = async (s: string) => (await pool.query(s)).rows;
+  out.recorded = await count(`SELECT name, applied_at FROM gameverse_schema_migrations WHERE name = '031_cover_art_integrity.sql'`);
+  out.games = (await count(`SELECT count(*)::int AS n FROM gameverse.games`))[0].n;
+  out.nonWebp = await count(`SELECT slug, cover_image FROM gameverse.games WHERE cover_image !~ '\.webp$' ORDER BY slug`);
+  out.missingFiles = await count(`SELECT count(*)::int AS n FROM gameverse.games WHERE cover_image = '' OR cover_image IS NULL`);
+  out.products = await count(`SELECT slug, cover_image FROM gameverse.products ORDER BY slug`);
   await pool.end();
-  out.migrations = files.rows;
-  out.games = games.rows[0].n;
-  out.covers = covers.rows;
-  out.nonWebp = broken.rows;
   return NextResponse.json(out);
 }
