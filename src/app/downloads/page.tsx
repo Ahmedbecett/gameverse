@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listGames } from '@/lib/games';
@@ -16,11 +17,14 @@ const fmtBytes = (n?: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : 
 export default async function DownloadsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { lang } = await prefs();
+  const page = Math.max(1, Math.min(1000, Math.floor(Number(sp.page) || 1)));
+  const offset = (page - 1) * 24;
   const platform = sp.platform === 'Android' || sp.platform === 'Windows' ? sp.platform : undefined;
-  const games = await listGames({ type: 'download', platform, limit: 24 });
-  const both = await listGames({ type: 'both', platform, limit: 24 });
+  const games = await listGames({ type: 'download', platform, q: sp.q, limit: 24, offset });
+  const both = await listGames({ type: 'both', platform, q: sp.q, limit: 24, offset });
   const rows = [...games, ...both.filter((b) => !games.some((g) => g.id === b.id))];
-  const chip = (p?: string) => `/downloads${p ? `?platform=${p}` : ''}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ''}`;
+  const chip = (p?: string) => { const params = new URLSearchParams(); if (p) params.set('platform', p); if (sp.q) params.set('q', sp.q); const query = params.toString(); return `/downloads${query ? `?${query}` : ''}`; };
+  const pageHref = (n: number) => { const params = new URLSearchParams(); if (platform) params.set('platform', platform); if (sp.q) params.set('q', sp.q); if (n > 1) params.set('page', String(n)); const query = params.toString(); return `/downloads${query ? `?${query}` : ''}`; };
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -48,7 +52,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
             <article key={g.id} className="panel card-game">
               <Link href={`/games/${g.slug}`} aria-label={g.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
+                <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -63,7 +67,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
                   {g.file_size_bytes ? <span className="badge">{fmtBytes(g.file_size_bytes)}</span> : null}
                 </div>
                 <div className="mt-auto pt-2">
-                  <GameActions gameId={g.id} slug={g.slug} gameType="download" assets={g.download_assets} lang={lang}
+                  <GameActions gameId={g.id} slug={g.slug} gameType="download" assets={g.download_assets} hasSource={!!g.download_url} lang={lang}
                     labels={{ play: t(lang, 'play_now'), download: t(lang, 'download'), fav: t(lang, 'add_favorite'), unfav: t(lang, 'remove_favorite'), report: t(lang, 'report'), reason: t(lang, 'report_reason'), submit: t(lang, 'submit'), signIn: t(lang, 'sign_in_hint') }} />
                 </div>
               </div>
@@ -71,6 +75,10 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
           ))}
         </div>
       )}
+      {(page > 1 || games.length === 24 || both.length === 24) ? <nav className="mt-8 flex gap-3" aria-label="Pagination">
+        {page > 1 ? <Link className="btn ghost" href={pageHref(page - 1)}>← Previous</Link> : null}
+        {(games.length === 24 || both.length === 24) ? <Link className="btn ghost" href={pageHref(page + 1)}>Next →</Link> : null}
+      </nav> : null}
     </div>
   );
 }

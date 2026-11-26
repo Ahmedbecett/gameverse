@@ -16,8 +16,10 @@ const engine: EngineModule = {
     let matched = 0;
     let startedAt = 0;
     let ended = false;
+    let mismatchTimer: ReturnType<typeof setTimeout> | undefined;
 
     function deal() {
+      clearTimeout(mismatchTimer);
       const syms = [...Array(PAIRS).keys(), ...Array(PAIRS).keys()]
         .map((s) => ({ s, r: Math.random() }))
         .sort((a, b) => a.r - b.r)
@@ -85,7 +87,7 @@ const engine: EngineModule = {
         draw();
       } else {
         lock = true; draw();
-        setTimeout(() => { cards[a].flipped = false; cards[i].flipped = false; lock = false; draw(); }, 700);
+        mismatchTimer = setTimeout(() => { cards[a].flipped = false; cards[i].flipped = false; lock = false; draw(); }, 700);
       }
     }
 
@@ -100,7 +102,7 @@ const engine: EngineModule = {
     deal();
     return {
       restart: deal,
-      stop: () => { canvas.removeEventListener('click', onClick); canvas.removeEventListener('touchstart', onTouch); }
+      stop: () => { clearTimeout(mismatchTimer); canvas.removeEventListener('click', onClick); canvas.removeEventListener('touchstart', onTouch); }
     };
   }
 };

@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import type { GameRow } from '@/lib/games';
 import type { Lang } from '@/lib/i18n';
@@ -14,7 +15,7 @@ export default function GameCard({ g, lang }: { g: GameRow; lang: Lang }) {
       <Link href={isPlay ? `/play/${g.slug}` : `/games/${g.slug}`} aria-label={g.title} className="no-underline">
         <span className="art">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" />
+          <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" />
           {g.category_name ? <span className="badge art-badge" style={{ background: 'color-mix(in srgb, var(--bg) 70%, transparent)' }}>{g.category_name}</span> : null}
           <span className="art-cta" aria-hidden="true">
             {isPlay

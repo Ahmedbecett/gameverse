@@ -19,13 +19,19 @@ export async function POST(req: NextRequest) {
   );
   const results: { id: number; status: string }[] = [];
   for (const r of rows) {
-    let status = 'broken';
+    let status = 'unchecked';
     if (r.download_url) {
       try {
-        const res = await fetch(r.download_url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) });
-        status = res.ok ? 'ok' : 'broken';
-      } catch { status = 'broken'; }
-    } else status = 'unchecked';
+        let res = await fetch(r.download_url, { method: 'HEAD', redirect: 'follow', signal: AbortSignal.timeout(15000) });
+        // Some official hosts reject HEAD. Never label timeouts, rate limits or
+        // access denials as broken; they need a manual check.
+        if ([403, 405, 501].includes(res.status)) {
+          res = await fetch(r.download_url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(15000) });
+          await res.body?.cancel();
+        }
+        status = res.ok ? 'ok' : [404, 410].includes(res.status) ? 'broken' : 'unchecked';
+      } catch { status = 'unchecked'; }
+    }
     await exec(`UPDATE gameverse.games SET link_status = $1, link_checked_at = now() WHERE id = $2`, [status, r.id]);
     results.push({ id: r.id, status });
   }

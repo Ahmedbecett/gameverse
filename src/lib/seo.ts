@@ -76,8 +76,7 @@ export function videoGameJsonLd(g: {
     url: `${site.url}/games/${g.slug}`,
     image: g.cover.startsWith('http') ? g.cover : `${site.url}${g.cover}`,
     gamePlatform: g.platforms.map((p) => (p === 'Web' ? 'WebBrowser' : p)),
-    author: { '@type': 'Organization', name: g.developer || 'GameVerse Studio' },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
+    author: { '@type': 'Organization', name: g.developer || 'GameVerse Studio' }
   };
   if (g.ratingAvg && g.ratingCount && g.ratingCount > 0) {
     obj.aggregateRating = { '@type': 'AggregateRating', ratingValue: g.ratingAvg, ratingCount: g.ratingCount };

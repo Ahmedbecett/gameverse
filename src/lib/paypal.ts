@@ -75,6 +75,7 @@ export async function createCheckoutOrder(opts: {
   const c = cfg();
   const j = await api<any>(c, '/v2/checkout/orders', {
     method: 'POST',
+    headers: { 'PayPal-Request-Id': `order-${opts.referenceId}` },
     body: JSON.stringify({
       intent: 'CAPTURE',
       purchase_units: [
@@ -112,14 +113,14 @@ export async function verifyAndCapture(paypalOrderId: string, captureNow: boolea
   const c = cfg();
   let order = await api<any>(c, `/v2/checkout/orders/${paypalOrderId}`);
   if (captureNow && order.status === 'APPROVED') {
-    order = await api<any>(c, `/v2/checkout/orders/${paypalOrderId}/capture`, { method: 'POST', body: '{}' });
+    order = await api<any>(c, `/v2/checkout/orders/${paypalOrderId}/capture`, { method: 'POST', headers: { 'PayPal-Request-Id': `capture-${paypalOrderId}` }, body: '{}' });
   }
   const unit = order.purchase_units?.[0];
   const capture = unit?.payments?.captures?.[0];
   return {
     paypalOrderId: order.id,
     captureId: capture?.id ?? null,
-    status: order.status,
+    status: order.status === 'COMPLETED' && capture?.status !== 'COMPLETED' ? (capture?.status ?? 'PENDING') : order.status,
     capturedCents: capture?.amount?.value != null ? Math.round(Number(capture.amount.value) * 100) : null,
     currency: capture?.amount?.currency_code ?? unit?.amount?.currency_code ?? null,
     raw: order
@@ -130,6 +131,7 @@ export async function refundCapture(captureId: string, amountCents: number, curr
   const c = cfg();
   const j = await api<any>(c, `/v2/payments/captures/${captureId}/refund`, {
     method: 'POST',
+    headers: { 'PayPal-Request-Id': `refund-${captureId}` },
     body: JSON.stringify({ amount: { currency_code: currency, value: centsToDecimal(amountCents) } })
   });
   return { refundId: j.id, status: j.status, raw: j };

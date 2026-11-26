@@ -58,8 +58,8 @@ export function middleware(req: NextRequest) {
   };
 
   if (path === '/admin' || path.startsWith('/admin/')) {
-    if (!req.cookies.has('gv_session')) {
-      return NextResponse.redirect(new URL('/admin', req.url), 307);
+    if (path !== '/admin' && !req.cookies.has('gv_session')) {
+      return withCsp(NextResponse.redirect(new URL('/admin', req.url), 307));
     }
     return withCsp(NextResponse.next({ request: { headers: fwd } }));
   }

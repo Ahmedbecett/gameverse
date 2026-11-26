@@ -35,12 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/game-of-the-day`, changeFrequency: 'daily', priority: 0.6 },
     { url: `${site.url}/partners`, changeFrequency: 'monthly', priority: 0.4 }
   ];
-  // Index the public game details rather than sign-in-gated play pages.
+  // The play page is sign-in gated; index the public, informative game page instead.
   const gameUrls: MetadataRoute.Sitemap = games.map((g) => ({
     url: `${site.url}/games/${g.slug}`, lastModified: new Date(g.updated_at || g.created_at), changeFrequency: 'weekly' as const, priority: 0.8
   }));
   const news = await q<{ slug: string; updated_at: string | null; created_at: string }>(
-    `SELECT slug, updated_at, created_at FROM gameverse.news ORDER BY created_at DESC LIMIT 100`);
+    `SELECT slug, updated_at, created_at FROM gameverse.news ORDER BY created_at DESC`);
   const newsUrls: MetadataRoute.Sitemap = news.map((n) => ({
     url: `${site.url}/news/${n.slug}`, lastModified: new Date(n.updated_at ?? n.created_at), changeFrequency: 'monthly' as const, priority: 0.5
   }));
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site.url}/community`, changeFrequency: 'daily', priority: 0.6 }
   ];
   const profiles = await q<{ username: string }>(
-    `SELECT username FROM gameverse.users WHERE profile_public = true AND username IS NOT NULL ORDER BY created_at LIMIT 100`
+    `SELECT username FROM gameverse.users WHERE profile_public = true AND username IS NOT NULL ORDER BY created_at`
   );
   const profileUrls: MetadataRoute.Sitemap = profiles.map((p) => ({ url: `${site.url}/players/${encodeURIComponent(p.username)}`, changeFrequency: 'weekly' as const, priority: 0.3 }));
   return [...statics, ...categoryUrls, ...gameUrls, ...newsUrls, ...collectionUrls, ...storeUrls, ...profileUrls];
