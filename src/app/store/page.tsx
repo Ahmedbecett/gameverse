@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { listPublishedProducts } from '@/lib/store';
 import { prefs } from '@/lib/prefs';
@@ -31,7 +32,7 @@ export default async function StorePage() {
             <article key={p.id} className="panel card-game">
               <Link href={`/store/${p.slug}`} aria-label={p.localized?.title ?? p.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.cover_image || '/covers/fallback.svg'} alt={`${p.title} cover`} width={640} height={360} loading="lazy"
+                <GameCover src={p.cover_image || '/covers/fallback.svg'} alt={`${p.title} cover`} width={640} height={360} loading="lazy"
                   style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">

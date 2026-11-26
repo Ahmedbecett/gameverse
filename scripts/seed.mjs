@@ -53,7 +53,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine, art and sounds are original.',
     instructions: 'Tap or click two cards to flip them. Match all pairs. Fewer moves = higher score. Works with mouse and touch.',
-    cover_image: '/covers/memory-grid.png'
+    cover_image: '/covers/memory-grid.webp'
   },
   {
     slug: 'numfuse', title: 'NumFuse', category: 'puzzle',
@@ -63,7 +63,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Original implementation and artwork.',
     instructions: 'Swipe or use arrow keys to slide all tiles. Equal tiles merge into their sum. Reach 2048 to win.',
-    cover_image: '/covers/numfuse.png'
+    cover_image: '/covers/numfuse.webp'
   },
   {
     slug: 'pixel-trail', title: 'Pixel Trail', category: 'adventure',
@@ -73,7 +73,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine and level design are original.',
     instructions: 'Arrow keys / A-D to run, Space or W or on-screen button to jump. On touch screens use the on-screen controls. Collect all cores to open the portal.',
-    cover_image: '/covers/pixel-trail.png'
+    cover_image: '/covers/pixel-trail.webp'
   },
   {
     slug: 'neon-lane', title: 'Neon Lane', category: 'racing',
@@ -83,7 +83,7 @@ const games = [
     developer: 'GameVerse Studio', license_type: 'Original — GameVerse owned',
     source_note: 'Built in-house for GameVerse. Canvas engine and artwork are original.',
     instructions: 'Left/Right arrows or A/D to steer; on touch, tap the left or right half of the play area. Avoid traffic; speed increases over time.',
-    cover_image: '/covers/neon-lane.png'
+    cover_image: '/covers/neon-lane.webp'
   },
   {
     slug: 'mindustry', title: 'Mindustry', category: 'strategy',
@@ -98,7 +98,7 @@ const games = [
     source_note: 'Official GitHub release v160.7 (published 2026-10-08). We link the official artifact only; nothing is re-hosted.',
     version: 'v160.7', file_size_bytes: 88677884, released_at: '2026-10-08T00:20:39Z',
     requirements: 'Java 8+ runtime. 2 GB RAM recommended.',
-    cover_image: '/covers/mindustry.jpg'
+    cover_image: '/covers/mindustry-v1.webp'
   },
   {
     slug: 'unciv', title: 'Unciv', category: 'strategy',
@@ -114,7 +114,7 @@ const games = [
     source_note: 'Official GitHub release 4.22.12 (published 2026-10-18). Official artifacts only; nothing re-hosted.',
     version: '4.22.12', file_size_bytes: 104808662, released_at: '2026-10-18T14:39:16Z',
     requirements: 'Desktop: Java 8+. Android 5.0+. 1 GB RAM.',
-    cover_image: '/covers/unciv.jpg'
+    cover_image: '/covers/unciv.webp'
   },
   {
     slug: 'shattered-pixel-dungeon', title: 'Shattered Pixel Dungeon', category: 'adventure',
@@ -130,7 +130,7 @@ const games = [
     source_note: 'Official GitHub release v4.0.2 (published 2026-10-07). Official artifacts only; nothing re-hosted.',
     version: 'v4.0.2', file_size_bytes: 108216769, released_at: '2026-10-07T16:13:50Z',
     requirements: 'Desktop: Java 8+. Android 4.4+. 1 GB RAM.',
-    cover_image: '/covers/shattered-pixel-dungeon.webp'
+    cover_image: '/covers/shattered-pixel-dungeon-v1.webp'
   },
   {
     slug: 'supertuxkart', title: 'SuperTuxKart', category: 'racing',
@@ -146,7 +146,7 @@ const games = [
     source_note: 'Official GitHub release 1.5 (published 2025-10-20). Official artifacts only; nothing re-hosted.',
     version: '1.5', file_size_bytes: 922430727, released_at: '2025-10-20T16:48:01Z',
     requirements: 'GPU with OpenGL 3.3+. 1 GB RAM. Android 5.0+.',
-    cover_image: '/covers/supertuxkart.jpg'
+    cover_image: '/covers/supertuxkart.webp'
   },
   {
     slug: 'gta-san-andreas', title: 'GTA: San Andreas (official store)', category: 'action',
@@ -158,7 +158,7 @@ const games = [
     developer: 'Rockstar Games', license_type: 'Commercial — official store only',
     source_note: 'Official Rockstar page (verified reachable 2026-10-20). No binaries, keys or modified files are offered here — purchase/download happens on the owner’s official store.',
     version: 'Official store edition', requirements: 'See official store page for platform requirements.',
-    cover_image: '/covers/gta-san-andreas.png'
+    cover_image: '/covers/gta-san-andreas-v1.webp'
   },
   {
     slug: 'minecraft', title: 'Minecraft (official site)', category: 'sandbox',
@@ -170,7 +170,7 @@ const games = [
     developer: 'Mojang Studios', license_type: 'Commercial — official store only',
     source_note: 'Official minecraft.net page. Link check from our build sandbox was network-blocked (status left “unchecked”); verify from the admin panel on a normal connection.',
     version: 'Official launcher', requirements: 'See official site for platform requirements.',
-    cover_image: '/covers/minecraft.png'
+    cover_image: '/covers/minecraft-v1.webp'
   },
   {
     slug: 'luanti', title: 'Luanti (formerly Minetest)', category: 'sandbox',
@@ -186,7 +186,7 @@ const games = [
     source_note: 'Official GitHub release 5.17.0 (published 2026-08-20, tag page verified). Artifacts are published by the developers on that page; we re-host nothing.',
     version: '5.17.0', file_size_bytes: 17539019, released_at: '2026-08-20T17:45:51Z',
     requirements: 'OpenGL 2.1+. 1 GB RAM. Android 5.0+.',
-    cover_image: '/covers/luanti.jpg'
+    cover_image: '/covers/luanti.webp'
   },
   {
     slug: 'warzone-2100', title: 'Warzone 2100', category: 'strategy',
@@ -202,7 +202,7 @@ const games = [
     source_note: 'Official GitHub release 4.7.0 (published 2026-04-07, tag page verified). Official artifacts only; nothing re-hosted.',
     version: '4.7.0', file_size_bytes: 393141150, released_at: '2026-04-07T15:47:54Z',
     requirements: 'OpenGL 2.1+. 1 GB RAM.',
-    cover_image: '/covers/warzone-2100.jpg'
+    cover_image: '/covers/warzone-2100.webp'
   },
   {
     slug: 'openra', title: 'OpenRA', category: 'strategy',
@@ -218,7 +218,7 @@ const games = [
     source_note: 'Official GitHub release release-20250330 (published 2025-03-30, tag page verified). Official artifacts only; nothing re-hosted.',
     version: 'release-20250330', file_size_bytes: 61266292, released_at: '2025-03-30T17:36:43Z',
     requirements: '.NET runtime bundled. 2 GB RAM.',
-    cover_image: '/covers/openra.jpg'
+    cover_image: '/covers/openra.webp'
   }
 ];
 

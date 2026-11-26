@@ -155,8 +155,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
               {g.screenshots.map((s, i) => (
                 <figure key={s.path} className="panel" style={{ margin: 0, overflow: 'hidden' }}>
                   <a href={s.path} target="_blank" rel="noopener" aria-label={`${g.title} screenshot ${i + 1}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={s.path} alt={`${g.title} screenshot ${i + 1}`} width={1024} height={768} loading="lazy"
+                    <GameCover src={s.path} alt={`${g.title} screenshot ${i + 1}`} width={1024} height={576} loading="lazy"
                       style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />
                   </a>
                   <figcaption className="mut p-2" style={{ fontSize: 10.5, lineHeight: 1.4 }}>{s.credit} · {s.license}</figcaption>

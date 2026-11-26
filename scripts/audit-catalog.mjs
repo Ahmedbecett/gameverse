@@ -1,6 +1,11 @@
 /* Checks bundled artwork and engines; DATABASE_URL adds a read-only audit of published rows.
-   Network cover checks are deliberately not run: unreachable is not proof of a broken image. */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+   Network cover checks are deliberately not run: unreachable is not proof of a broken image.
+
+   2026-11-26: also enforces the cover-art contract that the audit showed we were
+   breaking everywhere — every shipped cover must be <= 260 KB and 16:9 within a
+   small tolerance, and any cover a migration *replaces* must no longer ship. Run
+   it in CI (`npm run audit`) so a 2 MB PNG cannot come back. */
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import pg from 'pg';
 const publicRoot = resolve('public');
@@ -9,10 +14,68 @@ function localExists(path) {
   return full.startsWith(publicRoot + sep) && existsSync(full);
 }
 const files = ['scripts/seed.mjs', ...readdirSync('migrations').filter(f => f.endsWith('.sql')).map(f => `migrations/${f}`)];
-const covers = new Set();
-for (const file of files) for (const m of readFileSync(file, 'utf8').matchAll(/\/covers\/[a-zA-Z0-9_.-]+/g)) covers.add(m[0]);
+const migrationFiles = readdirSync('migrations').filter(f => f.endsWith('.sql'));
+
+/* --- cover-art contract: size + aspect ratio of every cover we actually ship --- */
+const MAX_COVER_BYTES = 260 * 1024;
+const RATIO_TOLERANCE = 0.06;
+const imageSize = (full) => {
+  const b = readFileSync(full);
+  if (b.slice(0, 8).toString('hex') === '89504e470d0a1a0a') return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+      const len = b.readUInt16BE(i + 2);
+      if (!len) break;
+      i += 2 + len;
+    }
+  }
+  if (b.slice(0, 4).toString() === 'RIFF' && b.slice(8, 12).toString() === 'WEBP') {
+    const fmt = b.slice(12, 16).toString();
+    if (fmt === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (fmt === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  }
+  return null; // svg: vector, ratio is authored, skip
+};
+/* Paths retired by a migration (old_path) are historical and must not ship as live covers. */
+const retired = new Set();
+for (const f of migrationFiles) {
+  const sql = readFileSync(`migrations/${f}`, 'utf8');
+  // ('slug', '/covers/old', '/covers/new') and ('/covers/old', '/covers/new')
+  for (const m of sql.matchAll(/\('(?:[a-z0-9-]+)',\s*'\/covers\/([a-zA-Z0-9_.-]+)'|\('\/covers\/([a-zA-Z0-9_.-]+)'/g)) retired.add(`/covers/${m[1] ?? m[2]}`);
+}
+
+/* Live cover paths = what seed/migrations still point at, minus the paths a
+   migration has retired (old_path column) — those are historical, not shipped. */
+const referenced = new Set();
+for (const file of files) for (const m of readFileSync(file, 'utf8').matchAll(/\/covers\/[a-zA-Z0-9_.-]+/g)) referenced.add(m[0]);
 let errors = 0;
-for (const cover of covers) if (!localExists(cover)) { console.error('Missing bundled cover:', cover); errors++; }
+for (const cover of referenced) if (!localExists(cover) && !retired.has(cover)) { console.error('Missing bundled cover:', cover); errors++; }
+const covers = new Set([...referenced].filter((c) => !retired.has(c)));
+
+/* Contract checks apply to files the catalogue actually serves. */
+for (const cover of covers) {
+  const full = resolve(publicRoot, '.' + cover);
+  if (!existsSync(full)) continue;
+  const size = statSync(full).size;
+  if (size > MAX_COVER_BYTES) { console.error(`Cover too heavy (${(size / 1024) | 0} KB > ${MAX_COVER_BYTES / 1024} KB):`, cover); errors++; }
+  const dims = imageSize(full);
+  if (dims) {
+    const [w, h] = dims;
+    if (Math.abs(w / h - 16 / 9) > RATIO_TOLERANCE) { console.error(`Cover not 16:9 (${w}x${h}):`, cover); errors++; }
+  }
+  const twin = cover.replace(/\.(png|jpe?g)$/i, '.webp');
+  if (twin !== cover && existsSync(resolve(publicRoot, '.' + twin))) {
+    console.error('Unoptimised cover served while a webp twin exists:', cover); errors++;
+  }
+}
+/* Every card <img> must go through GameCover (missing file -> fallback, never a broken icon). */
+for (const f of ['src/components/games/GameCard.tsx']) {
+  if (!readFileSync(f, 'utf8').includes('GameCover')) { console.error(`${f}: cover <img> must use GameCover`); errors++; }
+}
 const canvas = readFileSync('src/components/games/GameCanvas.tsx', 'utf8');
 const engines = readdirSync('src/games/engines').filter(f => f.endsWith('.ts')).map(f => f.slice(0, -3));
 for (const engine of engines) if (!canvas.includes(`'${engine}':`) && !canvas.includes(`${engine}:`)) { console.error('Unregistered engine:', engine); errors++; }

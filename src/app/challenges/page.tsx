@@ -8,6 +8,7 @@ import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import AdSlot from '@/components/ads/AdSlot';
 import ChallengeCountdown from '@/components/challenges/ChallengeCountdown';
 import { originalCover } from '@/lib/cover';
+import GameCover from '@/components/games/GameCover';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +33,7 @@ export default async function ChallengesPage() {
         <>
           <div className="panel glow mt-6 grid gap-6 p-6 md:grid-cols-[240px_1fr]" data-testid="challenge-today">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={originalCover(game.cover_image)} alt={`${game.title} cover art`} width={320} height={180}
+            <GameCover src={originalCover(game.cover_image)} alt={`${game.title} cover art`} width={320} height={180}
               style={{ width: '100%', height: 135, objectFit: 'cover', borderRadius: 12, border: '1px solid var(--line)' }} />
             <div>
               <p className="mut tiny">{t(lang, 'todays_game')} · <ChallengeCountdown /></p>
