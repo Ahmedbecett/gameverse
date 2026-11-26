@@ -1,6 +1,6 @@
 /* G1 — premium store core. Prices are ALWAYS recomputed server-side from the products
    table; client-supplied totals are ignored. Fulfilment is idempotent (unique capture id). */
-import { one, q, exec, transaction } from './db';
+import { one, q, exec } from './db';
 import type { SessionUser } from './auth';
 import { discountPct, sumItems } from './money';
 import * as paypal from './paypal';
@@ -44,29 +44,28 @@ export type OrderItem = { id: number; order_id: string; product_id: number; titl
 /* Server-side cart → order. Client sends only product ids + quantities. */
 export async function createOrder(user: SessionUser, items: { productId: number; qty: number }[]): Promise<Order> {
   if (!items.length) throw new Error('empty-cart');
-  if (items.length > 20 || items.some((it) => !it || !Number.isSafeInteger(it.productId) || it.productId < 1 || !Number.isInteger(it.qty) || it.qty < 1 || it.qty > 10) || new Set(items.map((it) => it.productId)).size !== items.length) throw new Error('bad-items');
-  return transaction(async (client) => {
-    const result = await client.query<Product>(`SELECT * FROM gameverse.products WHERE id = ANY($1::int[]) FOR SHARE`, [items.map((it) => it.productId)]);
-    const byId = new Map(result.rows.map((p) => [p.id, p]));
-    const products = items.map((it) => {
-      const p = byId.get(it.productId);
-      if (!p || p.status !== 'published') throw new Error(`product-unavailable:${it.productId}`);
-      return p;
-    });
-    if (products.some((p) => p.currency !== products[0].currency || p.price_cents <= 0)) throw new Error('invalid-cart-currency-or-price');
-    const subtotal = sumItems(products.map((p, i) => ({ unitCents: p.price_cents, qty: items[i].qty })));
-    if (!Number.isSafeInteger(subtotal) || subtotal > 2147483647) throw new Error('bad-items');
-    const order = (await client.query<Order>(
-      `INSERT INTO gameverse.orders (user_id, status, currency, subtotal_cents, discount_cents, total_cents)
-       VALUES ($1, 'created', $2, $3, 0, $3) RETURNING *`, [user.id, products[0].currency, subtotal]
-    )).rows[0];
-    for (let i = 0; i < products.length; i++) {
-      const p = products[i];
-      await client.query(`INSERT INTO gameverse.order_items (order_id, product_id, title_snapshot, unit_cents, qty) VALUES ($1, $2, $3, $4, $5)`,
-        [order.id, p.id, p.title, p.price_cents, items[i].qty]);
-    }
-    return order;
-  });
+  const clean = items.slice(0, 20).map((it) => ({ productId: Number(it.productId), qty: Math.min(10, Math.max(1, Number(it.qty) || 1)) }));
+  const products: Product[] = [];
+  for (const it of clean) {
+    const p = await getProduct(it.productId);
+    if (!p || p.status !== 'published') throw new Error(`product-unavailable:${it.productId}`);
+    products.push(p);
+  }
+  const priced = products.map((p, i) => ({ p, qty: clean[i].qty, unitCents: p.price_cents }));
+  const subtotal = sumItems(priced);
+  const order = await one<Order>(
+    `INSERT INTO gameverse.orders (user_id, status, currency, subtotal_cents, discount_cents, total_cents)
+     VALUES ($1, 'created', $2, $3, 0, $3) RETURNING *`,
+    [user.id, products[0].currency, subtotal]
+  );
+  for (const { p, qty } of priced) {
+    await exec(
+      `INSERT INTO gameverse.order_items (order_id, product_id, title_snapshot, unit_cents, qty)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [order!.id, p.id, p.title, p.price_cents, qty]
+    );
+  }
+  return order!;
 }
 
 export async function getOrderWithItems(orderId: string): Promise<{ order: Order; items: OrderItem[] } | null> {
@@ -113,7 +112,7 @@ export async function settleOrder(orderId: string): Promise<{ status: string; ca
   const result = await paypal.verifyAndCapture(order.paypal_order_id, true);
 
   if (result.status === 'DECLINED' || result.status === 'VOIDED') {
-    await exec(`UPDATE gameverse.orders SET status = 'failed', updated_at = now() WHERE id = $1 AND status NOT IN ('fulfilled', 'refunded')`, [order.id]);
+    await exec(`UPDATE gameverse.orders SET status = 'failed', updated_at = now() WHERE id = $1`, [order.id]);
     return { status: 'failed', captureId: null, fulfilled: false };
   }
   if (result.status !== 'COMPLETED' || !result.captureId) {
@@ -121,33 +120,40 @@ export async function settleOrder(orderId: string): Promise<{ status: string; ca
   }
   /* Amount integrity: PayPal capture must equal the server-computed total. */
   if (result.capturedCents !== order.total_cents || result.currency !== order.currency) {
-    await exec(`UPDATE gameverse.orders SET status = 'failed', updated_at = now() WHERE id = $1 AND status NOT IN ('fulfilled', 'refunded')`, [order.id]);
+    await exec(`UPDATE gameverse.orders SET status = 'failed', updated_at = now() WHERE id = $1`, [order.id]);
     throw new Error('amount-mismatch');
   }
-  return transaction(async (client) => {
-    const locked = (await client.query<Order>(`SELECT * FROM gameverse.orders WHERE id = $1 FOR UPDATE`, [order.id])).rows[0];
-    if (!locked) throw new Error('order-not-found');
-    if (locked.status === 'refunded') return { status: 'refunded', captureId: result.captureId, fulfilled: false };
-    const existing = (await client.query<{ order_id: string }>(`SELECT order_id FROM gameverse.payments WHERE paypal_capture_id = $1`, [result.captureId])).rows[0];
-    if (existing && existing.order_id !== order.id) throw new Error('capture-already-used');
-    if (!existing) {
-      const inserted = await client.query(
-        `INSERT INTO gameverse.payments (order_id, paypal_capture_id, status, amount_cents, currency, raw)
-         VALUES ($1, $2, 'completed', $3, $4, $5) ON CONFLICT (paypal_capture_id) DO NOTHING RETURNING order_id`,
-        [order.id, result.captureId, order.total_cents, order.currency, JSON.stringify(result.raw)]);
-      if (!inserted.rowCount) throw new Error('capture-already-used');
+  /* Idempotency: the capture id is unique in gameverse.payments. */
+  const dup = await one(`SELECT id FROM gameverse.payments WHERE paypal_capture_id = $1`, [result.captureId]);
+  if (dup) {
+    const paid = await one<Order>(`SELECT * FROM gameverse.orders WHERE id = $1`, [order.id]);
+    return { status: paid!.status, captureId: result.captureId, fulfilled: paid!.status === 'fulfilled' };
+  }
+  await exec(
+    `INSERT INTO gameverse.payments (order_id, paypal_capture_id, status, amount_cents, currency, raw)
+     VALUES ($1, $2, 'completed', $3, $4, $5)`,
+    [order.id, result.captureId, order.total_cents, order.currency, JSON.stringify(result.raw)]
+  );
+  await exec(`UPDATE gameverse.orders SET status = 'paid', paid_at = now(), updated_at = now() WHERE id = $1`, [order.id]);
+  await fulfilOrder(order.id);
+  return { status: 'fulfilled', captureId: result.captureId, fulfilled: true };
+}
+
+/* Automatic fulfilment: grant library items for every product in the paid order. */
+async function fulfilOrder(orderId: string): Promise<void> {
+  const items = await q<OrderItem>(`SELECT * FROM gameverse.order_items WHERE order_id = $1`, [orderId]);
+  const order = await one<Order>(`SELECT * FROM gameverse.orders WHERE id = $1`, [orderId]);
+  for (const it of items) {
+    for (let n = 0; n < it.qty; n++) {
+      await exec(
+        `INSERT INTO gameverse.library_items (user_id, kind, product_id, granted_by_order)
+         VALUES ($1, 'purchase', $2, $3)
+         ON CONFLICT (user_id, product_id) DO UPDATE SET revoked_at = NULL, granted_at = now()`,
+        [order!.user_id, it.product_id, orderId]
+      );
     }
-    await client.query(`UPDATE gameverse.orders SET status = 'paid', paid_at = COALESCE(paid_at, now()), updated_at = now() WHERE id = $1`, [order.id]);
-    await client.query(
-      `INSERT INTO gameverse.library_items (user_id, kind, product_id, granted_by_order)
-       SELECT $1, 'purchase', product_id, $2 FROM gameverse.order_items WHERE order_id = $2
-       ON CONFLICT (user_id, product_id) DO UPDATE SET
-         granted_by_order = CASE WHEN gameverse.library_items.revoked_at IS NULL THEN gameverse.library_items.granted_by_order ELSE EXCLUDED.granted_by_order END,
-         revoked_at = NULL, granted_at = now()`,
-      [locked.user_id, order.id]);
-    await client.query(`UPDATE gameverse.orders SET status = 'fulfilled', fulfilled_at = COALESCE(fulfilled_at, now()), updated_at = now() WHERE id = $1`, [order.id]);
-    return { status: 'fulfilled', captureId: result.captureId, fulfilled: true };
-  });
+  }
+  await exec(`UPDATE gameverse.orders SET status = 'fulfilled', fulfilled_at = now(), updated_at = now() WHERE id = $1`, [orderId]);
 }
 
 /* Refund: PayPal refund first, then revoke library access (history preserved). */
@@ -159,24 +165,13 @@ export async function refundOrder(orderId: string, reason: string): Promise<{ st
     `SELECT id, paypal_capture_id FROM gameverse.payments WHERE order_id = $1 AND status = 'completed' LIMIT 1`, [orderId]);
   if (!payment?.paypal_capture_id) throw new Error('no-capture');
   const r = await paypal.refundCapture(payment.paypal_capture_id, order.total_cents, order.currency);
-  await transaction(async (client) => {
-    await client.query(
-      `INSERT INTO gameverse.refunds (payment_id, paypal_refund_id, amount_cents, currency, status, reason)
-       VALUES ($1, $2, $3, $4, $5, $6)
-       ON CONFLICT (paypal_refund_id) DO UPDATE SET status = EXCLUDED.status`,
-      [payment.id, r.refundId, order.total_cents, order.currency, r.status === 'COMPLETED' ? 'completed' : r.status === 'PENDING' ? 'pending' : 'failed', reason]);
-    if (r.status !== 'COMPLETED') return;
-    await client.query(`UPDATE gameverse.payments SET status = 'refunded' WHERE id = $1`, [payment.id]);
-    await client.query(`UPDATE gameverse.orders SET status = 'refunded', updated_at = now() WHERE id = $1`, [orderId]);
-    // Preserve access when another fulfilled order for the product exists.
-    await client.query(
-      `UPDATE gameverse.library_items li SET
-         granted_by_order = COALESCE((SELECT oi.order_id FROM gameverse.order_items oi JOIN gameverse.orders o ON o.id = oi.order_id
-           WHERE o.user_id = li.user_id AND oi.product_id = li.product_id AND o.status = 'fulfilled' AND o.id <> $1 ORDER BY o.fulfilled_at DESC LIMIT 1), li.granted_by_order),
-         revoked_at = CASE WHEN EXISTS (SELECT 1 FROM gameverse.order_items oi JOIN gameverse.orders o ON o.id = oi.order_id
-           WHERE o.user_id = li.user_id AND oi.product_id = li.product_id AND o.status = 'fulfilled' AND o.id <> $1) THEN NULL ELSE now() END
-       WHERE li.granted_by_order = $1`, [orderId]);
-  });
+  await exec(
+    `INSERT INTO gameverse.refunds (payment_id, paypal_refund_id, amount_cents, currency, status, reason)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [payment.id, r.refundId, order.total_cents, order.currency, r.status === 'COMPLETED' ? 'completed' : 'pending', reason]);
+  await exec(`UPDATE gameverse.payments SET status = 'refunded' WHERE id = $1`, [payment.id]);
+  await exec(`UPDATE gameverse.orders SET status = 'refunded', updated_at = now() WHERE id = $1`, [orderId]);
+  await exec(`UPDATE gameverse.library_items SET revoked_at = now() WHERE granted_by_order = $1`, [orderId]);
   return { status: r.status };
 }
 

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireStudio, getSubmission, logSubmissionEvent, COVER_PATH } from '@/lib/devportal';
 import { checkImage } from '@/lib/zip';
 import { limits } from '@/lib/rate-limit';
-import { transaction } from '@/lib/db';
+import { exec } from '@/lib/db';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -23,15 +23,11 @@ export async function POST(req: NextRequest, { params }: Params) {
   const checked = checkImage(buf, file.name || 'cover.png');
   if ('error' in checked) return NextResponse.json({ error: checked.error }, { status: 400 });
   const path = `${COVER_PATH}.png`;
-  await transaction(async (client) => {
-    await client.query(
-      `INSERT INTO gameverse.dev_build_files (submission_id, path, mime, size, data) VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (submission_id, path) DO UPDATE SET mime = EXCLUDED.mime, size = EXCLUDED.size, data = EXCLUDED.data`,
-      [id, path, checked.mime, buf.length, buf]);
-    if (s.published_game_id) {
-      await client.query(`UPDATE gameverse.games SET cover_image = $1, updated_at = now() WHERE id = $2`, [`/api/dev-build/${id}/${path}`, s.published_game_id]);
-    }
-  });
+  await exec(`DELETE FROM gameverse.dev_build_files WHERE submission_id = $1 AND path LIKE $2`, [id, `${COVER_PATH}%`]);
+  await exec(
+    `INSERT INTO gameverse.dev_build_files (submission_id, path, mime, size, data) VALUES ($1, $2, $3, $4, $5)`,
+    [id, path, checked.mime, buf.length, buf]
+  );
   await logSubmissionEvent(id, ctx.user.email, 'screenshot_uploaded', file.name);
   return NextResponse.json({ ok: true, path });
 }

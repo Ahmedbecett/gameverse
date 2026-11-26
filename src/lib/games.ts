@@ -49,7 +49,6 @@ export type ListOpts = { q?: string; category?: string; platform?: string; sort?
 /* Defensive row normalization: legacy/inserted rows may carry json objects
    where arrays are expected (download_assets '{}') — never crash the UI. */
 function normGame(g: GameRow): GameRow {
-  if (g && !g.cover_image?.trim()) g.cover_image = '/covers/fallback.svg';
   if (g && !Array.isArray(g.download_assets)) g.download_assets = [];
   if (g && !Array.isArray(g.platforms)) g.platforms = [];
   if (g && !Array.isArray(g.screenshots)) g.screenshots = [];
@@ -65,9 +64,9 @@ export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   if (o.type) { params.push(o.type); where.push(`g.game_type = $${params.length}`); }
   if (o.original) where.push(`g.engine IS NOT NULL`);
   const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
-  const limit = Number.isFinite(Number(o.limit)) ? Math.max(1, Math.min(Math.floor(Number(o.limit)), 48)) : 24;
-  const offset = Number.isFinite(Number(o.offset)) ? Math.max(0, Math.min(Math.floor(Number(o.offset)), 1000000)) : 0;
-  return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort}, g.id DESC LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
+  const limit = Math.min(Number(o.limit ?? 24) || 24, 48);
+  const offset = Math.max(Number(o.offset ?? 0) || 0, 0);
+  return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
 }
 
 export async function getGame(slug: string): Promise<GameRow | null> {
@@ -76,10 +75,10 @@ export async function getGame(slug: string): Promise<GameRow | null> {
 }
 
 export async function relatedGames(g: GameRow, limit = 4): Promise<GameRow[]> {
-  return (await q<GameRow>(
+  return q<GameRow>(
     `${SELECT} WHERE g.status='published' AND g.id <> $1 AND (g.category_id = $2 OR $2 IS NULL) ORDER BY play_count::int DESC LIMIT $3`,
     [g.id, g.category_id, limit]
-  )).map(normGame);
+  );
 }
 
 export async function homeStats() {

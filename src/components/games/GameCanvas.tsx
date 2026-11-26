@@ -4,7 +4,6 @@ import type { EngineHandle, EngineModule } from '@/games/engine-types';
 import { audio } from '@/games/fx';
 
 const MODULES: Record<string, () => Promise<EngineModule>> = {
-  'meteor-catch': () => import('@/games/engines/meteor-catch').then((m) => m.default),
   'memory-grid': () => import('@/games/engines/memory-grid').then((m) => m.default),
   numfuse: () => import('@/games/engines/numfuse').then((m) => m.default),
   'pixel-trail': () => import('@/games/engines/pixel-trail').then((m) => m.default),
@@ -34,7 +33,6 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
   const [score, setScore] = useState(0);
   const [ended, setEnded] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [canPause, setCanPause] = useState(false);
   const [muted, setMuted] = useState(audio.isMuted());
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [ach, setAch] = useState<{ key: string; icon: string; name: string; name_ar: string }[] | null>(null);
@@ -52,7 +50,6 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
         handleRef.current = mod.start(canvasRef.current, {
           onScore: (s) => setScore(s),
           onEnd: (s) => {
-            setScore(s);
             setEnded(true);
             const durationSec = Math.max(1, Math.round((Date.now() - startedAt.current) / 1000));
             fetch('/api/play-sessions', {
@@ -67,7 +64,6 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
             }).catch(() => undefined);
           }
         });
-        setCanPause(!!handleRef.current?.pause);
         setState('ready');
       } catch (err) {
         console.error('[engine-load]', err);
@@ -78,8 +74,7 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
   }, [engineKey, slug]);
 
   const restart = () => {
-    if (paused) handleRef.current?.pause?.();
-    setEnded(false); setScore(0); setPaused(false); startedAt.current = Date.now();
+    setEnded(false); setScore(0); startedAt.current = Date.now();
     handleRef.current?.restart();
   };
 
@@ -96,7 +91,7 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
         <p className="font-bold" style={{ fontSize: 15 }}>{labels.score}: <span data-testid="live-score">{score}</span></p>
         <div className="flex gap-2">
           <button className="btn small green" onClick={restart}>{labels.restart}</button>
-          <button className="btn ghost small" disabled={!canPause} aria-pressed={paused} onClick={() => { handleRef.current?.pause?.(); setPaused((p) => !p); }}>
+          <button className="btn ghost small" aria-pressed={paused} onClick={() => { handleRef.current?.pause?.(); setPaused((p) => !p); }}>
             {paused ? '▶' : '❚❚'} {labels.pause}
           </button>
           <button className="btn ghost small" aria-pressed={muted} aria-label={labels.sound} onClick={() => setMuted(audio.toggle())}>
@@ -131,7 +126,6 @@ export default function GameCanvas({ engineKey, slug, instructions, labels, touc
               onPointerDown={() => handleRef.current?.input?.(a, true)}
               onPointerUp={() => handleRef.current?.input?.(a, false)}
               onPointerLeave={() => handleRef.current?.input?.(a, false)}
-              onPointerCancel={() => handleRef.current?.input?.(a, false)}
             >
               {a === 'left' ? '◀' : a === 'right' ? '▶' : '⤒'}
             </button>

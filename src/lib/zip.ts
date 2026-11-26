@@ -120,7 +120,6 @@ export function parseZip(buf: Buffer): { entries: ZipEntry[]; report: ZipReport 
     }
   }
   if (!files.some((r) => r.path === 'index.html')) return fail('No index.html entry point at the archive root.');
-  if (files.some((r) => r.path.startsWith('__gv__/'))) return fail('The __gv__/ directory is reserved for platform assets.');
 
   // Content scan of text assets.
   const origins = new Set<string>();

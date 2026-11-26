@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   return {
     title,
     alternates: await localizedAlternates(category ? `/games/category/${category.slug}` : '/games'),
-    robots: { index: !['q', 'category', 'platform', 'type', 'sort', 'page'].some((key) => sp[key]), follow: true }
+    robots: { index: !sp.q, follow: true }
   };
 }
 
@@ -37,15 +37,12 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
   /* Unknown category = genuinely missing page. A 200 with "no games found"
      was flagged by Google as Soft 404 on 2026-11-17. */
   if (sp.category && !(await getCategory(sp.category))) notFound();
-  const page = Math.max(1, Math.min(1000, Math.floor(Number(sp.page) || 1)));
-  const offset = (page - 1) * 24;
-  const pageHref = (n: number) => { const query = new URLSearchParams(); for (const [k, v] of Object.entries(sp)) if (v && k !== 'page') query.set(k, v); if (n > 1) query.set('page', String(n)); const str = query.toString(); return `/games${str ? `?${str}` : ''}`; };
   const [live, downloads, cats] = await Promise.all([
-    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'play' ? sp.platform : undefined, sort: sp.sort, type: 'play', limit: 24, offset }),
-    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'download' ? sp.platform : undefined, sort: sp.sort, type: 'download', limit: 24, offset }),
+    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'play' ? sp.platform : undefined, sort: sp.sort, type: 'play', limit: 24 }),
+    listGames({ q: sp.q, category: sp.category, platform: sp.type === 'download' ? sp.platform : undefined, sort: sp.sort, type: 'download', limit: 24 }),
     q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
   ]);
-  const both = await listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 24, offset });
+  const both = await listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 24 });
   const liveRows = [...live, ...both];
   const dlRows = [...downloads, ...both];
   return (
@@ -101,10 +98,6 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
             </div>
           )}
         </section>
-        {(page > 1 || live.length === 24 || downloads.length === 24 || both.length === 24) ? <nav className="mt-8 flex gap-3" aria-label="Pagination">
-          {page > 1 ? <Link className="btn ghost" href={pageHref(page - 1)}>← Previous</Link> : null}
-          {(live.length === 24 || downloads.length === 24 || both.length === 24) ? <Link className="btn ghost" href={pageHref(page + 1)}>Next →</Link> : null}
-        </nav> : null}
       </div>
     </div>
   );

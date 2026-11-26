@@ -51,7 +51,7 @@ export async function getCollection(slug: string, lang: Lang = 'en'): Promise<Co
 }
 
 export async function collectionItems(collectionId: number): Promise<CollectionItemRow[]> {
-  const rows = await q<CollectionItemRow & { id: number }>(`${ITEM_SELECT} WHERE ci.collection_id = $1 AND g.status = 'published' ORDER BY ci.position, ci.id`, [collectionId]);
+  const rows = await q<CollectionItemRow & { id: number }>(`${ITEM_SELECT} WHERE ci.collection_id = $1 ORDER BY ci.position, ci.id`, [collectionId]);
   return rows.map(({ item_id, position, note, ...g }) => ({ item_id, position, note, game: g as unknown as GameRow }));
 }
 

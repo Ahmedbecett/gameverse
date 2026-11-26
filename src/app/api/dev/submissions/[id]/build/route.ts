@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireStudio, getSubmission, logSubmissionEvent } from '@/lib/devportal';
 import { parseZip } from '@/lib/zip';
 import { limits } from '@/lib/rate-limit';
-import { exec, transaction } from '@/lib/db';
+import { exec, one } from '@/lib/db';
 import { logSystemEvent } from '@/lib/achievements';
 
 type Params = { params: Promise<{ id: string }> };
@@ -45,22 +45,20 @@ export async function POST(req: NextRequest, { params }: Params) {
       await exec(`UPDATE gameverse.dev_submissions SET security_report = $1, updated_at = now() WHERE id = $2`, [JSON.stringify(report), id]);
       return NextResponse.json({ ok: false, report }, { status: 422 });
     }
-    // Keep the old build and platform cover intact if any insert fails.
-    await transaction(async (client) => {
-      const row = (await client.query<{ status: string }>(`SELECT status FROM gameverse.dev_submissions WHERE id = $1 FOR UPDATE`, [id])).rows[0];
-      if (!row || !['draft', 'rejected', 'submitted', 'under_review'].includes(row.status)) throw new Error('submission-no-longer-editable');
-      await client.query(`DELETE FROM gameverse.dev_build_files WHERE submission_id = $1 AND left(path, 7) <> '__gv__/'`, [id]);
-      for (const e of entries) {
-        await client.query(
-          `INSERT INTO gameverse.dev_build_files (submission_id, path, mime, size, data) VALUES ($1, $2, $3, $4, $5)
-           ON CONFLICT (submission_id, path) DO UPDATE SET mime = EXCLUDED.mime, size = EXCLUDED.size, data = EXCLUDED.data`,
-          [id, e.path, e.mime, e.size, e.data]);
-      }
-      await client.query(
-        `UPDATE gameverse.dev_submissions SET build_entry = 'index.html', build_size = $1, build_files = $2,
+    // Replace stored build atomically-ish: delete old files, insert new.
+    await exec(`DELETE FROM gameverse.dev_build_files WHERE submission_id = $1 AND path NOT LIKE '__gv__%'`, [id]);
+    for (const e of entries) {
+      await exec(
+        `INSERT INTO gameverse.dev_build_files (submission_id, path, mime, size, data) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (submission_id, path) DO UPDATE SET mime = EXCLUDED.mime, size = EXCLUDED.size, data = EXCLUDED.data`,
+        [id, e.path, e.mime, e.size, e.data]
+      );
+    }
+    await exec(
+      `UPDATE gameverse.dev_submissions SET build_entry = 'index.html', build_size = $1, build_files = $2,
          security_report = $3, version = version + 1, updated_at = now() WHERE id = $4`,
-        [buf.length, entries.length, JSON.stringify(report), id]);
-    });
+      [buf.length, entries.length, JSON.stringify(report), id]
+    );
     await logSubmissionEvent(id, ctx.user.email, 'build_uploaded', `${entries.length} files, ${buf.length} bytes, security verdict: pass`);
     await logSystemEvent('dev_build_uploaded', { submissionId: id, files: entries.length, bytes: buf.length });
     return NextResponse.json({ ok: true, kind: 'zip', report });

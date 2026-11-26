@@ -18,16 +18,6 @@ CREATE TABLE IF NOT EXISTS gameverse.categories (
   description TEXT NOT NULL DEFAULT ''
 );
 
--- Categories must exist before later content migrations on a fresh database.
-INSERT INTO gameverse.categories (slug, name, description) VALUES
-  ('puzzle', 'Puzzle', 'Brain teasers, memory and logic games.'),
-  ('adventure', 'Adventure', 'Explore worlds, jump trails and dungeon depths.'),
-  ('racing', 'Racing', 'Speed, lanes and karts — against the clock or the field.'),
-  ('strategy', 'Strategy', 'Build, plan and out-think your opponents.'),
-  ('action', 'Action', 'High-stakes worlds and iconic open-world classics.'),
-  ('sandbox', 'Sandbox', 'Build, explore and shape worlds without limits.')
-ON CONFLICT (slug) DO NOTHING;
-
 CREATE TABLE IF NOT EXISTS gameverse.games (
   id            SERIAL PRIMARY KEY,
   title         TEXT NOT NULL,

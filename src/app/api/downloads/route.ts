@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   if (!game) return NextResponse.json({ error: 'Game not found.' }, { status: 404 });
   const assets = Array.isArray(game.download_assets) ? game.download_assets : [];
   const url = assets[parsed.data.assetIndex ?? 0]?.url ?? game.download_url;
-  if (!url || !/^https?:\/\//i.test(url)) return NextResponse.json({ error: 'No official source for this game.' }, { status: 404 });
+  if (!url) return NextResponse.json({ error: 'No official source for this game.' }, { status: 404 });
   await exec(`INSERT INTO gameverse.downloads (user_id, game_id, source_url) VALUES ($1, $2, $3)`, [user?.id ?? null, game.id, url]);
   return NextResponse.json({ ok: true, url });
 }

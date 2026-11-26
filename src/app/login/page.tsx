@@ -10,12 +10,9 @@ export const metadata: Metadata = { title: 'Sign in — GameVerse', robots: { in
 
 /* Entry gate: the whole library opens only after a Gmail code sent over Brevo.
    No phone channel, no Google OAuth — owner directive. */
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  const next = (await searchParams).next;
-  // Only local absolute paths are allowed; reject protocol-relative URLs and backslashes.
-  const returnTo = next && next.startsWith('/') && !next.startsWith('//') && !/[\\\x00-\x1f\x7f]/.test(next) ? next : '/';
+export default async function LoginPage() {
   const user = await currentUser();
-  if (user) redirect(returnTo);
+  if (user) redirect('/');
   const { lang } = await prefs();
   return (
     <div className="hero-bg" style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '48px 16px' }}>
@@ -34,7 +31,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h1 className="mt-6 text-2xl font-extrabold">{t(lang, 'login_gate_title')}</h1>
         <p className="mut tiny mt-2" style={{ lineHeight: 1.7 }}>{t(lang, 'login_gate_sub')}</p>
         <div className="mt-5">
-          <AuthPanel returnTo={returnTo} labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
+          <AuthPanel labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
         </div>
         <p className="mut tiny mt-5" style={{ lineHeight: 1.7 }}>{t(lang, 'login_gate_note')}</p>
       </div>

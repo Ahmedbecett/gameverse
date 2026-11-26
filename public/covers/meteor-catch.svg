@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="Meteor Catch game cover">
-<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#080e24"/><stop offset="1" stop-color="#203a78"/></linearGradient></defs>
-<path fill="url(#bg)" d="M0 0h1280v720H0z"/><g fill="#fff" opacity=".7"><circle cx="90" cy="100" r="3"/><circle cx="300" cy="180" r="4"/><circle cx="900" cy="65" r="3"/><circle cx="1100" cy="300" r="4"/><circle cx="710" cy="150" r="3"/></g>
-<path fill="#facc15" d="m510 260 18 38 42 5-31 28 8 42-37-20-37 20 8-42-31-28 42-5z"/><circle cx="920" cy="310" r="53" fill="#fb7185"/><path d="M946 265l105-65-72 94" fill="#fb7185" opacity=".55"/><path d="M460 580h360l-35 46H495z" fill="#38bdf8"/>
-<text x="640" y="125" text-anchor="middle" fill="#fff" font-family="sans-serif" font-weight="bold" font-size="70">METEOR CATCH</text><text x="640" y="680" text-anchor="middle" fill="#b9c8ff" font-family="sans-serif" font-size="28">CATCH STARS • DODGE METEORS</text></svg>

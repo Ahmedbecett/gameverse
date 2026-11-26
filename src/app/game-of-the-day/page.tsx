@@ -1,4 +1,3 @@
-import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
@@ -42,7 +41,7 @@ export default async function GameOfTheDayPage({ searchParams }: { searchParams:
       {pick ? (
         <div className="panel glow relative mt-3 overflow-hidden" style={{ minHeight: 240 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <GameCover src={originalCover(pick.cover_image)} alt={`${pick.title} cover art`} width={1280} height={720}
+          <img src={originalCover(pick.cover_image)} alt={`${pick.title} cover art`} width={1280} height={720}
             style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.45 }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 40%, transparent)' }} />
           <div className="relative p-6 md:p-8">

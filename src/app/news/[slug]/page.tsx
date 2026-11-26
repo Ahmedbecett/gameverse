@@ -5,7 +5,6 @@ import { t, type Lang } from '@/lib/i18n';
 import { getNewsBySlug, type NewsRow } from '@/lib/devstats';
 import { site, localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
-import JsonLd from '@/components/seo/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,7 +45,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
         <h1 className="mt-2 text-2xl font-extrabold">{pick(r, lang, 'title')}</h1>
         <div className="mut mt-4" style={{ lineHeight: 1.9, whiteSpace: 'pre-wrap' }}>{pick(r, lang, 'body')}</div>
       </article>
-      <JsonLd data={jsonLd} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </div>
   );
 }

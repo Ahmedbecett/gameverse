@@ -4,7 +4,7 @@ import CaptchaBox from './CaptchaBox';
 
 /* Owner directive: player entry is Gmail-only via Brevo email codes — no phone, no Google.
    Robot check first, then a 6-digit code proves inbox ownership. */
-export default function AuthPanel({ labels, returnTo = '/' }: { labels: { captcha: string; mail: string; mailSend: string; verify: string; hint: string; back: string }; returnTo?: string }) {
+export default function AuthPanel({ labels }: { labels: { captcha: string; mail: string; mailSend: string; verify: string; hint: string; back: string } }) {
   const [cap, setCap] = useState<{ id: string; answer: string }>({ id: '', answer: '' });
   const onValid = useCallback((id: string, answer: string) => setCap({ id, answer }), []);
   const [busy, setBusy] = useState(false);
@@ -28,7 +28,7 @@ export default function AuthPanel({ labels, returnTo = '/' }: { labels: { captch
     const r = await fetch('/api/auth/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'verify', email: mail, code }) });
     const j = await r.json().catch(() => ({}));
     setBusy(false);
-    if (r.ok) window.location.href = returnTo;
+    if (r.ok) window.location.href = '/';
     else setErr(j.error ?? 'Error');
   };
 

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     if (!(await limits.otp(email))) return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
     const code = await createOtp(email);
     const sent = await sendMail(email, 'Your GameVerse access code', playerOtpBody(code));
-    if (!sent) return NextResponse.json({ error: 'Could not send the code right now — please try again later.' }, { status: 502 });
+    if (!sent) return NextResponse.json({ error: 'Could not send the code right now — try again or use Google.' }, { status: 502 });
     return NextResponse.json({ ok: true });
   }
 

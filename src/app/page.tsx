@@ -1,4 +1,3 @@
-import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { listGames, listCategories, homeStats, getGame } from '@/lib/games';
 import { one } from '@/lib/db';
@@ -36,10 +35,7 @@ export default async function Home() {
   let dlRows = [...downloads, ...both.filter((b) => !downloads.some((d) => d.id === b.id))].slice(0, 6);
   // Flagship open-source title always featured in the home download row (curated, real row).
   const flagship = await getGame('mindustry');
-  if (flagship?.status === 'published' && !dlRows.some((g) => g.id === flagship.id)) {
-    if (dlRows.length) dlRows[dlRows.length - 1] = flagship;
-    else dlRows.push(flagship);
-  }
+  if (flagship && !dlRows.some((g) => g.id === flagship.id)) dlRows[dlRows.length - 1] = flagship;
   const cats = (await listCategories()).slice(0, 8);
   const stats = await homeStats();
   const [challenge, devStats] = await Promise.all([
@@ -111,7 +107,7 @@ export default async function Home() {
                   <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }}
                     href={g.game_type !== 'download' ? `/play/${g.slug}` : `/games/${g.slug}`}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy"
+                    <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy"
                       style={{ width: '100%', height: 88, objectFit: 'cover', display: 'block' }} />
                     <span className="flex flex-col gap-1 p-2">
                       <span className="font-bold" style={{ fontSize: 12.5 }}>{g.title}</span>
@@ -138,7 +134,7 @@ export default async function Home() {
               <Link className="btn small mt-4" href="/games?type=play">{t(lang, 'discover_live')} ←</Link>
               {live[0] ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <GameCover src={originalCover(live[0].cover_image)} alt={`${live[0].title} cover art`} width={320} height={180} loading="lazy"
+                <img src={originalCover(live[0].cover_image)} alt={`${live[0].title} cover art`} width={320} height={180} loading="lazy"
                   style={{ position: 'absolute', insetInlineEnd: -30, bottom: -18, width: 190, height: 108, objectFit: 'cover', borderRadius: 14, border: '1px solid var(--line)', opacity: .85, transform: 'rotate(-4deg)' }} />
               ) : null}
             </div>
@@ -155,7 +151,7 @@ export default async function Home() {
               <Link className="btn green small mt-4" href="/downloads">{t(lang, 'discover_dl')} ←</Link>
               {dlRows[0] ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <GameCover src={originalCover(dlRows[0].cover_image)} alt={`${dlRows[0].title} cover art`} width={320} height={180} loading="lazy"
+                <img src={originalCover(dlRows[0].cover_image)} alt={`${dlRows[0].title} cover art`} width={320} height={180} loading="lazy"
                   style={{ position: 'absolute', insetInlineEnd: -30, bottom: -18, width: 190, height: 108, objectFit: 'cover', borderRadius: 14, border: '1px solid var(--line)', opacity: .85, transform: 'rotate(-4deg)' }} />
               ) : null}
             </div>
@@ -188,7 +184,7 @@ export default async function Home() {
         <section className="mx-auto max-w-7xl px-4 pt-6" aria-label={t(lang, 'game_of_the_day')}>
           <div className="panel glow relative overflow-hidden" data-testid="gotd-banner" data-gotd-slug={gotd.slug} style={{ minHeight: 250, borderRadius: 'var(--r-lg)' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <GameCover src={originalCover(gotd.cover_image)} alt={`${gotd.title} cover art`} width={1280} height={720}
+            <img src={originalCover(gotd.cover_image)} alt={`${gotd.title} cover art`} width={1280} height={720}
               style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }} />
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 38%, color-mix(in srgb, var(--violet) 18%, transparent))' }} />
             <div className="relative flex flex-wrap items-center gap-5 p-6 md:p-8">
@@ -243,7 +239,7 @@ export default async function Home() {
           {live.map((g) => (
             <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }} href={g.game_type !== 'download' ? `/play/${g.slug}` : `/games/${g.slug}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
+              <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
               <span className="flex flex-col gap-1 p-3">
                 <span className="font-bold" style={{ fontSize: 13 }}>{g.title}</span>
                 <span className="badge" style={{ alignSelf: 'flex-start' }}>{g.category_name ?? t(lang, 'live_tag')}</span>
@@ -263,7 +259,7 @@ export default async function Home() {
           {dlRows.map((g) => (
             <Link key={g.id} className="panel card-game no-underline" style={{ color: 'var(--text)' }} href={`/games/${g.slug}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
+              <img src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={320} height={180} loading="lazy" style={{ width: '100%', height: 96, objectFit: 'cover', display: 'block' }} />
               <span className="flex flex-col gap-1 p-3">
                 <span className="font-bold" style={{ fontSize: 13 }}>{g.title}</span>
                 <span className="flex flex-wrap gap-1">{g.platforms.slice(0, 2).map((p) => <span key={p} className="badge">{p}</span>)}</span>
@@ -355,7 +351,7 @@ export default async function Home() {
               <article key={it.game.slug} className="panel card-game">
                 <Link href={`/games/${it.game.slug}`} aria-label={it.game.title}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <GameCover src={originalCover(it.game.cover_image)} alt={`${it.game.title} cover art`} width={640} height={360} loading="lazy"
+                  <img src={originalCover(it.game.cover_image)} alt={`${it.game.title} cover art`} width={640} height={360} loading="lazy"
                     style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }} />
                 </Link>
                 <div className="p-3">

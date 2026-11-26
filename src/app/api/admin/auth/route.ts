@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     try {
       const decoded = await (await import('@/lib/firebase-server')).firebaseAdmin().verifyIdToken(String(body.idToken ?? ''));
       const email = String(decoded.email ?? '').toLowerCase();
-      if (!decoded.email_verified || !isAdminEmail(email)) return NextResponse.json({ ok: false, error: 'A verified studio Google account is required.' }, { status: 403 });
+      if (!isAdminEmail(email)) return NextResponse.json({ ok: false, error: 'This Google account is not the registered admin.' }, { status: 403 });
       const user = await upsertUser(email, decoded.name, decoded.picture);
       await createSession(user);
       return NextResponse.json({ ok: true, next: '/admin' });

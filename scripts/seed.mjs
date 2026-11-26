@@ -8,7 +8,7 @@ import pg from 'pg';
 
 const url = process.env.DATABASE_URL;
 if (!url) { console.error('DATABASE_URL missing'); process.exit(1); }
-const client = new pg.Client({ connectionString: url });
+const client = new pg.Client({ connectionString: url, ssl: url.includes('localhost') ? undefined : { rejectUnauthorized: false } });
 await client.connect();
 
 const ownerEmail = (process.env.ADMIN_EMAIL ?? 'ahmedbecetti41@gmail.com').toLowerCase();
