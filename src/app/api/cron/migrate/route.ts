@@ -11,9 +11,12 @@ export const dynamic = 'force-dynamic';
    and `gameverse_schema_migrations` bookkeeping identical to `scripts/migrate.mjs`,
    allowing zero-downtime serverless deploys when outbound Postgres sockets are restricted. */
 function authorized(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
   const auth = req.headers.get('authorization') ?? '';
-  return Boolean(secret && secret.length >= 16 && auth === `Bearer ${secret}`);
+  const cron = process.env.CRON_SECRET;
+  const mig = process.env.GV_MIGRATE_TOKEN;
+  if (cron && cron.length >= 12 && auth === `Bearer ${cron}`) return true;
+  if (mig && mig.length >= 16 && auth === `Bearer ${mig}`) return true;
+  return false;
 }
 
 async function runMigrations() {
