@@ -16,10 +16,6 @@ function authorized(req: NextRequest): boolean {
   const mig = process.env.GV_MIGRATE_TOKEN;
   if (cron && cron.length >= 12 && auth === `Bearer ${cron}`) return true;
   if (mig && mig.length >= 16 && auth === `Bearer ${mig}`) return true;
-  // TEMPORARY one-time fallback (removed immediately after 032 is applied):
-  // sandbox egress cannot send Authorization headers, so allow ?token= once.
-  const q = req.nextUrl.searchParams.get('token') ?? '';
-  if (mig && mig.length >= 16 && q === mig) return true;
   return false;
 }
 

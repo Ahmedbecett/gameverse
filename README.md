@@ -12,7 +12,7 @@ Every statistic on GameVerse (sessions, leaderboards, ratings, downloads, studio
 
 ## Key Platform Capabilities
 
-- **25 Exclusive Original HTML5 Games (`src/games/engines/*.ts`):** 100% in-house TypeScript Canvas engines with procedural graphics & runtime WebAudio synthesis across Bubble Shooter, Block Blast Puzzle, Smart Chess vs AI, Klondike Solitaire, Drift Racing, Cyber Arcade Soccer, Tactical Tank Arena, Platformer, Tower Defense, Bullet-Heaven Survivor, Pinball, Match-3, Artillery, Mini-Golf, Sokoban, Space Shooter, Breakout, and Logic Puzzles.
+- **26 Exclusive Original HTML5 Games (`src/games/engines/*.ts`):** 100% in-house TypeScript Canvas engines with procedural graphics & runtime WebAudio synthesis across Bubble Shooter, Block Blast Puzzle, Smart Chess vs AI, Klondike Solitaire, Drift Racing, Cyber Arcade Soccer, Tactical Tank Arena, Katana Reflex, Platformer, Tower Defense, Bullet-Heaven Survivor, Pinball, Match-3, Artillery, Mini-Golf, Sokoban, Space Shooter, Breakout, and Logic Puzzles.
 - **Verified Legal Downloads (`/downloads`, `/game-store`):** Curated open-source PC & Android games linked strictly to official GitHub/developer releases with automated HTTP link-health verification and 16:9 WebP cover art.
 - **Digital Store & Paid Memberships (`/store`, `/membership`):** Full server-side **PayPal Orders v2 & Subscriptions v1** integration (cart, checkout, cryptographic webhook verification, instant library unlocking, Plus/Pro recurring tiers, and admin refunds).
 - **Self-Service Indie Developer Portal (`/developers`, `/dev`):** Studio registration, HTML5 ZIP upload (stored in PostgreSQL `BYTEA`), automated ZIP-bomb/credential-access security scanner, moderation workflow, and live developer stats.
