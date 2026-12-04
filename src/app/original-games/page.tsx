@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'GameVerse Originals', description: '
 /* Mockup originals screen: featured banner with play overlay + card grid below. */
 export default async function OriginalsPage() {
   const { lang } = await prefs();
-  const games = await listGames({ type: 'play', sort: 'plays', limit: 24 });
+  const games = await listGames({ original: true, sort: 'plays', limit: 48 });
   const [featured, ...rest] = games;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">

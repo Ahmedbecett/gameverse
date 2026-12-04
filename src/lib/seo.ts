@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
 import { LANGS, type Lang } from './i18n';
 import { prefs } from './prefs';
-import { canonicalOrigin, FALLBACK_ORIGIN } from './origin';
+import { canonicalOrigin } from './origin';
 
-/* Official origin is env-driven while the custom domain awaits DNS ownership
-   verification. It stays on the verified Vercel origin until that switch. */
-export const OFFICIAL_SITE_URL = FALLBACK_ORIGIN;
+/* Official origin follows NEXT_PUBLIC_SITE_URL (https://gameverse.dpdns.org in production). */
+export const OFFICIAL_SITE_URL = canonicalOrigin();
 
 export const site = {
   name: 'GameVerse',
   tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
-  description: 'GameVerse is a global gaming platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
+  description: 'GameVerse is a global gaming platform: play 25 original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
   url: canonicalOrigin(),
+  contactEmail: process.env.CONTACT_EMAIL ?? process.env.ADMIN_EMAIL ?? 'ahmedbecetti41@gmail.com',
+  contactWhatsapp: process.env.CONTACT_WHATSAPP ?? '213784302071',
+  contactWhatsappDisplay: process.env.CONTACT_WHATSAPP_DISPLAY ?? '+213 784 302 071',
+  telegramUrl: process.env.TELEGRAM_URL ?? 'https://t.me/GameVerseGames',
   locale: 'en_US'
 };
 

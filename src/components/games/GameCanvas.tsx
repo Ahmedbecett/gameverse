@@ -21,7 +21,15 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'nova-horde': () => import('@/games/engines/nova-horde').then((m) => m.default),
   'crate-courier': () => import('@/games/engines/crate-courier').then((m) => m.default),
   'silver-tilt': () => import('@/games/engines/silver-tilt').then((m) => m.default),
-  'dune-duel': () => import('@/games/engines/dune-duel').then((m) => m.default)
+  'dune-duel': () => import('@/games/engines/dune-duel').then((m) => m.default),
+  'prism-pop': () => import('@/games/engines/prism-pop').then((m) => m.default),
+  'block-nova': () => import('@/games/engines/block-nova').then((m) => m.default),
+  'royal-gambit': () => import('@/games/engines/royal-gambit').then((m) => m.default),
+  'solitaire-luxe': () => import('@/games/engines/solitaire-luxe').then((m) => m.default),
+  'tokyo-drift': () => import('@/games/engines/tokyo-drift').then((m) => m.default),
+  'cyber-striker': () => import('@/games/engines/cyber-striker').then((m) => m.default),
+  'iron-vanguard': () => import('@/games/engines/iron-vanguard').then((m) => m.default),
+  'blade-blitz': () => import('@/games/engines/blade-blitz').then((m) => m.default)
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };

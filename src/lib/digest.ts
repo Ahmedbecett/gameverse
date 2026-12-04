@@ -1,6 +1,6 @@
 import { q, one, exec } from '@/lib/db';
 import { sendMail } from '@/lib/mail';
-import { site } from '@/lib/seo';
+import { canonicalOrigin } from '@/lib/origin';
 
 /* Weekly digest built ONLY from the recipient's real rows (sessions, best scores,
    badges). Opt-in only; every attempt is logged in digest_sends. No marketing lists,
@@ -23,11 +23,12 @@ export async function buildDigest(userId: string): Promise<{ subject: string; te
     )
   ]);
   const totalPlays = sessions.reduce((s, r) => s + r.plays, 0);
+  const siteBase = canonicalOrigin();
   const lines: string[] = [
     `Hello ${user.username ?? 'player'},`,
     '',
     `Your GameVerse week (last 7 days):`,
-    totalPlays ? `- ${totalPlays} play session(s) across ${sessions.length} game(s).` : `- No play sessions this week — your games are waiting at ${site.url}/games`,
+    totalPlays ? `- ${totalPlays} play session(s) across ${sessions.length} game(s).` : `- No play sessions this week — your games are waiting at ${siteBase}/games`,
     ...sessions.map((s) => `  · ${s.title}: ${s.plays} play(s), best score ${s.best ?? 0}`),
     badges.length ? `- New badge(s): ${badges.map((b) => `${b.icon} ${b.name}`).join(', ')}` : '- No new badges this week.',
     '',

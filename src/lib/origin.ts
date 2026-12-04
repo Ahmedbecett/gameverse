@@ -1,13 +1,14 @@
-/* Domain orchestration for the staged custom-domain rollout.
+/* Domain orchestration for the verified custom-domain deployment.
  *
- * The canonical origin is env-driven. While the custom domain is pending DNS
- * verification it must NOT be used for links, canonical tags or redirects;
- * the verified Vercel origin keeps serving the live site. Once Vercel reports
- * the custom domain verified, setting NEXT_PUBLIC_SITE_URL to that origin
- * makes the app switch over and activates the permanent old-origin redirect.
+ * The canonical origin is env-driven via NEXT_PUBLIC_SITE_URL (with SITE_URL
+ * as fallback). Now that https://gameverse.dpdns.org is active with Let's
+ * Encrypt HTTPS on Vercel, setting NEXT_PUBLIC_SITE_URL=https://gameverse.dpdns.org
+ * makes it the primary origin for canonical tags, sitemaps, OG, JSON-LD and
+ * PayPal callbacks, and arms the permanent 308 redirect from the legacy
+ * Vercel subdomain.
  */
 export const FALLBACK_ORIGIN = 'https://gameverse-henna.vercel.app';
-export const CUSTOM_ORIGIN = 'https://gamevers.is-pro.dev';
+export const CUSTOM_ORIGIN = 'https://gameverse.dpdns.org';
 
 const CUSTOM_HOST = new URL(CUSTOM_ORIGIN).host;
 const FALLBACK_HOST = new URL(FALLBACK_ORIGIN).host;
@@ -17,8 +18,7 @@ export function canonicalOrigin(): string {
   return configured.replace(/\/$/, '');
 }
 
-/* True only after the custom domain has been made the env-driven canonical
-   origin. Until then the old Vercel host serves the site normally. */
+/* True when the verified custom domain is the active canonical origin. */
 export function customDomainIsPrimary(): boolean {
   return canonicalOrigin() === CUSTOM_ORIGIN;
 }

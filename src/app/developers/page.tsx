@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { localizedAlternates } from '@/lib/seo';
+import { localizedAlternates, site } from '@/lib/seo';
 import { q } from '@/lib/db';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
@@ -86,8 +86,8 @@ export default async function DevelopersPage() {
       </p>
 
       <p className="mut tiny mt-8">
-        Questions? <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a> or{' '}
-        <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>.
+        Questions? <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> or{' '}
+        <a className="navlink" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener">WhatsApp {site.contactWhatsappDisplay}</a>.
       </p>
     </div>
   );

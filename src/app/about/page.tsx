@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { localizedAlternates } from '@/lib/seo';
+import { localizedAlternates, site } from '@/lib/seo';
 import { one } from '@/lib/db';
 import EdgeCard from '@/components/layout/EdgeCard';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
@@ -52,9 +52,9 @@ export default async function AboutPage() {
       </ul>
       <h2 className="mt-8 text-xl font-bold">Contact</h2>
       <p className="mut mt-2">
-        Business & partnerships: <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a> ·{' '}
-        <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a> ·{' '}
-        <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram channel</a>
+        Business & partnerships: <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> ·{' '}
+        <a className="navlink" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener">WhatsApp {site.contactWhatsappDisplay}</a> ·{' '}
+        <a className="navlink" href={site.telegramUrl} rel="noopener">Telegram channel</a>
       </p>
       <p className="mut tiny mt-8">
         GameVerse is not affiliated with, endorsed by, or partnered with Rockstar Games, Nintendo, SEGA or any other

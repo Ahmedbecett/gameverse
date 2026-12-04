@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
+import { site } from '@/lib/seo';
 import SupportForm from '@/components/support/SupportForm';
 
 export const dynamic = 'force-dynamic';
@@ -58,8 +59,8 @@ export default async function SupportPage() {
         </div>
         <div className="panel mt-4 flex flex-wrap items-center gap-4 p-4">
           <p className="font-bold" style={{ fontSize: 14 }}>{t(lang, 'contact_direct')}</p>
-          <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a>
-          <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
+          <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          <a className="navlink" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener">WhatsApp {site.contactWhatsappDisplay}</a>
         </div>
       </section>
     </div>

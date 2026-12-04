@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { one } from '@/lib/db';
-import { localizedAlternates } from '@/lib/seo';
+import { localizedAlternates, site } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
@@ -60,9 +60,9 @@ export default async function PressPage() {
 
       <h2 className="mt-8 text-xl font-bold">Press contact</h2>
       <ul className="mt-2 list-disc ps-6">
-        <li>Email: <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a></li>
-        <li>Telegram channel: <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">t.me/GameVerseGames</a></li>
-        <li>WhatsApp: +213 784 302 071</li>
+        <li>Email: <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a></li>
+        <li>Telegram channel: <a className="navlink" href={site.telegramUrl} rel="noopener">{site.telegramUrl.replace(/^https?:\/\//, '')}</a></li>
+        <li>WhatsApp: {site.contactWhatsappDisplay}</li>
       </ul>
       <p className="mut tiny mt-6">Journalists may quote the numbers above with the date stamp; they change as the platform grows.</p>
     </div>

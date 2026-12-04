@@ -1,7 +1,9 @@
 // GameVerse regression matrix: routes × widths, overflow check, evidence shots.
 // usage: node matrix.js [baseURL]  (default http://127.0.0.1:3111)
+const path = require('path');
 const { chromium } = require('playwright');
 const BASE = process.argv[2] || 'http://127.0.0.1:3111';
+const OUT_DIR = process.env.SHOTS_DIR || path.join(process.cwd(), 'artifacts', 'shots');
 const ROUTES = ['/', '/?lang=ar', '/?lang=fr', '/games', '/games?lang=ar', '/store', '/store?lang=ar', '/community', '/developers', '/membership', '/downloads', '/login'];
 const WIDTHS = [360, 390, 768, 1024, 1440];
 (async () => {
@@ -23,12 +25,14 @@ const WIDTHS = [360, 390, 768, 1024, 1440];
   }
   console.log(`MATRIX ${pass}/${pass + fail}`);
   // evidence shots
+  const fs = require('fs');
+  fs.mkdirSync(OUT_DIR, { recursive: true });
   const shot = async (name, w, url, fn) => {
     const page = await browser.newPage({ viewport: { width: w, height: 800 }, deviceScaleFactor: 2 });
     await page.goto(BASE + url, { waitUntil: 'networkidle', timeout: 45000 });
     await page.waitForTimeout(700);
     if (fn) await fn(page);
-    await page.screenshot({ path: `/home/user/gv/${name}.png`, fullPage: false });
+    await page.screenshot({ path: path.join(OUT_DIR, `${name}.png`), fullPage: false });
     await page.close();
     console.log('shot', name);
   };

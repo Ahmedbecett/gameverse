@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
+import { site } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Intellectual Property Policy', alternates: { canonical: '/copyright' } };
@@ -26,7 +27,7 @@ export default async function CopyrightPage() {
           <H>العلامات والأغلفة</H>
           <P>صور الأغلفة والعلامات التجارية المذكورة تعود لأصحابها، وتُستخدم هنا للتعريف فقط. الأغلفة الأصلية من إنتاجنا أو بتوليد فني موثّق للألعاب الأصلية.</P>
           <H>الإبلاغ وإزالة المحتوى</H>
-          <P>إن كنت صاحب حق وترى محتوى يمس حقوقك، راسلنا عبر <Link className="navlink" href="/support">مركز المساعدة</Link> أو مباشرة على ahmedbecetti41@gmail.com وسنتصرف خلال مهلة معقولة. سياسة الشركاء كاملة في <Link className="navlink" href="/partners">صفحة الشركاء</Link>.</P>
+          <P>إن كنت صاحب حق وترى محتوى يمس حقوقك، راسلنا عبر <Link className="navlink" href="/support">مركز المساعدة</Link> أو مباشرة على {site.contactEmail} وسنتصرف خلال مهلة معقولة. سياسة الشركاء كاملة في <Link className="navlink" href="/partners">صفحة الشركاء</Link>.</P>
         </>
       ) : lang === 'fr' ? (
         <>
@@ -39,7 +40,7 @@ export default async function CopyrightPage() {
           <H>Marques & visuels</H>
           <P>Les visuels et marques cités appartiennent à leurs propriétaires, utilisés à fin d’identification. Les visuels d’originaux sont les nôtres.</P>
           <H>Signalement & retrait</H>
-          <P>Si vous détenez un droit et constatez une atteinte, écrivez-nous via le <Link className="navlink" href="/support">centre d’aide</Link> ou ahmedbecetti41@gmail.com ; nous agirons dans un délai raisonnable. Politique partenaires : <Link className="navlink" href="/partners">page Partenaires</Link>.</P>
+          <P>Si vous détenez un droit et constatez une atteinte, écrivez-nous via le <Link className="navlink" href="/support">centre d’aide</Link> ou {site.contactEmail} ; nous agirons dans un délai raisonnable. Politique partenaires : <Link className="navlink" href="/partners">page Partenaires</Link>.</P>
         </>
       ) : (
         <>
@@ -52,7 +53,7 @@ export default async function CopyrightPage() {
           <H>Marks & cover art</H>
           <P>Cover art and trademarks referenced belong to their respective owners and are used for identification only. Original-game covers are produced by our studio.</P>
           <H>Takedowns</H>
-          <P>If you own rights and believe content here infringes them, contact us through the <Link className="navlink" href="/support">help center</Link> or ahmedbecetti41@gmail.com and we will act within a reasonable time. Full partner policy: <Link className="navlink" href="/partners">Partners page</Link>.</P>
+          <P>If you own rights and believe content here infringes them, contact us through the <Link className="navlink" href="/support">help center</Link> or {site.contactEmail} and we will act within a reasonable time. Full partner policy: <Link className="navlink" href="/partners">Partners page</Link>.</P>
         </>
       )}
     </div>

@@ -6,7 +6,7 @@
    2026-11-26 (031_cover_art_integrity): bump gv3 -> gv4 after the webp swap, because
    /covers/* is served with `immutable, max-age=1y` and same-name replacements never reach clients. */
 
-const VERSION = '?v=gv4';
+const VERSION = '?v=gv5';
 
 export function originalCover(cover: string | null | undefined): string {
   if (!cover) return `/covers/fallback.svg${VERSION}`;

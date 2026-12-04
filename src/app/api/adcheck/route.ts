@@ -1,6 +1,6 @@
 import type { NextRequest } from 'next/server';
 import { partnerById } from '@/lib/adPartners';
-import { site } from '@/lib/seo';
+import { canonicalOrigin } from '@/lib/origin';
 
 /*
  * R137 — /api/adcheck?p=<partner>: server-side probe of a partner's tag.
@@ -30,12 +30,13 @@ export async function GET(req: NextRequest) {
 
   const started = Date.now();
   try {
+    const referer = `${canonicalOrigin()}/`;
     const res = await fetch(partner.src, {
       cache: 'no-store',
       redirect: 'follow',
       headers: {
         'User-Agent': MOBILE_UA,
-        Referer: `${site.url}/`,
+        Referer: referer,
         Accept: '*/*'
       }
     });
