@@ -1,6 +1,8 @@
 import { cookies, headers } from 'next/headers';
 import { adGate } from '@/lib/ads';
 import { adMode, pagePartnersFor, partnerForPage } from '@/lib/adPartners';
+import { currentUser, SESSION_COOKIE } from '@/lib/auth';
+import { hasBenefit } from '@/lib/membership';
 import PartnerFrame from '@/components/ads/PartnerFrame';
 import PagePartnerTag from '@/components/ads/PagePartnerTag';
 
@@ -32,14 +34,18 @@ export default async function PartnerSlot({ className = '' }: { className?: stri
   const partner = partnerForPage(path);
   if (!partner) return null;
 
+  const cookieStore = await cookies();
   const country = (requestHeaders.get('x-vercel-ip-country') ?? '').toUpperCase();
-  const saved = (await cookies()).get('gv_consent')?.value;
+  const saved = cookieStore.get('gv_consent')?.value;
   const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
+  const viewer = cookieStore.get(SESSION_COOKIE)?.value ? await currentUser().catch(() => null) : null;
+  const adFreeMember = viewer ? await hasBenefit(viewer, 'no_ads').catch(() => false) : false;
 
   const gate = adGate({
     path,
     granted,
-    userAgent: requestHeaders.get('user-agent') ?? ''
+    userAgent: requestHeaders.get('user-agent') ?? '',
+    adFreeMember
   });
   if (!gate.allowed) return null;
 

@@ -12,7 +12,7 @@ type Cfg = { clientId: string; secret: string; webhookId: string; mode: 'sandbox
 
 function cfg(): Cfg {
   const clientId = process.env.PAYPAL_CLIENT_ID ?? '';
-  const secret = process.env.PAYPAL_SECRET ?? '';
+  const secret = process.env.PAYPAL_SECRET || process.env.PAYPAL_CLIENT_SECRET || '';
   const webhookId = process.env.PAYPAL_WEBHOOK_ID ?? '';
   const mode = (process.env.PAYPAL_MODE ?? 'sandbox') === 'live' ? 'live' : 'sandbox';
   if (!clientId || !secret) throw new PaymentNotConfigured();
@@ -20,7 +20,7 @@ function cfg(): Cfg {
 }
 
 export function paypalConfigured(): boolean {
-  return Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_SECRET);
+  return Boolean(process.env.PAYPAL_CLIENT_ID && (process.env.PAYPAL_SECRET || process.env.PAYPAL_CLIENT_SECRET));
 }
 
 const base = (c: Cfg) => (c.mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com');
@@ -136,6 +136,53 @@ export async function refundCapture(captureId: string, amountCents: number, curr
 }
 
 /* Subscriptions (P2). Plan ids are created in the PayPal dashboard / API and stored on membership_plans. */
+export async function ensurePaypalBillingPlan(opts: {
+  name: string;
+  interval: 'month' | 'year';
+  priceCents: number;
+  currency: string;
+}): Promise<string> {
+  const c = cfg();
+  const listProducts = await api<any>(c, '/v1/catalogs/products?page_size=100').catch(() => ({ products: [] }));
+  let product = (listProducts.products ?? []).find((p: any) => p.name === 'GameVerse Membership');
+  if (!product) {
+    product = await api<any>(c, '/v1/catalogs/products', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: 'GameVerse Membership',
+        description: 'Paid Plus and Pro membership tiers for the GameVerse gaming platform',
+        type: 'SERVICE'
+      })
+    });
+  }
+  const listPlans = await api<any>(c, `/v1/billing/plans?product_id=${product.id}&page_size=100`).catch(() => ({ plans: [] }));
+  let plan = (listPlans.plans ?? []).find((x: any) => x.name === opts.name);
+  if (!plan) {
+    plan = await api<any>(c, '/v1/billing/plans', {
+      method: 'POST',
+      body: JSON.stringify({
+        product_id: product.id,
+        name: opts.name,
+        billing_cycles: [{
+          tenure_type: 'REGULAR',
+          sequence: 1,
+          total_cycles: 0,
+          frequency: opts.interval === 'month'
+            ? { interval_unit: 'MONTH', interval_count: 1 }
+            : { interval_unit: 'YEAR', interval_count: 1 },
+          pricing_scheme: { fixed_price: { currency_code: opts.currency || 'USD', value: centsToDecimal(opts.priceCents) } }
+        }],
+        payment_preferences: { auto_bill_outstanding: true, payment_failure_policy: 'CANCEL' }
+      })
+    });
+  }
+  const fresh = await api<any>(c, `/v1/billing/plans/${plan.id}`);
+  if (fresh.status !== 'ACTIVE') {
+    await api<any>(c, `/v1/billing/plans/${plan.id}/activate`, { method: 'POST', body: '{}' }).catch(() => {});
+  }
+  return String(plan.id);
+}
+
 export async function createSubscription(paypalPlanId: string, returnUrl: string, cancelUrl: string): Promise<{ subscriptionId: string; approveUrl: string }> {
   const c = cfg();
   const j = await api<any>(c, '/v1/billing/subscriptions', {

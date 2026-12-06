@@ -1,6 +1,8 @@
 import { cookies, headers } from 'next/headers';
 import { adGate, adsense } from '@/lib/ads';
 import { adsenseAllowedOn } from '@/lib/adPartners';
+import { currentUser, SESSION_COOKIE } from '@/lib/auth';
+import { hasBenefit } from '@/lib/membership';
 import AdSlotInner from './AdSlotInner';
 
 const EEA = new Set([
@@ -24,14 +26,18 @@ export default async function AdSlot({ slot, className = '' }: { slot: string; c
   if (!adsense.scriptEnabled || !unitId) return null;
 
   const requestHeaders = await headers();
+  const cookieStore = await cookies();
   const country = (requestHeaders.get('x-vercel-ip-country') ?? '').toUpperCase();
-  const saved = (await cookies()).get('gv_consent')?.value;
+  const saved = cookieStore.get('gv_consent')?.value;
   const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
+  const viewer = cookieStore.get(SESSION_COOKIE)?.value ? await currentUser().catch(() => null) : null;
+  const adFreeMember = viewer ? await hasBenefit(viewer, 'no_ads').catch(() => false) : false;
 
   const gate = adGate({
     path: requestHeaders.get('x-gv-path') ?? '',
     granted,
-    userAgent: requestHeaders.get('user-agent') ?? ''
+    userAgent: requestHeaders.get('user-agent') ?? '',
+    adFreeMember
   });
   if (!gate.adsense) return null;
   /* R135 — split mode: a page running a third-party partner tag never also runs AdSense. */

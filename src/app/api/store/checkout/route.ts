@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   }
   try {
     const order = await createOrder(user, items);
-    const siteUrl = (process.env.SITE_URL ?? new URL(req.url).origin).replace(/\/$/, '');
+    const siteUrl = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, '');
     const { approveUrl } = await beginPaypalCheckout(order, siteUrl);
     return NextResponse.json({ orderId: order.id, totalCents: order.total_cents, currency: order.currency, approveUrl });
   } catch (e) {

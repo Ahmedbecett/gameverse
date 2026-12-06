@@ -121,8 +121,10 @@ export function adGate(input: {
   path: string;
   granted: boolean;
   userAgent: string;
+  adFreeMember?: boolean;
 }): { allowed: boolean; adsense: boolean; sponsors: boolean; networks: boolean } {
   const allowed =
+    !input.adFreeMember &&
     input.granted &&
     !/GameVerseApp\//i.test(input.userAgent) &&
     !isAdFreeRoute(input.path);

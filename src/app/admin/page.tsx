@@ -1,5 +1,6 @@
 import { currentAdmin } from '@/lib/auth';
 import { one, q } from '@/lib/db';
+import { formatMoney } from '@/lib/money';
 import Link from 'next/link';
 import DigestPanel from '@/components/admin/DigestPanel';
 
@@ -16,7 +17,12 @@ export default async function AdminDashboard() {
        (SELECT count(*) FROM gameverse.reviews)::int AS reviews,
        (SELECT count(*) FROM gameverse.reports WHERE status='open')::int AS open_reports,
        (SELECT count(*) FROM gameverse.games WHERE status='published')::int AS published_games,
-       (SELECT count(*) FROM gameverse.games WHERE status IN ('draft','review'))::int AS pending_games`
+       (SELECT count(*) FROM gameverse.games WHERE status IN ('draft','review'))::int AS pending_games,
+       (SELECT count(*) FROM gameverse.products WHERE status='published')::int AS store_products,
+       (SELECT count(*) FROM gameverse.orders WHERE status IN ('paid','fulfilled'))::int AS fulfilled_orders,
+       (SELECT coalesce(sum(amount_cents)::bigint, 0) FROM gameverse.payments WHERE status='completed') AS gross_cents,
+       (SELECT count(*) FROM gameverse.memberships WHERE tier <> 'free')::int AS paying_members,
+       (SELECT count(*) FROM gameverse.community_reports WHERE status='open')::int AS open_community_reports`
   );
   const dig = await one<{ n: number }>(`SELECT count(*)::int AS n FROM gameverse.users WHERE digest_optin = true`);
   const perGame = await q(
@@ -51,10 +57,23 @@ export default async function AdminDashboard() {
     `SELECT kind, detail::text AS detail, created_at FROM gameverse.system_events ORDER BY id DESC LIMIT 8`
   );
   const cards = [
-    ['Published games', totals?.published_games], ['Pending (draft/review)', totals?.pending_games],
-    ['Play sessions', totals?.play_sessions], ['Download clicks', totals?.downloads],
-    ['Registered users', totals?.users], ['Reviews', totals?.reviews], ['Open reports', totals?.open_reports]
+    ['Published games', totals?.published_games],
+    ['Pending (draft/review)', totals?.pending_games],
+    ['Play sessions', totals?.play_sessions],
+    ['Download clicks', totals?.downloads],
+    ['Registered users', totals?.users],
+    ['Reviews', totals?.reviews],
+    ['Open reports', totals?.open_reports]
   ] as const;
+
+  const commerceCards = [
+    ['Store products', totals?.store_products ?? 0, '/admin/store'],
+    ['Fulfilled orders', totals?.fulfilled_orders ?? 0, '/admin/store'],
+    ['Gross revenue', formatMoney(Number(totals?.gross_cents ?? 0), 'USD'), '/admin/analytics'],
+    ['Plus & Pro members', totals?.paying_members ?? 0, '/admin/memberships'],
+    ['Community reports', totals?.open_community_reports ?? 0, '/admin/community']
+  ] as const;
+
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
@@ -65,7 +84,17 @@ export default async function AdminDashboard() {
           </div>
         ))}
       </div>
-      <p className="mut tiny mt-3">All figures are live database counts — sessions and downloads are recorded per real event only.</p>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        {commerceCards.map(([label, value, href]) => (
+          <Link key={label} href={href} className="panel no-underline p-4" style={{ color: 'var(--text)' }}>
+            <p className="mut tiny">{label}</p>
+            <p className="text-xl font-extrabold" style={{ color: 'var(--green)' }}>{String(value)}</p>
+          </Link>
+        ))}
+      </div>
+
+      <p className="mut tiny mt-3">All figures are live database counts — sessions, downloads and payments are recorded per real event only.</p>
       <h2 className="mt-8 text-lg font-bold">Per-game activity</h2>
       <table className="table mt-3">
         <thead><tr><th>Game</th><th>Status</th><th>Sessions</th><th>Downloads</th><th></th></tr></thead>
@@ -79,13 +108,14 @@ export default async function AdminDashboard() {
         </tbody>
       </table>
       <h2 className="mt-8 text-lg font-bold">Developer portal & partnerships</h2>
-      <Link className="btn ghost small mt-4" href="/admin/analytics" data-testid="admin-analytics-link">Traffic analytics (first-party)</Link>
-      <span className="flex flex-wrap gap-2 mt-2">
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link className="btn ghost small" href="/admin/analytics" data-testid="admin-analytics-link">Traffic & revenue analytics</Link>
+        <Link className="btn ghost small" href="/admin/collections">Collections & GOTD</Link>
         <Link className="btn ghost small" href="/admin/store" data-testid="admin-store-link">Store</Link>
         <Link className="btn ghost small" href="/admin/memberships" data-testid="admin-memberships-link">Memberships</Link>
         <Link className="btn ghost small" href="/admin/community" data-testid="admin-community-link">Community moderation</Link>
         <Link className="btn ghost small" href="/admin/news" data-testid="admin-news-link">News CMS</Link>
-      </span>
+      </div>
       <DigestPanel optedIn={dig?.n ?? 0} />
       <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {([

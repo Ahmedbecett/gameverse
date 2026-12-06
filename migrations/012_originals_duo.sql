@@ -1,4 +1,10 @@
 -- R110: two new GameVerse originals (engines bundled in-platform, code-generated art/sound).
+INSERT INTO gameverse.categories (id, slug, name, description)
+OVERRIDING SYSTEM VALUE
+VALUES (9, 'arcade', 'Arcade', 'Fast-paced classic and modern arcade action.')
+ON CONFLICT DO NOTHING;
+SELECT setval(pg_get_serial_sequence('gameverse.categories', 'id'), GREATEST((SELECT coalesce(max(id), 1) FROM gameverse.categories), 9));
+
 INSERT INTO gameverse.games
   (title, slug, description, long_description, category_id, platforms, game_type, play_kind, engine,
    cover_image, developer, publisher, permission_proof, license_type, source_note, version, released_at,

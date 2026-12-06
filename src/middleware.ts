@@ -67,6 +67,6 @@ export const config = {
   /* R137: partner-frame is excluded — the frame document must stay free to
      load the network tag inside its sandbox (no CSP header at all). */
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|covers|ads.txt|partner-frame|.*\\.(?:png|jpe?g|svg|webp|ico|txt|xml|js|css|map|woff2?)).*)'
+    '/((?!_next/static|_next/image|favicon.ico|covers|ads.txt|partner-frame|.*\\.(?:png|jpe?g|svg|webp|ico|txt|xml|js|css|map|woff2?|apk)).*)'
   ]
 };

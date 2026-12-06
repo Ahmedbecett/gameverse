@@ -12,12 +12,15 @@ export const metadata: Metadata = { title: 'GameVerse Originals', description: '
 /* Mockup originals screen: featured banner with play overlay + card grid below. */
 export default async function OriginalsPage() {
   const { lang } = await prefs();
-  const games = await listGames({ type: 'play', sort: 'plays', limit: 24 });
+  const games = await listGames({ original: true, sort: 'plays', limit: 60 });
   const [featured, ...rest] = games;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <Breadcrumbs items={[{ href: '/', label: t(lang, 'nav_home') }, { label: t(lang, 'originals_title') }]} />
-<h1 className="text-2xl font-extrabold">{t(lang, 'originals_title')}</h1>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-extrabold">{t(lang, 'originals_title')}</h1>
+        <span className="badge ok">{games.length} {t(lang, 'games_count')}</span>
+      </div>
       <p className="mut mt-2">{t(lang, 'originals_sub')}</p>
 
       {featured ? (

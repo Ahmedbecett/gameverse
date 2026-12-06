@@ -6,7 +6,7 @@ import pg from 'pg';
 
 const base = (process.env.PAYPAL_MODE === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com');
 const clientId = process.env.PAYPAL_CLIENT_ID;
-const secret = process.env.PAYPAL_SECRET;
+const secret = process.env.PAYPAL_SECRET || process.env.PAYPAL_CLIENT_SECRET;
 if (!clientId || !secret) { console.error('PAYPAL_CLIENT_ID / PAYPAL_SECRET missing'); process.exit(1); }
 
 const money = (cents) => (cents / 100).toFixed(2);

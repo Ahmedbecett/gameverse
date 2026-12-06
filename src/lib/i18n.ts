@@ -388,7 +388,35 @@ const dict = {
   reply_send: { en: 'Send', ar: 'إرسال', fr: 'Envoyer' },
   notifications_title: { en: 'Notifications', ar: 'الإشعارات', fr: 'Notifications' },
   community_feed_sub: { en: 'Real posts from real players. Reading is open; posting is a Plus/Pro benefit validated server-side.', ar: 'منشورات حقيقية من لاعبين حقيقيين. القراءة مفتوحة والنشر ميزة بلس/برو تُتحقق خادمياً.', fr: 'Messages réels de joueurs réels. Lecture ouverte ; publication = avantage Plus/Pro validé côté serveur.' },
-  posting_needs_membership: { en: 'Posting is a Plus/Pro benefit. Upgrade from the Membership page.', ar: 'النشر ميزة بلس/برو. رقِّ عضويتك من صفحة العضوية.', fr: 'Publier est un avantage Plus/Pro. Passez à la page Abonnement.' }
+  posting_needs_membership: { en: 'Posting is a Plus/Pro benefit. Upgrade from the Membership page.', ar: 'النشر ميزة بلس/برو. رقِّ عضويتك من صفحة العضوية.', fr: 'Publier est un avantage Plus/Pro. Passez à la page Abonnement.' },
+  /* Platform parity upgrades — benefits, store kinds, social, Android APK */
+  benefit_play_online: { en: 'Instant browser & original games access', ar: 'وصول فوري لألعاب المتصفح والألعاب الأصلية', fr: 'Accès instantané aux jeux navigateur et originaux' },
+  benefit_community_read: { en: 'Read community discussions & leaderboards', ar: 'تصفح نقاشات المجتمع ولوحات الصدارة', fr: 'Lecture des discussions et classements' },
+  benefit_community_post: { en: 'Publish posts, game tags & replies in Community', ar: 'نشر المنشورات وربط الألعاب والتعليقات في المجتمع', fr: 'Publier des messages, tags de jeux et commentaires' },
+  benefit_no_ads: { en: '100% Ad-free browsing & distraction-free portal', ar: 'تصفح خالٍ تماماً من الإعلانات في كامل المنصة', fr: 'Navigation 100 % sans publicité sur toute la plateforme' },
+  benefit_library_cloud: { en: 'Cloud digital library & permanent purchase history', ar: 'مكتبة رقمية سحابية وحفظ دائم للمشتريات', fr: 'Bibliothèque numérique cloud et historique permanent' },
+  benefit_support_priority: { en: 'Priority player & studio support queue', ar: 'أولوية قصوى في الدعم الفني للاعبين', fr: 'Assistance prioritaire joueurs et studio' },
+  benefit_pro_badge: { en: 'Exclusive glowing PRO badge on profile & posts', ar: 'شارة PRO المضيئة الحصرية على ملفك ومنشوراتك', fr: 'Badge PRO lumineux exclusif sur profil et messages' },
+  benefit_early_access: { en: 'Early access to new GameVerse Studio releases', ar: 'وصول مبكر لإصدارات استوديو GameVerse الجديدة', fr: 'Accès anticipé aux nouvelles sorties GameVerse Studio' },
+  kind_game: { en: 'Game Edition', ar: 'نسخة لعبة', fr: 'Édition de jeu' },
+  kind_dlc: { en: 'DLC Expansion', ar: 'إضافة DLC', fr: 'Extension DLC' },
+  kind_bundle: { en: 'Bundle', ar: 'حزمة متكاملة', fr: 'Pack groupé' },
+  kind_season_pass: { en: 'Season Pass', ar: 'تذكرة موسمية', fr: 'Passe saisonnier' },
+  kind_cosmetic: { en: 'Cosmetic Pack', ar: 'حزمة تجميلية', fr: 'Pack cosmétique' },
+  follow_btn: { en: 'Follow', ar: 'متابعة', fr: 'Suivre' },
+  following_btn: { en: 'Following', ar: 'متابَع', fr: 'Abonné' },
+  followers_label: { en: 'Followers', ar: 'متابعون', fr: 'Abonnés' },
+  following_label: { en: 'Following', ar: 'يتابع', fr: 'Abonnements' },
+  mark_all_read: { en: 'Mark all as read', ar: 'تحديد الكل كمقروء', fr: 'Tout marquer comme lu' },
+  tag_game_optional: { en: 'Tag a game (optional)', ar: 'اربط بلعبة (اختياري)', fr: 'Associer un jeu (optionnel)' },
+  upgrade_membership: { en: 'Upgrade Membership', ar: 'ترقية العضوية', fr: 'Améliorer l’abonnement' },
+  save_yearly: { en: 'Save 25% yearly', ar: 'وفّر 25% سنوياً', fr: 'Économisez 25 % à l’année' },
+  included_free: { en: 'Included for all players', ar: 'متاحة مجاناً لكل اللاعبين', fr: 'Inclus gratuitement pour tous' },
+  android_app_title: { en: 'Official GameVerse Android App (v2.7.0)', ar: 'تطبيق GameVerse الرسمي للأندرويد (v2.7.0)', fr: 'Application officielle GameVerse Android (v2.7.0)' },
+  android_app_sub: { en: 'Signed lightweight APK (215 KB) + offline PWA support — fast native launcher with zero ads inside gameplay.', ar: 'حزمة APK رسمية موقّعة وخفيفة (215 كيلوبايت) مع دعم اللعب دون اتصال — تجربة سريعة بدون أي إعلانات داخل اللعب.', fr: 'APK signé léger (215 Ko) + mode hors ligne PWA — lanceur rapide sans publicité en jeu.' },
+  android_app_btn: { en: 'Download Android APK', ar: 'تحميل تطبيق الأندرويد APK', fr: 'Télécharger l’APK Android' },
+  chip_linux: { en: 'Linux', ar: 'لينكس', fr: 'Linux' },
+  chip_mac: { en: 'macOS', ar: 'ماك', fr: 'macOS' }
 } as const;
 
 export type DictKey = keyof typeof dict;
