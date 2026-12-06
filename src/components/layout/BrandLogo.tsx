@@ -6,7 +6,18 @@ import { useId } from 'react';
 export default function BrandLogo({ size = 34 }: { size?: number }) {
   const id = useId();
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ display: 'block' }}>
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      aria-hidden="true"
+      style={{
+        display: 'block',
+        flexShrink: 0,
+        borderRadius: Math.round(size * 0.27),
+        boxShadow: '0 4px 14px -6px rgba(139, 92, 246, .75)'
+      }}
+    >
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#8b5cf6" />
@@ -14,7 +25,7 @@ export default function BrandLogo({ size = 34 }: { size?: number }) {
         </linearGradient>
       </defs>
       <rect x="1" y="1" width="46" height="46" rx="13" fill={`url(#${id}g)`} />
-      <rect x="1" y="1" width="46" height="46" rx="13" fill="none" stroke="rgba(255,255,255,.25)" />
+      <rect x="1" y="1" width="46" height="46" rx="13" fill="none" stroke="rgba(255,255,255,.32)" strokeWidth="1.2" />
       <path
         d="M15 17h18a7 7 0 0 1 7 7v4.5a5 5 0 0 1-9 3L28.6 29h-9.2L17 31.5a5 5 0 0 1-9-3V24a7 7 0 0 1 7-7z"
         fill="none" stroke="#fff" strokeWidth="2.4" strokeLinejoin="round"

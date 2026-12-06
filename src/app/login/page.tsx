@@ -4,6 +4,7 @@ import { currentUser } from '@/lib/auth';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import AuthPanel from '@/components/auth/AuthPanel';
+import BrandLogo from '@/components/layout/BrandLogo';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sign in — GameVerse', robots: { index: false, follow: false } };
@@ -18,13 +19,9 @@ export default async function LoginPage() {
     <div className="hero-bg" style={{ minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '48px 16px' }}>
       <div className="panel glow w-full p-8" style={{ maxWidth: 460 }} data-testid="login-gate">
         <div className="flex items-center gap-3">
-          <svg width="34" height="34" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="2" y="8" width="28" height="17" rx="8" fill="url(#gvl2)" />
-            <circle cx="11" cy="16.5" r="2.2" fill="#0b1122" /><circle cx="21.5" cy="14" r="1.7" fill="#0b1122" /><circle cx="24.5" cy="18.5" r="1.7" fill="#0b1122" />
-            <defs><linearGradient id="gvl2" x1="0" y1="0" x2="32" y2="32"><stop stopColor="#38bdf8" /><stop offset="1" stopColor="#a855f7" /></linearGradient></defs>
-          </svg>
+          <BrandLogo size={36} />
           <div>
-            <p className="font-extrabold" style={{ fontSize: 21, letterSpacing: '.045em', lineHeight: 1.15 }}>Game<span style={{ color: 'var(--violet)', marginInlineStart: 2 }}>Verse</span></p>
+            <p className="font-extrabold" style={{ fontSize: 21, letterSpacing: '.04em', lineHeight: 1.15 }}>Game<span style={{ color: 'var(--brand)', marginInlineStart: 2 }}>Verse</span></p>
             <p className="mut tiny">{t(lang, 'tagline')}</p>
           </div>
         </div>

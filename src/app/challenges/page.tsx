@@ -40,7 +40,7 @@ export default async function ChallengesPage() {
                 {board.length > 0 ? `${playersToday} ${t(lang, 'players_today')}` : t(lang, 'no_scores_today')}
               </p>
               <div className="mt-4 flex gap-2">
-                <Link className="btn" href={`/play/${game.slug}`}>{t(lang, 'play_now')} ←</Link>
+                <Link className="btn" href={`/play/${game.slug}`}>{t(lang, 'play_now')} {lang === 'ar' ? '←' : '→'}</Link>
                 <Link className="btn ghost" href={`/games/${game.slug}`}>{t(lang, 'game_details')}</Link>
               </div>
             </div>

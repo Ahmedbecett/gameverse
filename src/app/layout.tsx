@@ -44,6 +44,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
   themeColor: '#0b0e1a',
   colorScheme: 'dark light' as const
 };
@@ -81,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} data-theme={theme}>
-      <body>
+      <body className="flex min-h-screen flex-col">
         <script
           dangerouslySetInnerHTML={{
             __html: `window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('consent','default',{ad_storage:'${cstate}',analytics_storage:'${cstate}',ad_user_data:'${cstate}',ad_personalization:'${cstate}',wait_for_update:400});`
@@ -99,7 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <a className="sr-only" href="#main">Skip to content</a>
         <Header />
         {gate.sponsors ? <SponsoredCard lang={lang} /> : null}
-        <main id="main" className="scroll-mt-24">{children}</main>
+        <main id="main" className="flex-1 scroll-mt-24">{children}</main>
         <PartnerSlot />
         <AdSlot slot="footer" />
         {axiomOn ? (
