@@ -35,7 +35,7 @@ export default async function OriginalsPage() {
                 {featured.category_name ? <span className="badge">{featured.category_name}</span> : null}
               </div>
               <p className="mut tiny mt-3" style={{ maxWidth: 460 }}>{featured.description}</p>
-              <Link className="btn mt-4" href={`/play/${featured.slug}`}>{t(lang, 'play_now')} ←</Link>
+              <Link className="btn mt-4" href={`/play/${featured.slug}`}>{t(lang, 'play_now')} {lang === 'ar' ? '←' : '→'}</Link>
             </div>
             <Link href={`/play/${featured.slug}`} aria-label={`${t(lang, 'play_now')} ${featured.title}`}
               className="panel flex items-center justify-center no-underline" style={{ width: 74, height: 74, borderRadius: 999, background: 'color-mix(in srgb, var(--violet) 45%, var(--bg))' }}>

@@ -370,6 +370,7 @@ const dict = {
   /* G3 — community */
   nav_community: { en: 'Community', ar: 'المجتمع', fr: 'Communauté' },
   nav_browser: { en: 'Browser Games', ar: 'ألعاب المتصفح', fr: 'Jeux navigateur' },
+  nav_more: { en: 'More', ar: 'المزيد', fr: 'Plus' },
   trending: { en: 'Trending Games', ar: 'الألعاب الرائجة', fr: 'Jeux tendance' },
   trio_browser_sub: { en: 'Play instantly — no install needed', ar: 'العب فوراً بدون أي تثبيت', fr: 'Jouez instantanément, sans installation' },
   trio_dl_sub: { en: 'Free & open-source titles for your device', ar: 'عناوين مجانية ومفتوحة المصدر لجهازك', fr: 'Titres gratuits et open source pour votre appareil' },
