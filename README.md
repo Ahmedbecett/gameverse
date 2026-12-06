@@ -9,7 +9,7 @@
 
 [![Live Platform](https://img.shields.io/badge/🌐_المنصة_الحية-gameverse--henna.vercel.app-22d3ee?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app)
 [![Android APK](https://img.shields.io/badge/📱_تطبيق_أندرويد-v2.7.0_APK-34d399?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk)
-[![Video Intro](https://img.shields.io/badge/🎬_فيديو_تعريفي_بالصوت-Full_HD_1080p-a78bfa?style=for-the-badge&labelColor=0b1220)](./docs/media/gameverse-showcase-ar.mp4)
+[![Video Intro](https://img.shields.io/badge/🎬_فيديو_تعريفي_بالصوت-Full_HD_1080p-a78bfa?style=for-the-badge&labelColor=0b1220)](https://github.com/Ahmedbecett/gameverse/releases/download/v2.7.0/gameverse-showcase-ar.mp4)
 [![Press Kit](https://img.shields.io/badge/📰_الملف_الإعلامي-/press-fbbf24?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app/press)
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15.5_App_Router-000000?style=flat-square&logo=next.js)
@@ -42,9 +42,10 @@
 
 <div align="center">
 
-[![اضغط لتشغيل الفيديو التعريفي الكامل بالصوت العربي](./docs/media/video-preview.gif)](./docs/media/gameverse-showcase-ar.mp4)
+[![اضغط لتشغيل الفيديو التعريفي الكامل بالصوت العربي](./docs/media/video-preview.gif)](https://github.com/Ahmedbecett/gameverse/releases/download/v2.7.0/gameverse-showcase-ar.mp4)
 
-**[▶️ اضغط هنا لفتح وتشغيل الفيديو الكامل بالصوت بجودة 1080p (`docs/media/gameverse-showcase-ar.mp4`)](./docs/media/gameverse-showcase-ar.mp4)**
+[![Stream Video With Sound](https://img.shields.io/badge/▶️_تشغيل_الفيديو_مباشرة_بالصوت_العربي-بث_فوري_Full_HD_1080p-22d3ee?style=for-the-badge&labelColor=0b1220)](https://github.com/Ahmedbecett/gameverse/releases/download/v2.7.0/gameverse-showcase-ar.mp4)
+[![Open in GitHub Player](https://img.shields.io/badge/🎬_فتح_في_مشغل_GitHub-gameverse--showcase--ar.mp4-a78bfa?style=for-the-badge&labelColor=0b1220)](./docs/media/gameverse-showcase-ar.mp4)
 
 </div>
 
