@@ -61,6 +61,8 @@ export default async function Footer() {
           <Link className="navlink" href="/">{t(lang, 'nav_home')}</Link>
           <Link className="navlink" href="/games?type=play">{t(lang, 'live_panel')}</Link>
           <Link className="navlink" href="/downloads">{t(lang, 'dl_panel')}</Link>
+          <Link className="navlink" href="/store">{t(lang, 'nav_store')}</Link>
+          <Link className="navlink" href="/membership">{t(lang, 'nav_membership')}</Link>
           <Link className="navlink" href="/original-games">{t(lang, 'originals_title')}</Link>
           <Link className="navlink" href="/leaderboards">{t(lang, 'nav_lead')}</Link>
           <Link className="navlink" href="/challenges">{t(lang, 'nav_challenges')}</Link>
@@ -68,6 +70,7 @@ export default async function Footer() {
           <Link className="navlink" href="/news">{t(lang, 'nav_news')}</Link>
           <Link className="navlink" href="/community">{t(lang, 'nav_community')}</Link>
           <Link className="navlink" href="/developers">{t(lang, 'nav_dev')}</Link>
+          <a className="navlink" href="/dl/gameverse-2.7.0.apk" download="gameverse-2.7.0.apk">📱 {t(lang, 'android_app_btn')}</a>
           <Link className="navlink" href="/about">{t(lang, 'nav_about')}</Link>
         </nav>
         <nav className="foot-col" aria-label={t(lang, 'support_col')}>

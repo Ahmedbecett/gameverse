@@ -12,6 +12,8 @@ import SponsoredCard from '@/components/ads/SponsoredCard';
 import PartnerSlot from '@/components/ads/PartnerSlot';
 import { adsense, adGate, networkEnabled } from '@/lib/ads';
 import { prefs } from '@/lib/prefs';
+import { currentUser, SESSION_COOKIE } from '@/lib/auth';
+import { hasBenefit } from '@/lib/membership';
 import ConsentBanner from '@/components/consent/ConsentBanner';
 import PageBeacon from '@/components/layout/PageBeacon';
 import SwRegister from '@/components/layout/SwRegister';
@@ -62,19 +64,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     'LI', 'NO', 'GB', 'CH'
   ]);
   const requestHeaders = await headers();
+  const cookieStore = await cookies();
   const country = (requestHeaders.get('x-vercel-ip-country') ?? '').toUpperCase();
-  const saved = (await cookies()).get('gv_consent')?.value;
+  const saved = cookieStore.get('gv_consent')?.value;
   const needChoice = EEA.has(country) && saved !== 'granted' && saved !== 'denied';
   const granted = saved === 'granted' || (!EEA.has(country) && saved !== 'denied');
   const cstate = granted ? 'granted' : 'denied';
+  const viewer = cookieStore.get(SESSION_COOKIE)?.value ? await currentUser().catch(() => null) : null;
+  const adFreeMember = viewer ? await hasBenefit(viewer, 'no_ads').catch(() => false) : false;
 
   /* R134 — one gate for every ad surface: consent + not the native shell + not an
-     ad-free route (play / auth / account / admin / developer / offline / api).
+     ad-free route (play / auth / account / admin / developer / offline / api) + Plus/Pro no_ads benefit.
      Gate closed ⇒ zero ad HTML, zero ad requests. */
   const gate = adGate({
     path: requestHeaders.get('x-gv-path') ?? '',
     granted,
-    userAgent: requestHeaders.get('user-agent') ?? ''
+    userAgent: requestHeaders.get('user-agent') ?? '',
+    adFreeMember
   });
 
   const axiomOn = gate.networks && networkEnabled('axiom');

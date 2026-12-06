@@ -4,11 +4,13 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Lang } from '@/lib/i18n';
+import CartBadgeLink from '@/components/store/CartBadgeLink';
+import MemberBadge from '@/components/membership/MemberBadge';
 
 type Props = {
   lang: Lang;
   initialTheme: 'dark' | 'light';
-  user: { email: string; username: string | null; role: 'user' | 'admin' } | null;
+  user: { email: string; username: string | null; role: 'user' | 'admin'; tier?: string; unread?: number } | null;
   labels: Record<string, string>;
 };
 
@@ -275,6 +277,45 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
             <ThemeIcon theme={theme} />
           </button>
 
+          <CartBadgeLink label={labels.cart || 'Cart'} compact />
+
+          {user ? (
+            <Link
+              href="/notifications"
+              className="hdr-icon-btn relative"
+              aria-label={labels.notifications || 'Notifications'}
+              title={labels.notifications || 'Notifications'}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+              {(user.unread ?? 0) > 0 ? (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -4,
+                    insetInlineEnd: -4,
+                    minWidth: 17,
+                    height: 17,
+                    padding: '0 4px',
+                    borderRadius: 999,
+                    background: 'var(--violet)',
+                    color: '#fff',
+                    fontSize: 10,
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    lineHeight: 1
+                  }}
+                >
+                  {user.unread}
+                </span>
+              ) : null}
+            </Link>
+          ) : null}
+
           {user ? (
             <div className="nav-dd" ref={accountRef}>
               <button
@@ -286,16 +327,23 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
               >
                 <span className="account-avatar" aria-hidden="true">{initial}</span>
                 <span className="account-name">{displayName}</span>
+                <MemberBadge tier={user.tier} />
                 <ChevronDown open={accountOpen} />
               </button>
               <div className={`nav-dd-menu nav-dd-end${accountOpen ? ' is-open' : ''}`} role="menu" aria-hidden={!accountOpen}>
                 <div className="nav-dd-head">
-                  <span className="block truncate font-bold" style={{ fontSize: 13 }}>{displayName}</span>
+                  <div className="flex items-center gap-1.5">
+                    <span className="block truncate font-bold" style={{ fontSize: 13 }}>{displayName}</span>
+                    <MemberBadge tier={user.tier} />
+                  </div>
                   <span className="mut block truncate" style={{ fontSize: 11.5 }}>{user.email}</span>
                 </div>
                 <Link role="menuitem" className="nav-dd-item" href="/for-you" onClick={() => setAccountOpen(false)}>{labels.forYou}</Link>
                 <Link role="menuitem" className="nav-dd-item" href="/library" onClick={() => setAccountOpen(false)}>{labels.library}</Link>
                 <Link role="menuitem" className="nav-dd-item" href="/membership" onClick={() => setAccountOpen(false)}>{labels.membership}</Link>
+                <Link role="menuitem" className="nav-dd-item" href="/notifications" onClick={() => setAccountOpen(false)}>
+                  {labels.notifications}{(user.unread ?? 0) > 0 ? ` (${user.unread})` : ''}
+                </Link>
                 <Link role="menuitem" className="nav-dd-item" href="/profile" onClick={() => setAccountOpen(false)}>{labels.profile}</Link>
                 {user.role === 'admin' ? (
                   <Link role="menuitem" className="nav-dd-item nav-dd-accent" href="/admin" onClick={() => setAccountOpen(false)}>{labels.admin}</Link>
@@ -382,6 +430,8 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
             <nav className="mnav-list" aria-label="Account">
               {user ? row('/for-you', labels.forYou) : null}
               {user ? row('/library', labels.library) : null}
+              {row('/cart', labels.cart || 'Cart')}
+              {user ? row('/notifications', `${labels.notifications || 'Notifications'}${(user.unread ?? 0) > 0 ? ` (${user.unread})` : ''}`) : null}
               {row('/membership', labels.membership)}
               {row('/profile', user ? displayName : labels.profile)}
               {row('/support', labels.support)}

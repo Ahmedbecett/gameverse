@@ -4,7 +4,7 @@ export const site = {
   name: 'GameVerse',
   tagline: 'The whole world in one place — Games · Stores · Community · Earnings',
   description: 'GameVerse is a global gaming platform: play original HTML5 games instantly in your browser, download open-source titles from official sources, join a worldwide players community, and discover a complete store with secure payments.',
-  url: process.env.SITE_URL ?? 'https://gameverse.vercel.app',
+  url: (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || 'https://gameverse.dpdns.org').replace(/\/$/, ''),
   locale: 'en_US'
 };
 

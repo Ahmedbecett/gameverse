@@ -16,15 +16,64 @@ export const DEFAULT_BENEFITS: Record<Tier, string[]> = {
   pro: ['play_online', 'community_read', 'community_post', 'no_ads', 'library_cloud', 'support_priority', 'pro_badge', 'early_access']
 };
 
+const SEED_PLANS: Array<{ tier: 'plus' | 'pro'; interval: 'month' | 'year'; name: string; price_cents: number }> = [
+  { tier: 'plus', interval: 'month', name: 'GameVerse Plus Monthly', price_cents: 399 },
+  { tier: 'plus', interval: 'year', name: 'GameVerse Plus Yearly', price_cents: 3599 },
+  { tier: 'pro', interval: 'month', name: 'GameVerse Pro Monthly', price_cents: 799 },
+  { tier: 'pro', interval: 'year', name: 'GameVerse Pro Yearly', price_cents: 7199 }
+];
+
+let plansEnsured: Promise<void> | null = null;
+export async function ensureDefaultPlans(): Promise<void> {
+  if (!plansEnsured) {
+    plansEnsured = (async () => {
+      for (const p of SEED_PLANS) {
+        await exec(
+          `INSERT INTO gameverse.membership_plans (tier, interval, name, price_cents, currency, benefits, active)
+           VALUES ($1, $2, $3, $4, 'USD', $5, true)
+           ON CONFLICT (tier, interval) DO NOTHING`,
+          [p.tier, p.interval, p.name, p.price_cents, JSON.stringify({ items: DEFAULT_BENEFITS[p.tier] })]
+        );
+      }
+    })().catch(() => { plansEnsured = null; });
+  }
+  await plansEnsured;
+}
+
 export async function listPlans(): Promise<Plan[]> {
+  await ensureDefaultPlans();
   const rows = await q<Plan>(
     `SELECT * FROM gameverse.membership_plans WHERE active = true ORDER BY
-     CASE tier WHEN 'plus' THEN 1 WHEN 'pro' THEN 2 ELSE 3 END, interval`);
+     CASE tier WHEN 'plus' THEN 1 WHEN 'pro' THEN 2 ELSE 3 END,
+     CASE interval WHEN 'month' THEN 1 ELSE 2 END`);
   return rows;
 }
 
 export async function planById(id: number): Promise<Plan | null> {
+  await ensureDefaultPlans();
   return one<Plan>(`SELECT * FROM gameverse.membership_plans WHERE id = $1`, [id]);
+}
+
+export async function tierForUserId(userId: string): Promise<Tier> {
+  const row = await one<{ tier: Tier; expires_at: string | null }>(
+    `SELECT tier, expires_at FROM gameverse.memberships WHERE user_id = $1`, [userId]);
+  if (!row) return 'free';
+  if (row.expires_at && new Date(row.expires_at) < new Date()) return 'free';
+  return row.tier;
+}
+
+export async function grantManualMembership(userId: string, tier: Tier, days?: number | null): Promise<void> {
+  if (tier === 'free') {
+    await downgradeToFree(userId);
+    return;
+  }
+  const expiresAt = days && days > 0 ? new Date(Date.now() + days * 86_400_000).toISOString() : null;
+  await exec(
+    `INSERT INTO gameverse.memberships (user_id, tier, source, subscription_id, since, expires_at)
+     VALUES ($1, $2, 'manual', NULL, now(), $3)
+     ON CONFLICT (user_id) DO UPDATE SET tier = $2, source = 'manual', subscription_id = NULL, since = now(), expires_at = $3`,
+    [userId, tier, expiresAt]
+  );
 }
 
 export async function membershipFor(user: SessionUser): Promise<Membership> {

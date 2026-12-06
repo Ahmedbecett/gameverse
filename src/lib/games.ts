@@ -41,7 +41,7 @@ export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   if (o.type) { params.push(o.type); where.push(`g.game_type = $${params.length}`); }
   if (o.original) where.push(`g.engine IS NOT NULL`);
   const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
-  const limit = Math.min(Number(o.limit ?? 24) || 24, 48);
+  const limit = Math.min(Number(o.limit ?? 60) || 60, 100);
   const offset = Math.max(Number(o.offset ?? 0) || 0, 0);
   return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
 }

@@ -6,6 +6,8 @@ import { currentUser } from '@/lib/auth';
 import { t } from '@/lib/i18n';
 import { todaysChallenge } from '@/lib/challenges';
 import { listNews } from '@/lib/devstats';
+import { listPublishedProducts } from '@/lib/store';
+import { formatMoney } from '@/lib/money';
 import { gameOfDay, utcDayStr, untilNextUtcDay, getCollection, collectionItems } from '@/lib/collections';
 import GameCard from '@/components/games/GameCard';
 import { personalizedHome } from '@/lib/personalized';
@@ -20,11 +22,12 @@ export const dynamic = 'force-dynamic';
 export default async function Home() {
   const { lang } = await prefs();
   const user = await currentUser();
-  const [top, live, downloads, originals] = await Promise.all([
+  const [top, live, downloads, originals, storeSpotlight] = await Promise.all([
     listGames({ sort: 'plays', limit: 4 }),
     listGames({ type: 'play', limit: 6 }),
     listGames({ type: 'download', limit: 6 }),
-    listGames({ type: 'play', sort: 'plays', limit: 4 })
+    listGames({ original: true, sort: 'plays', limit: 4 }),
+    listPublishedProducts(lang).catch(() => [])
   ]);
   const [trending, news] = await Promise.all([
     listGames({ sort: 'plays', limit: 10 }),
@@ -283,6 +286,54 @@ export default async function Home() {
         <div className="mt-4 flex flex-wrap gap-2">
           <Link className="chip active" href="/games">{t(lang, 'all')}</Link>
           {cats.map((c) => <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
+        </div>
+      </section>
+
+      {/* Store & Membership + Official Android App Spotlight */}
+      <section className="mx-auto max-w-7xl px-4 py-4" data-testid="store-home-spotlight">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">🛒 {t(lang, 'store_title')} & {t(lang, 'membership_title')}</h2>
+          <Link className="navlink shrink-0" href="/store">{t(lang, 'view_all')} {arrow}</Link>
+        </div>
+        {storeSpotlight.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {storeSpotlight.slice(0, 3).map((p) => (
+              <Link key={p.id} href={`/store/${p.slug}`} className="panel card-game no-underline" style={{ color: 'var(--text)' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.cover_image || '/covers/fallback.svg'} alt={`${p.title} cover`} width={480} height={270} loading="lazy" style={{ width: '100%', height: 125, objectFit: 'cover', display: 'block' }} />
+                <div className="flex flex-1 flex-col gap-1.5 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold" style={{ fontSize: 14 }}>{p.localized?.title ?? p.title}</span>
+                    {p.discount_pct > 0 ? <span className="badge ok">-{p.discount_pct}%</span> : null}
+                  </div>
+                  <div className="mt-auto flex items-center justify-between pt-1">
+                    <strong style={{ color: 'var(--electric)' }}>{formatMoney(p.price_cents, p.currency, lang)}</strong>
+                    <span className="badge">{t(lang, 'buy_now')}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        ) : null}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="panel flex flex-wrap items-center justify-between gap-3 p-5" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--violet) 22%, var(--panel)), var(--panel-2))' }}>
+            <div>
+              <span className="badge ok">★ PLUS & PRO</span>
+              <h3 className="mt-2 font-extrabold" style={{ fontSize: 17 }}>{t(lang, 'membership_title')}</h3>
+              <p className="mut tiny mt-1">{t(lang, 'benefit_no_ads')} · {t(lang, 'benefit_pro_badge')}</p>
+            </div>
+            <Link className="btn small" href="/membership">{t(lang, 'upgrade_membership')} {arrow}</Link>
+          </div>
+          <div className="panel flex flex-wrap items-center justify-between gap-3 p-5" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--green) 18%, var(--panel)), var(--panel-2))' }}>
+            <div>
+              <span className="badge ok">ANDROID APK · v2.7.0</span>
+              <h3 className="mt-2 font-extrabold" style={{ fontSize: 17 }}>📱 {t(lang, 'android_app_title')}</h3>
+              <p className="mut tiny mt-1">{t(lang, 'android_app_sub')}</p>
+            </div>
+            <a className="btn green small no-underline" href="/dl/gameverse-2.7.0.apk" download="gameverse-2.7.0.apk">
+              ⬇ {t(lang, 'android_app_btn')}
+            </a>
+          </div>
         </div>
       </section>
 
