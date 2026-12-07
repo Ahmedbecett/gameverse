@@ -70,6 +70,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'quiz-blitz': () => import('@/games/engines/quiz-blitz').then((m) => m.default),
   'pipe-dreams': () => import('@/games/engines/pipe-dreams').then((m) => m.default),
   'meteor-miner': () => import('@/games/engines/meteor-miner').then((m) => m.default),
+  'word-forge': () => import('@/games/engines/word-forge').then((m) => m.default),
+  'sky-courier': () => import('@/games/engines/sky-courier').then((m) => m.default),
+  'stack-king': () => import('@/games/engines/stack-king').then((m) => m.default),
+  'bubble-raid': () => import('@/games/engines/bubble-raid').then((m) => m.default),
+  'orb-weaver': () => import('@/games/engines/orb-weaver').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
