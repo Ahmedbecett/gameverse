@@ -1,7 +1,7 @@
 import { EXTRA_DICT, type ExtraLang } from './i18n-extra';
 
 export type Lang = 'en' | 'ar' | 'fr' | ExtraLang;
-export const LANGS: Lang[] = ['en', 'ar', 'fr', 'es', 'pt-BR', 'tr', 'id'];
+export const LANGS: Lang[] = ['en', 'ar', 'fr', 'es', 'pt-BR', 'tr', 'id', 'de', 'it', 'ja', 'ko', 'ru', 'zh-CN', 'hi', 'fa', 'pl', 'nl', 'sv', 'th', 'vi'];
 export const isLang = (v: string | undefined | null): v is Lang => LANGS.includes(v as Lang);
 
 const dict = {

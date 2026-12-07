@@ -18,7 +18,8 @@
     "test:zip": "node tests/zip.mjs",
     "test:multiplayer": "node tests/multiplayer.mjs",
     "test:progression": "node tests/progression.mjs",
-    "realtime": "node scripts/realtime-server.mjs"
+    "realtime": "node scripts/realtime-server.mjs",
+    "test:social": "node tests/social.mjs"
   },
   "dependencies": {
     "@types/three": "^0.170.0",
