@@ -1,4 +1,4 @@
-/* G1 — PayPal server client (Checkout + Subscriptions + webhook signature verification).
+/* PayPal server client (Checkout + Subscriptions + webhook signature verification).
    Server-side only. The browser never sees the secret and payment status is never trusted
    from the client: every capture is re-verified against the PayPal API.
    Unset credentials = the feature is honestly OFF (routes answer 503), never fake. */

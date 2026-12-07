@@ -1,4 +1,4 @@
-/* G1 — client-side cart (ids + quantities ONLY). Prices are always re-read from the
+/* client-side cart (ids + quantities ONLY). Prices are always re-read from the
    server; the cart never stores or sends money values. */
 export type CartLine = { productId: number; qty: number };
 const KEY = 'gv_cart_v1';

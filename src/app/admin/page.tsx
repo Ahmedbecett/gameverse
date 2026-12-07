@@ -31,7 +31,7 @@ export default async function AdminDashboard() {
             (SELECT count(*) FROM gameverse.downloads d WHERE d.game_id=g.id)::int AS downloads
        FROM gameverse.games g ORDER BY sessions DESC LIMIT 12`
   );
-  /* R101-A4: real self-hosted traffic (pageviews beacon), last 7 days */
+  /* real self-hosted traffic (pageviews beacon), last 7 days */
   const traffic = await one(
     `SELECT count(*)::int AS total, count(*) FILTER (WHERE created_at > now() - interval '7 days')::int AS week
        FROM gameverse.pageviews`
@@ -44,7 +44,7 @@ export default async function AdminDashboard() {
     `SELECT path, count(*)::int AS n FROM gameverse.pageviews
       WHERE created_at > now() - interval '7 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`
   );
-  /* R103: developer portal + partnership pipeline + real system events */
+  /* developer portal + partnership pipeline + real system events */
   const dev = await one(
     `SELECT
        (SELECT count(*) FROM gameverse.dev_submissions WHERE status IN ('submitted','under_review'))::int AS queue,

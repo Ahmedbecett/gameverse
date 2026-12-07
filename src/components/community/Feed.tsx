@@ -1,5 +1,5 @@
 'use client';
-/* G3 — community feed. All writes go through server APIs that re-validate
+/* community feed. All writes go through server APIs that re-validate
    session + membership benefit; the client only renders server truth. */
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';

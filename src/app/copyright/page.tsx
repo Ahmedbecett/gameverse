@@ -7,7 +7,7 @@ import { site } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Intellectual Property Policy', alternates: { canonical: '/copyright' } };
 
-/* IP / rights policy required by the owner spec (§8): originals owned by the studio,
+/* IP / rights policy originals owned by the studio,
    third-party games property of their developers, official links only, takedown contact. */
 export default async function CopyrightPage() {
   const { lang } = await prefs();

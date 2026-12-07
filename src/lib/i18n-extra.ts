@@ -1,6 +1,6 @@
 import type { DictKey } from './i18n';
 
-/* Bundle B locales (R104): Spanish, Brazilian Portuguese, Turkish, Indonesian.
+/* Bundle B locales: Spanish, Brazilian Portuguese, Turkish, Indonesian.
    Keys absent here fall back to English automatically in t(). */
 export type ExtraLang = 'es' | 'pt-BR' | 'tr' | 'id';
 

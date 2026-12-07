@@ -2,7 +2,7 @@
 import { useCallback, useState } from 'react';
 import CaptchaBox from './CaptchaBox';
 
-/* Owner directive: player entry is Gmail-only via Brevo email codes — no phone, no Google.
+/* player entry is Gmail-only via Brevo email codes — no phone, no Google.
    Robot check first, then a 6-digit code proves inbox ownership. */
 export default function AuthPanel({ labels, returnTo = '/' }: { labels: { captcha: string; mail: string; mailSend: string; verify: string; hint: string; back: string }; returnTo?: string }) {
   const [cap, setCap] = useState<{ id: string; answer: string }>({ id: '', answer: '' });

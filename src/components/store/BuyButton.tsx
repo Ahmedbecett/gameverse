@@ -1,5 +1,5 @@
 'use client';
-/* G1 — Buy Now / checkout trigger. Sends ONLY product ids + quantities.
+/* Buy Now / checkout trigger. Sends ONLY product ids + quantities.
    The server recomputes totals and returns the PayPal approval URL (full-page redirect). */
 import { useState } from 'react';
 import { addToCart, getCart } from './cart';

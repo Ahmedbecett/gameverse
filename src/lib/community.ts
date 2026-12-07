@@ -1,4 +1,4 @@
-/* G3 — community core. Posting is a membership benefit validated SERVER-SIDE
+/* community core. Posting is a membership benefit validated SERVER-SIDE
    (hasBenefit 'community_post'); reading is open to everyone. */
 import { q, one, exec } from './db';
 import type { SessionUser } from './auth';

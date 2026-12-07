@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
-/* Owner-only traffic & revenue analytics from FIRST-PARTY pageviews and PayPal payment rows only.
+/* Admin-only traffic & revenue analytics from FIRST-PARTY pageviews and PayPal payment rows only.
    No third-party tracker, no sampling, no invented numbers. */
 export default async function AdminAnalyticsPage() {
   const admin = await currentAdmin();

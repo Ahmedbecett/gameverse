@@ -1,7 +1,7 @@
 import { site } from '@/lib/seo';
 import { t, type Lang } from '@/lib/i18n';
 
-/* R101-A3: real share links (no SDKs) — WhatsApp, Telegram, X. */
+/* real share links (no SDKs) — WhatsApp, Telegram, X. */
 export default function ShareRow({ slug, title, lang }: { slug: string; title: string; lang: Lang }) {
   const url = `${site.url}/games/${slug}`;
   const text = `${title} — ${site.name}`;

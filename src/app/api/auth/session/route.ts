@@ -5,7 +5,7 @@ import { consumeCaptcha } from '@/lib/captcha';
 import { limits } from '@/lib/rate-limit';
 
 export async function POST() {
-  /* Owner directive: player entry is Gmail code over Brevo only — Google OAuth disabled. */
+  /* player entry is Gmail code over Brevo only — Google OAuth disabled. */
   return NextResponse.json({ error: 'Google sign-in is disabled — sign in with your Gmail code.' }, { status: 410 });
 }
 

@@ -1,4 +1,4 @@
-/* G1 — money helpers. All platform amounts are integer cents internally (no floats).
+/* money helpers. All platform amounts are integer cents internally (no floats).
    Decimal strings are produced ONLY at the PayPal API boundary. */
 
 export type Money = { cents: number; currency: string };

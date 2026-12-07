@@ -1,4 +1,4 @@
-/* GameVerse end-to-end suite (owner rule: browsing public, playing/downloading gated).
+/* GameVerse end-to-end suite.
    Common: all content pages + APIs. Anon extras: play gate panel, 401 on download log.
    Authed extras (TEST_COOKIE=gv_session=…): engines serve canvas, profile opens.
    usage: node tests/run.mjs <base-url> */

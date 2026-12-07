@@ -4,7 +4,7 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import OfflineRetry from '@/components/layout/OfflineRetry';
 
-/* R118 — offline fallback. Precached by the service worker at install time and
+/* offline fallback. Precached by the service worker at install time and
    served whenever a navigation misses both the network and the page cache, so
    it must stay dependency-free (no DB, no external assets). */
 export const metadata: Metadata = {

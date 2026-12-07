@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Sign in — GameVerse', robots: { index: false, follow: false } };
 
 /* Entry gate: the whole library opens only after a Gmail code sent over Brevo.
-   No phone channel, no Google OAuth — owner directive. */
+   No phone channel, no Google OAuth. */
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const next = (await searchParams).next;
   // Only local absolute paths are allowed; reject protocol-relative URLs and backslashes.
