@@ -40,6 +40,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'beat-drop': () => import('@/games/engines/beat-drop').then((m) => m.default),
   'labyrinth-escape': () => import('@/games/engines/labyrinth-escape').then((m) => m.default),
   'sky-stack': () => import('@/games/engines/sky-stack').then((m) => m.default),
+  'coral-drift': () => import('@/games/engines/coral-drift').then((m) => m.default),
+  'glyph-forge': () => import('@/games/engines/glyph-forge').then((m) => m.default),
+  'turbo-rally': () => import('@/games/engines/turbo-rally').then((m) => m.default),
+  'orb-defense': () => import('@/games/engines/orb-defense').then((m) => m.default),
+  'chess-tactics': () => import('@/games/engines/chess-tactics').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
