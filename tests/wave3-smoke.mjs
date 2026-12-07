@@ -69,7 +69,8 @@ for (const slug of [
   'deep-dive', 'memory-flux', 'siege-archer', 'snake-pit', 'star-lanes',
   'cargo-drop', 'ninja-wall', 'quiz-blitz', 'pipe-dreams', 'meteor-miner',
   'word-forge', 'sky-courier', 'stack-king', 'bubble-raid', 'orb-weaver',
-  'void-runner-3d', 'asteroid-drift-3d', 'tower-blocks-3d'
+  'void-runner-3d', 'asteroid-drift-3d', 'tower-blocks-3d',
+  'rune-collect', 'tap-titan', 'hex-path', 'blaster-bay', 'fruit-fall'
 ]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);

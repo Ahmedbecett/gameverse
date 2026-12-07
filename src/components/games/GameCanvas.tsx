@@ -78,6 +78,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'void-runner-3d': () => import('@/games/engines/void-runner-3d').then((m) => m.default),
   'asteroid-drift-3d': () => import('@/games/engines/asteroid-drift-3d').then((m) => m.default),
   'tower-blocks-3d': () => import('@/games/engines/tower-blocks-3d').then((m) => m.default),
+  'rune-collect': () => import('@/games/engines/rune-collect').then((m) => m.default),
+  'tap-titan': () => import('@/games/engines/tap-titan').then((m) => m.default),
+  'hex-path': () => import('@/games/engines/hex-path').then((m) => m.default),
+  'blaster-bay': () => import('@/games/engines/blaster-bay').then((m) => m.default),
+  'fruit-fall': () => import('@/games/engines/fruit-fall').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
