@@ -75,6 +75,9 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'stack-king': () => import('@/games/engines/stack-king').then((m) => m.default),
   'bubble-raid': () => import('@/games/engines/bubble-raid').then((m) => m.default),
   'orb-weaver': () => import('@/games/engines/orb-weaver').then((m) => m.default),
+  'void-runner-3d': () => import('@/games/engines/void-runner-3d').then((m) => m.default),
+  'asteroid-drift-3d': () => import('@/games/engines/asteroid-drift-3d').then((m) => m.default),
+  'tower-blocks-3d': () => import('@/games/engines/tower-blocks-3d').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };

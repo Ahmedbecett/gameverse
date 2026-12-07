@@ -41,6 +41,8 @@ function loadEngine(slug) {
     exports, Math: math, window: fakeWindow, localStorage, document: { hidden: false },
     setTimeout: (fn) => { try { fn(); } catch { /* ignore */ } return 0; },
     clearTimeout: () => {},
+    setInterval: () => 0,
+    clearInterval: () => {},
     require: (m) => {
       if (m.includes('engine-types')) return {
         setupCanvas: () => ctx, W: 800, H: 450,
@@ -66,7 +68,8 @@ for (const slug of [
   'laser-grid', 'kart-rush', 'space-farm', 'neon-mines', 'boss-rush-arena',
   'deep-dive', 'memory-flux', 'siege-archer', 'snake-pit', 'star-lanes',
   'cargo-drop', 'ninja-wall', 'quiz-blitz', 'pipe-dreams', 'meteor-miner',
-  'word-forge', 'sky-courier', 'stack-king', 'bubble-raid', 'orb-weaver'
+  'word-forge', 'sky-courier', 'stack-king', 'bubble-raid', 'orb-weaver',
+  'void-runner-3d', 'asteroid-drift-3d', 'tower-blocks-3d'
 ]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);

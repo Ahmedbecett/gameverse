@@ -18,12 +18,14 @@
     "test:zip": "node tests/zip.mjs"
   },
   "dependencies": {
+    "@types/three": "^0.170.0",
     "firebase": "^13.0.0",
     "firebase-admin": "^13.10.0",
     "next": "15.5.28",
     "pg": "8.16.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
+    "three": "^0.170.0",
     "zod": "3.25.76"
   },
   "devDependencies": {
