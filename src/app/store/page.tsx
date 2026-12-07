@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { listPublishedProducts } from '@/lib/store';
 import { prefs } from '@/lib/prefs';
@@ -101,7 +102,7 @@ export default async function StorePage({ searchParams }: { searchParams: Promis
             <article key={p.id} className="panel card-game flex flex-col">
               <Link href={`/store/${p.slug}`} aria-label={p.localized?.title ?? p.title} className="relative block overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <GameCover
                   src={p.cover_image || '/covers/fallback.svg'}
                   alt={`${p.title} cover`}
                   width={640}

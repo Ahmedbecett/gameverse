@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { createOrder, beginPaypalCheckout } from '@/lib/store';
 import { PaymentNotConfigured, paypalConfigured } from '@/lib/paypal';
 import { rateLimit } from '@/lib/db';
+import { publicOrigin } from '@/lib/seo';
 
 /* Checkout entry point. The client sends ONLY product ids + quantities;
    totals are recomputed server-side from the products table. */
@@ -22,12 +23,13 @@ export async function POST(req: Request) {
   }
   try {
     const order = await createOrder(user, items);
-    const siteUrl = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, '');
+    const siteUrl = publicOrigin(req);
     const { approveUrl } = await beginPaypalCheckout(order, siteUrl);
     return NextResponse.json({ orderId: order.id, totalCents: order.total_cents, currency: order.currency, approveUrl });
   } catch (e) {
     if (e instanceof PaymentNotConfigured) return NextResponse.json({ error: 'payments-not-configured' }, { status: 503 });
     if (e instanceof Error && e.message.startsWith('product-unavailable')) return NextResponse.json({ error: e.message }, { status: 409 });
+    if (e instanceof Error && ['bad-items', 'invalid-cart-currency-or-price'].includes(e.message)) return NextResponse.json({ error: e.message }, { status: 400 });
     if (e instanceof Error && e.message === 'empty-cart') return NextResponse.json({ error: 'empty-cart' }, { status: 400 });
     console.error('checkout failed', e);
     return NextResponse.json({ error: 'checkout-failed' }, { status: 502 });

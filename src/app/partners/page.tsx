@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import InquiryForm from '@/components/partners/InquiryForm';
+import { site } from '@/lib/seo';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Partners & Content Sources',
@@ -108,7 +109,7 @@ export default function PartnersPage() {
       <h2 className="mt-10 text-xl font-bold">Report a rights issue</h2>
       <p>
         If you own rights to any content listed here and believe its presentation exceeds its licence,
-        contact <a href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a> — takedown or
+        contact <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> — takedown or
         correction happens promptly.
       </p>
     </div>

@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listGames } from '@/lib/games';
@@ -5,11 +6,15 @@ import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import GameCard from '@/components/games/GameCard';
+import { originalCover } from '@/lib/cover';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'GameVerse Originals', description: 'Original HTML5 games built in-house by GameVerse Studio — playable instantly in your browser.', alternates: { canonical: '/original-games' } };
+export const metadata: Metadata = {
+  title: 'GameVerse Originals',
+  description: '26 original HTML5 games built in-house by GameVerse Studio — playable instantly in your browser.',
+  alternates: { canonical: '/original-games' }
+};
 
-/* Mockup originals screen: featured banner with play overlay + card grid below. */
 export default async function OriginalsPage() {
   const { lang } = await prefs();
   const games = await listGames({ original: true, sort: 'plays', limit: 60 });
@@ -26,7 +31,7 @@ export default async function OriginalsPage() {
       {featured ? (
         <section className="panel glow relative mt-6 overflow-hidden" data-testid="originals-featured" style={{ minHeight: 260 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={featured.cover_image} alt={`${featured.title} cover art`} width={1280} height={720} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <GameCover src={originalCover(featured.cover_image)} alt={`${featured.title} cover art`} width={1280} height={720} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, color-mix(in srgb, var(--bg) 92%, transparent) 30%, color-mix(in srgb, var(--violet) 30%, transparent))' }} />
           <div className="relative flex flex-wrap items-center gap-6 p-6 md:p-10">
             <div className="flex-1" style={{ minWidth: 240 }}>

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates, site } from '@/lib/seo';
 import { one } from '@/lib/db';
 import EdgeCard from '@/components/layout/EdgeCard';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'About GameVerse',
     description: 'GameVerse is an independent international gaming platform: original browser games, legal open-source downloads and a self-service portal for independent developers.',
-    alternates: { canonical: '/about', languages: langAlternates(`${site.url}/about`) }
+    alternates: await localizedAlternates('/about')
   };
 }
 
@@ -47,14 +47,14 @@ export default async function AboutPage() {
       <ul className="mut mt-2 list-disc ps-6">
         <li><strong>Legal sourcing only.</strong> Our own originals, open-source games linked to their official release pages, and partner content only under signed agreements with written permissions on file.</li>
         <li><strong>No fake numbers.</strong> No invented player counts, ratings, downloads or revenue — every statistic you see is recorded by the platform.</li>
-        <li><strong>Player privacy.</strong> Minimal first-party analytics, consent controls for personalized ads, Gmail-only accounts and self-service data deletion.</li>
+        <li><strong>Player privacy & zero ads.</strong> 100% ad-free experience with minimal first-party analytics, zero third-party ad trackers, Gmail-verified accounts and self-service data deletion.</li>
         <li><strong>Developers first.</strong> Transparent review workflow, written feedback, full audit trails, and revenue sharing once contracts and payment rails are in place.</li>
       </ul>
       <h2 className="mt-8 text-xl font-bold">Contact</h2>
       <p className="mut mt-2">
-        Business & partnerships: <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a> ·{' '}
-        <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a> ·{' '}
-        <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram channel</a>
+        Business & partnerships: <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a> ·{' '}
+        <a className="navlink" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener">WhatsApp {site.contactWhatsappDisplay}</a> ·{' '}
+        <a className="navlink" href={site.telegramUrl} rel="noopener">Telegram channel</a>
       </p>
       <p className="mut tiny mt-8">
         GameVerse is not affiliated with, endorsed by, or partnered with Rockstar Games, Nintendo, SEGA or any other

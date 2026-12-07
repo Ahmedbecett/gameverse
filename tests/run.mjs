@@ -34,12 +34,12 @@ else {
 for (const p of ['/privacy', '/terms', '/copyright', '/partners', '/support']) ok(`public ${p}`, (await get(p)).status === 200);
 {
   const t = await get('/ads.txt');
-  ok('ads.txt honest (publisher line when configured, 404 otherwise)', t.status === 404 || (t.status === 200 && t.text.includes('pub-')));
+  ok('ads.txt returns 404 on 100% ad-free platform', t.status === 404);
 }
-ok('axiom verification meta on home (R123)', (await get('/')).text.includes('axiom-verify-sjhMX4m7X6hvS47ySkniHkVo'));
 ok('robots blocks admin', (await get('/robots.txt')).text.includes('/admin'));
 const sitemap = await get('/sitemap.xml');
 ok('sitemap includes game pages', sitemap.status === 200 && sitemap.text.includes('/games/mindustry'));
+ok('sitemap includes clean category pages', sitemap.text.includes('/games/category/racing'));
 const cap = await get('/api/captcha');
 const capJ = JSON.parse(cap.text);
 ok('captcha endpoint serves svg challenge', cap.status === 200 && capJ.id && capJ.svg.includes('<svg'));
@@ -60,7 +60,9 @@ ok('home community banner', home.text.includes('data-testid="community-banner"')
 ok('home hero carousel (mockup)', home.text.includes('data-testid="hero-carousel"'));
 ok('home three library rows', home.text.includes('(Play Online)') && home.text.includes('(Download)') && home.text.includes('(Original Games)'));
 ok('footer four columns', home.text.includes('Quick links') && home.text.includes('Legal'));
-ok('game cards carry real art', home.text.includes('/covers/memory-grid.png') && home.text.includes('/covers/mindustry.jpg'));
+ok('game cards carry real art', home.text.includes('/covers/memory-grid.webp?v=gv3') && home.text.includes('/covers/mindustry.jpg?v=gv3'));
+ok('global animated cosmos backdrop on every route', home.text.includes('site-cosmos') && home.text.includes('game-store-hero-800.webp') && home.text.includes('cosmos-orb-a'));
+ok('original catalogue covers restored (no generated art)', home.text.includes('/covers/memory-grid.png?v=gv3') && !home.text.includes('data:image/svg+xml;charset=utf-8'));
 ok('real adsense unit wired (owner slot)', home.text.includes('adsbygoogle') && home.text.includes('6130970010') && home.text.includes('ca-pub-6858364141205978'));
 ok('footer telegram channel with icon', home.text.includes('t.me/GameVerseGames') && home.text.includes('GameVerse | Play More'));
 
@@ -68,13 +70,18 @@ const games = await get('/games');
 ok('library 200', games.status === 200);
 ok('search finds Mindustry', (await get('/games?q=mindustry')).text.includes('Mindustry'));
 ok('empty search state', (await get('/games?q=zzzqqxx')).text.includes('data-testid="empty-results"'));
-ok('original cover art served', ((await get('/covers/memory-grid.png')).headers.get('content-type') ?? '').includes('image/'));
+ok('original cover art served', ((await get('/covers/memory-grid.webp')).headers.get('content-type') ?? '').includes('image/'));
+ok('previously missing original covers now deployed', (await get('/covers/veloren-gameplay-v1.jpg')).status === 200 && (await get('/covers/neon-lane.webp')).status === 200 && (await get('/covers/dungeon-crawl-stone-soup.jpg')).status === 200);
 const sidebar = await get('/games?type=play');
 ok('library sidebar layout', sidebar.status === 200 && sidebar.text.includes('data-testid="games-sidebar"'));
 ok('library live/download split', sidebar.text.includes('Live Play Games') || sidebar.text.includes('الألعاب المباشرة'));
 ok('category filter racing', (await get('/games?category=racing')).text.includes('SuperTuxKart') && (await get('/games?category=racing')).text.includes('Neon Lane'));
 ok('action category filter', (await get('/games?category=action')).text.includes('GTA'));
 ok('sandbox category filter', (await get('/games?category=sandbox')).text.includes('Minecraft'));
+ok('unknown category is a real 404, not a soft 404', (await get('/games?category=shooting')).status === 404);
+ok('empty category is a real 404, not a soft 404', (await get('/games?category=arcade')).status === 404);
+const catRacing = await get('/games/category/racing');
+ok('clean category page indexable', catRacing.status === 200 && catRacing.text.includes('data-testid="category-page-title"') && catRacing.text.includes('rel="canonical"'));
 
 const gp = await get('/games/mindustry');
 ok('game page 200', gp.status === 200);
@@ -99,7 +106,10 @@ ok('pageview beacon accepted', pvRes.status===200);
 const gpPage = await get('/games/shadow-dash');
 ok('og image + share links', gpPage.text.includes('og:image') && gpPage.text.includes('wa.me') && gpPage.text.includes('twitter.com/intent') && gpPage.text.includes('t.me/share'));
 ok('consent mode bootstrap', gpPage.text.includes("gtag('consent','default'"));
-ok('hreflang alternates', gpPage.text.includes('hrefLang'));
+ok('locale alternates are available', gpPage.text.includes('hrefLang'));
+ok('gated play pages excluded from sitemap', !sitemap.text.includes('/play/shadow-dash'));
+ok('download search filters results', !(await get('/downloads?q=zzzqqxx')).text.includes('Mindustry'));
+ok('new original game and cover', (await get('/games/meteor-catch')).status === 200 && (await get('/covers/meteor-catch.svg')).status === 200);
 const privPage = await get('/privacy');
 ok('privacy mentions consent', privPage.status===200 && /consent/i.test(privPage.text));
 ok('pixel wheels win+android real artifacts', dl.text.includes('Pixel Wheels') && dl.text.includes('Android (apk)') && dl.text.includes('Windows 64 (zip)'));
@@ -319,6 +329,8 @@ for (const [code, needle] of [['es', 'Inicio'], ['pt-BR', 'Início'], ['tr', 'An
 const esGame = await get('/games/shadow-dash?lang=es');
 ok('game description localized (es)', esGame.status === 200 && esGame.text.includes('Corre, salta y atraviesa'));
 ok('hreflang carries all bundle-B locales', esGame.text.includes('?lang=es') && esGame.text.includes('?lang=pt-BR') && esGame.text.includes('?lang=tr') && esGame.text.includes('?lang=id'));
+ok('localized URL self-canonicalises (no alternate-page exclusion)', /rel="canonical" href="[^"]*\?lang=es"/.test(esGame.text));
+ok('localized page renders in requested locale on first hit', esGame.text.includes('lang="es"'));
 ok('unknown player profile 404s', (await get('/players/definitely-not-a-player-xyz')).status === 404);
 
 if (AUTHED) {
@@ -665,71 +677,22 @@ for (const [slug, title] of [['rune-bastion', 'Rune Bastion'], ['pocket-putt', '
   ok('no adsterra on live play gate', !(await get('/play/pocket-putt')).text.includes('abscloud.org'));
 }
 
-/* ---------- R134: ads overhaul (2026-10-29) — opt-in, minimal, policy-safe ---------- */
+/* ---------- Zero-ads policy: 100% ad-free platform ---------- */
 {
-  const granted = { Cookie: 'gv_consent=granted' };
-  const homeA = (await get('/', granted)).text;
-  /* The untrusted networks and hardcoded smart links removed in R134 must never
-     come back in server HTML, whatever the consent state. */
-  for (const dead of ['data527.click', 'asiafilm.org', 'uplcm.com', 'adsterra', 'abscloud.org', 'js/responsive.js']) {
-    ok(`removed ad host absent from home: ${dead}`, !homeA.includes(dead));
-    ok(`removed ad host absent from game page: ${dead}`, !(await get('/games/pocket-putt', granted)).text.includes(dead));
+  const homeA = (await get('/')).text;
+  for (const dead of ['data527.click', 'asiafilm.org', 'uplcm.com', 'adsterra', 'abscloud.org', 'js/responsive.js', 'adsbygoogle', 'googlesyndication', 'cdn.axiomads.io', 'data-perch-space', 'cdn.apitiny.net', 'bauval.org']) {
+    ok(`ad host/tag absent from home: ${dead}`, !homeA.includes(dead));
+    ok(`ad host/tag absent from game page: ${dead}`, !(await get('/games/pocket-putt')).text.includes(dead));
   }
-  /* Third-party tags only ever appear when the owner whitelists them by env. */
-  const networksOn = (process.env.GV_AD_NETWORKS ?? '').trim() !== '';
-  ok('no axiom loader unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('cdn.axiomads.io'));
-  ok('no perch space unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('data-perch-space'));
-  ok('no apitiny loader unless GV_AD_NETWORKS enables it', networksOn || !homeA.includes('cdn.apitiny.net'));
-  /* The former full-page sponsored showcase and sandboxed banner route are gone. */
-  ok('full-page sponsored showcase removed', !homeA.includes('data-testid="sponsored-showcase"') && !homeA.includes('Large sponsored page'));
-  ok('legacy sponsored banner route removed', (await get('/sponsored-banner', granted)).status === 404);
-  ok('ad never covers or gates the page content', !homeA.includes('min-h-[92svh]'));
-  /* Partner cards are pure anchors, click-only, and env-driven. */
-  const linksOn = (process.env.NEXT_PUBLIC_GV_SPONSORED_LINKS ?? '').trim() !== '';
-  ok('sponsored card only when NEXT_PUBLIC_GV_SPONSORED_LINKS is set', linksOn || !homeA.includes('data-testid="sponsored-card"'));
-  ok('sponsored card never injects a script or iframe', !/<(script|iframe)[^>]+sponsored/.test(homeA));
-  /* Ad-free surfaces stay ad-free. */
-  for (const path of ['/play/pocket-putt', '/login', '/profile', '/admin']) {
-    const body = (await get(path, granted)).text;
-    ok(`ad-free route has no ad markup: ${path}`, !body.includes('adsbygoogle') && !body.includes('cdn.axiomads.io') && !body.includes('data-perch-space'));
+  for (const removedRoute of ['/ads.txt', '/adtest', '/api/adcheck', '/partner-frame', '/sponsored-banner']) {
+    ok(`ad route removed (${removedRoute} -> 404)`, (await get(removedRoute)).status === 404);
   }
-  /* Policy & consent. */
+  for (const path of ['/play/pocket-putt', '/login', '/profile', '/admin', '/challenges']) {
+    const body = (await get(path)).text;
+    ok(`ad-free route has no ad markup: ${path}`, !body.includes('adsbygoogle') && !body.includes('data-testid="ad-slot"'));
+  }
   const privacyBody = (await get('/privacy')).text;
-  ok('privacy explains opt-in ads and ad-free surfaces', privacyBody.includes('Advertising is optional and off unless the site owner turns it on') && privacyBody.includes('No ad script or ad frame ever loads'));
-  ok('privacy mentions sponsored partner card labelling', privacyBody.includes('Sponsored') && privacyBody.includes('rel=sponsored'));
-  /* ads.txt is honest: publisher lines when configured, 404 otherwise. */
-  const adsTxt = await get('/ads.txt');
-  const configured = (process.env.ADS_ENABLED === '1') && Boolean((process.env.ADS_TXT ?? process.env.ADSENSE_ADS_TXT ?? '').trim());
-  ok('ads.txt matches configuration (200 with lines or 404)', configured ? (adsTxt.status === 200 && adsTxt.text.includes('pub-')) : adsTxt.status === 404);
-}
-
-
-/* ---------- R135: third-party partner tags — isolated frame, split from AdSense ---------- */
-{
-  const granted = { Cookie: 'gv_consent=granted' };
-  const partners = (process.env.GV_AD_PARTNERS ?? '').trim();
-  const mode = (process.env.GV_AD_MODE ?? 'split').trim();
-  const home = (await get('/', granted)).text;
-  /* The network script must never sit in a GameVerse document. */
-  ok('partner tag script never inline on home', !home.includes('bauval.org') && !/id="container-[a-f0-9]{16,}"/.test(home));
-  ok('partner zone only inside an iframe when configured', partners === '' || home.includes('/partner-frame?p=') || !home.includes('data-testid="partner-zone"'));
-  /* Frame route: allow-listed partners only, blank otherwise. */
-  const unknown = await get('/partner-frame?p=does-not-exist', granted);
-  ok('partner frame blank for unknown partner', unknown.status === 200 && !unknown.text.includes('bauval.org'));
-  const denied = await get('/partner-frame?p=bauval&path=/games', { Cookie: 'gv_consent=denied' });
-  ok('partner frame blank without consent', denied.status === 200 && !denied.text.includes('bauval.org'));
-  const adFree = await get('/partner-frame?p=bauval&path=/play/dune-duel', granted);
-  ok('partner frame blank on ad-free route', adFree.status === 200 && !adFree.text.includes('bauval.org'));
-  if (partners !== '') {
-    ok('partner frame serves tag for allow-listed partner on eligible route', (await get('/partner-frame?p=bauval&path=/games', granted)).text.includes('bauval.org'));
-    ok('partner frame refuses arbitrary src injection', !(await get('/partner-frame?p=bauval&path=/games&src=https://evil.example', granted)).text.includes('evil.example'));
-    ok('partner iframe is sandboxed without same-origin or top navigation', home.includes('allow-scripts allow-popups') && !home.includes('allow-same-origin') || !home.includes('data-testid="partner-zone"'));
-    /* split mode: a page with the partner tag must not ship an AdSense unit */
-    if (mode === 'split' && home.includes('data-testid="partner-zone"')) {
-      ok('split mode keeps AdSense off partner pages', !home.includes('class="adsbygoogle"'));
-    }
-  }
-  ok('privacy discloses the isolated third-party frame', (await get('/privacy')).text.includes('dedicated same-origin frame'));
+  ok('privacy confirms 100% ad-free policy', privacyBody.includes('100% ad-free'));
 }
 
 /* ---------- R120: survivor + sokoban originals ---------- */
@@ -851,6 +814,23 @@ if (AUTHED) {
   }
 }
 
+/* ---------- Game Store: real games, live + downloads, glowing shelf ---------- */
+{
+  const shelf = await get('/game-store');
+  ok('game store 200 with real shelf', shelf.status === 200 && shelf.text.includes('data-testid="game-store-grid"') && shelf.text.includes('data-testid="game-store-featured"'));
+  ok('game store has playable + download real games', shelf.text.includes('/play/') && shelf.text.includes('/games/mindustry'));
+  ok('game store hero art served', ((await get('/marketing/game-store-hero.png')).headers.get('content-type') ?? '').includes('image/'));
+  ok('optimized animated backdrop assets served', ((await get('/marketing/game-store-hero-800.webp')).headers.get('content-type') ?? '').includes('image/') && ((await get('/marketing/game-store-hero-1400.webp')).headers.get('content-type') ?? '').includes('image/'));
+ok('game store uses original cover images', shelf.text.includes('/covers/shadow-dash.jpg?v=gv3') && !shelf.text.includes('data:image/svg+xml;charset=utf-8'));
+  ok('game store tabs include android and pc', shelf.text.includes('data-testid="game-store-tabs"') && shelf.text.includes('Android') && shelf.text.includes('PC'));
+  const android = await get('/game-store?tab=android');
+  ok('game store android filter real', android.status === 200 && android.text.includes('Android'));
+  const online = await get('/game-store?tab=online');
+  ok('game store online filter real', online.status === 200 && online.text.includes('Shadow Dash'));
+  ok('game store category filter', (await get('/game-store?category=racing')).text.includes('SuperTuxKart'));
+  ok('game store canonical', shelf.text.includes('rel="canonical"'));
+}
+
 /* ---------- G1: global platform — premium store, checkout honesty, library ---------- */
 {
   const store = await get('/store');
@@ -965,7 +945,7 @@ if (AUTHED) {
   ok('article canonical set', art.text.includes('rel="canonical"') && art.text.includes('/news/article-1'));
   const sm = await get('/sitemap.xml');
   ok('sitemap includes news articles', sm.text.includes('/news/article-1'));
-  ok('sitemap includes store/membership/community', sm.text.includes('/store') && sm.text.includes('/membership') && sm.text.includes('/community'));
+  ok('sitemap includes game-store/store/membership/community', sm.text.includes('/game-store') && sm.text.includes('/store') && sm.text.includes('/membership') && sm.text.includes('/community'));
   const newsList = await get('/news');
   ok('news list links to articles', newsList.text.includes('data-testid="news-link-1"'));
   const missArt = await get('/news/does-not-exist-xyz');

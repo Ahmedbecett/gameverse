@@ -1,17 +1,24 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { listGames } from '@/lib/games';
+import { notFound } from 'next/navigation';
+import { getCategory, listGames } from '@/lib/games';
 import { q } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t, type Lang } from '@/lib/i18n';
+import { localizedAlternates } from '@/lib/seo';
 import GameCard from '@/components/games/GameCard';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }): Promise<Metadata> {
   const sp = await searchParams;
-  const title = sp.q ? `Search: ${sp.q}` : sp.category ? `Category: ${sp.category}` : 'Game Library';
-  return { title, alternates: { canonical: '/games' }, robots: { index: true, follow: true } };
+  const category = sp.category ? await getCategory(sp.category) : null;
+  const title = sp.q ? `Search: ${sp.q}` : category ? `Category: ${category.name}` : 'Game Library';
+  return {
+    title,
+    alternates: await localizedAlternates(category ? `/games/category/${category.slug}` : '/games'),
+    robots: { index: !['q', 'category', 'platform', 'type', 'sort', 'page'].some((key) => sp[key]), follow: true }
+  };
 }
 
 const platformChips = (lang: Lang, type: string, active?: string) => (
@@ -25,12 +32,14 @@ const platformChips = (lang: Lang, type: string, active?: string) => (
 export default async function GamesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { lang } = await prefs();
-  const [live, downloads, cats, both] = await Promise.all([
+  if (sp.category && !(await getCategory(sp.category))) notFound();
+
+  const [live, downloads, cats] = await Promise.all([
     listGames({ q: sp.q, category: sp.category, platform: sp.type === 'play' ? sp.platform : undefined, sort: sp.sort, original: sp.original === '1', type: 'play', limit: 80 }),
     listGames({ q: sp.q, category: sp.category, platform: sp.type === 'download' ? sp.platform : undefined, sort: sp.sort, type: 'download', limit: 80 }),
-    q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`),
-    listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 80 })
+    q<{ name: string; slug: string }>(`SELECT name, slug FROM gameverse.categories ORDER BY name`)
   ]);
+  const both = await listGames({ q: sp.q, category: sp.category, sort: sp.sort, type: 'both', limit: 80 });
   const liveRows = [...live, ...both];
   const dlRows = [...downloads, ...both];
   const showPlay = !sp.type || sp.type === 'play';
@@ -48,7 +57,7 @@ export default async function GamesPage({ searchParams }: { searchParams: Promis
           <Link className="navlink" href="/original-games">{t(lang, 'originals_title')}</Link>
           <Link className="navlink" href="/store">{t(lang, 'nav_store')}</Link>
           <p className="mut tiny mt-2 mb-1">{t(lang, 'side_cats')}</p>
-          {cats.map((c) => <Link key={c.slug} className="navlink" href={`/games?category=${c.slug}`}>{c.name}</Link>)}
+          {cats.map((c) => <Link key={c.slug} className="navlink" href={`/games/category/${c.slug}`}>{c.name}</Link>)}
           <Link className="navlink mt-2" href="/profile#favorites">{t(lang, 'favorites')}</Link>
           <Link className="navlink" href="/profile">{t(lang, 'nav_profile')}</Link>
         </nav>

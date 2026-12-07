@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { planById } from '@/lib/membership';
 import { createSubscription, ensurePaypalBillingPlan, paypalConfigured, PaymentNotConfigured } from '@/lib/paypal';
 import { exec, rateLimit } from '@/lib/db';
+import { publicOrigin } from '@/lib/seo';
 
 /* Starts a PayPal subscription for a configured plan. Plan ids come from the DB
    (or are auto-provisioned server-side via PayPal API if unset); the client only sends a numeric plan id. */
@@ -26,13 +27,14 @@ export async function POST(req: Request) {
       });
       await exec(`UPDATE gameverse.membership_plans SET paypal_plan_id = $1 WHERE id = $2`, [paypalPlanId, plan.id]);
     }
-    const siteUrl = (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin).replace(/\/$/, '');
+    const siteUrl = publicOrigin(req);
     const { subscriptionId, approveUrl } = await createSubscription(paypalPlanId, `${siteUrl}/membership/return`, `${siteUrl}/membership?cancelled=1`);
     await exec(
       `INSERT INTO gameverse.subscriptions (user_id, plan_id, paypal_subscription_id, status)
        VALUES ($1, $2, $3, 'pending')
        ON CONFLICT (paypal_subscription_id) DO UPDATE SET user_id = $1, plan_id = $2`,
-      [user.id, plan.id, subscriptionId]);
+      [user.id, plan.id, subscriptionId]
+    );
     return NextResponse.json({ subscriptionId, approveUrl });
   } catch (e) {
     if (e instanceof PaymentNotConfigured) return NextResponse.json({ error: 'payments-not-configured' }, { status: 503 });

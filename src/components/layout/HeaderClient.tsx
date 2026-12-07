@@ -86,7 +86,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
     setTheme(next);
   };
 
-  /* Close open menus whenever the route changes */
   useEffect(() => {
     setOpen(false);
     setMoreOpen(false);
@@ -94,13 +93,11 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
     setSearchOpen(false);
   }, [pathname]);
 
-  /* Lock body scroll while mobile drawer is open */
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
-  /* Unlock drawer automatically if viewport widens to desktop */
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
     const onChange = (e: MediaQueryListEvent) => { if (e.matches) setOpen(false); };
@@ -108,7 +105,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  /* Close dropdowns on outside click or Escape */
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -155,6 +151,7 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
   ];
 
   const secondaryLinks = [
+    { href: '/game-store', label: labels.gameStore || 'Game Store' },
     { href: '/games?type=play', label: labels.browserGames },
     { href: '/challenges', label: labels.challenges },
     { href: '/categories', label: labels.categories },
@@ -162,7 +159,7 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
     { href: '/developers', label: labels.developers }
   ];
 
-  const moreActive = ['/challenges', '/categories', '/news', '/developers'].some((p) => isActive(p));
+  const moreActive = ['/game-store', '/challenges', '/categories', '/news', '/developers'].some((p) => isActive(p));
   const chev = lang === 'ar' ? '‹' : '›';
   const displayName = user?.username ?? labels.profile;
   const initial = (user?.username ?? user?.email ?? 'G').slice(0, 1).toUpperCase();
@@ -182,7 +179,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
 
   return (
     <div className="hdr-body">
-      {/* Desktop primary navigation (1024px+) — kept compact so links never crowd or touch the brand corner */}
       <nav className="hdr-nav" aria-label="Main">
         {primaryLinks.map((item) => (
           <Link
@@ -223,9 +219,7 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
         </div>
       </nav>
 
-      {/* Trailing controls (anchored at end corner) */}
       <div className="hdr-actions">
-        {/* Inline search: tablet (768-1023px) & wide desktop (1280px+) where ample horizontal room exists */}
         <form className="hdr-search-inline" role="search" action="/search">
           <span className="hdr-search-ico" aria-hidden="true"><SearchIcon size={15} /></span>
           <input
@@ -238,7 +232,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
           />
         </form>
 
-        {/* Expandable search toggle: mobile (<768px) & compact desktop (1024-1279px) */}
         <button
           type="button"
           className="hdr-icon-btn hdr-search-toggle"
@@ -250,7 +243,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
           <SearchIcon size={17} />
         </button>
 
-        {/* Tablet & desktop utilities (768px+) */}
         <div className="hdr-utils">
           <select
             className="input hdr-lang"
@@ -359,7 +351,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
           )}
         </div>
 
-        {/* Mobile & tablet hamburger (<1024px) */}
         <button
           type="button"
           className="burger"
@@ -372,7 +363,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
         </button>
       </div>
 
-      {/* Expandable search strip right beneath header (mobile & compact desktop) */}
       {searchOpen && typeof document !== 'undefined' ? createPortal(
         <>
           <button
@@ -402,7 +392,6 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
         document.body
       ) : null}
 
-      {/* Mobile & tablet slide-down drawer (<1024px) */}
       {open && typeof document !== 'undefined' ? createPortal(
         <>
           <button type="button" className="mnav-backdrop" aria-label="Close menu" onClick={() => setOpen(false)} />
@@ -418,6 +407,7 @@ export default function HeaderClient({ lang, initialTheme, user, labels }: Props
               {row('/games', labels.games)}
               {row('/games?type=play', labels.browserGames)}
               {row('/downloads', labels.downloads)}
+              {row('/game-store', labels.gameStore || 'Game Store')}
               {row('/store', labels.store)}
               {row('/original-games', labels.originals)}
               {row('/challenges', labels.challenges)}

@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { currentUser } from '@/lib/auth';
 import { tierForUserId } from '@/lib/membership';
 import { userAchievements } from '@/lib/achievements';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import MemberBadge from '@/components/membership/MemberBadge';
 import FollowButton from '@/components/community/FollowButton';
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
   return {
     title: `${username} — GameVerse player`,
     description: `Public GameVerse player profile: achievements and best scores recorded in real play sessions.`,
-    alternates: { canonical: `/players/${encodeURIComponent(username)}`, languages: langAlternates(`${site.url}/players/${encodeURIComponent(username)}`) }
+    alternates: await localizedAlternates(`/players/${encodeURIComponent(username)}`)
   };
 }
 

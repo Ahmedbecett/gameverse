@@ -1,6 +1,8 @@
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import GameCard from './GameCard';
 import { t, type Lang } from '@/lib/i18n';
+import { originalCover } from '@/lib/cover';
 import {
   formatPlayedTime,
   type ContinueGame,
@@ -48,7 +50,7 @@ function ContinueCard({ game, lang }: { game: ContinueGame; lang: Lang }) {
     <article className="panel card-game overflow-hidden" data-testid="continue-card">
       <Link href={`/play/${game.slug}`} aria-label={`${t(lang, 'continue_playing')}: ${game.title}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={game.cover_image} alt={`${game.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 132, objectFit: 'cover', display: 'block' }} />
+        <GameCover src={originalCover(game.cover_image)} alt={`${game.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 132, objectFit: 'cover', display: 'block' }} />
       </Link>
       <div className="flex flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
@@ -118,7 +120,7 @@ export function ForYouDashboard({ data, lang }: { data: PersonalizedData; lang: 
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <span className="mut tiny" style={{ fontWeight: 700 }}>{t(lang, 'top_categories')}:</span>
             {data.topCategories.map((c) => (
-              <Link key={c.slug} className="chip" href={`/games?category=${c.slug}`}>{c.name} · {c.games}</Link>
+              <Link key={c.slug} className="chip" href={`/games/category/${c.slug}`}>{c.name} · {c.games}</Link>
             ))}
           </div>
         ) : <p className="mut tiny mt-3">{t(lang, 'recommendations_learn')}</p>}

@@ -2,7 +2,7 @@
    store locally in public/screenshots/, write attribution into games.screenshots jsonb. */
 const fs = require('fs'), path = require('path');
 const { Pool } = require('pg');
-const DIR = '/home/user/gv/gameverse/public/screenshots';
+const DIR = path.join(process.cwd(), 'public', 'screenshots');
 const TARGETS = [
   ['freeciv', 'Freeciv screenshot'], ['battle-for-wesnoth', 'The Battle for Wesnoth screenshot'],
   ['supertux', 'Supertux screenshot'], ['supertuxkart', 'SuperTuxKart screenshot'],
@@ -17,7 +17,7 @@ const ua = { headers: { 'User-Agent': 'GameVerse-catalog/1.0 (attribution-preser
 const OK_LICENSE = /CC0|CC-BY|CC BY|Public domain|GFDL|GPL|Free Art/i;
 (async () => {
   fs.mkdirSync(DIR, { recursive: true });
-  const p = new Pool({ connectionString: process.env.GV_DB_URL });
+  const p = new Pool({ connectionString: process.env.DATABASE_URL || process.env.GV_DB_URL });
   for (const [slug, term] of TARGETS) {
     try {
       const api = `https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch=${encodeURIComponent(term + ' filetype:bitmap')}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=1024`;

@@ -4,16 +4,13 @@ import { currentUser } from '@/lib/auth';
 import { q, one } from '@/lib/db';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
-import { site, langAlternates } from '@/lib/seo';
+import { localizedAlternates } from '@/lib/seo';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
-  title: 'Achievements',
-  description: 'Every GameVerse badge, earned only by real play sessions, reviews and favorites. See holder counts and your own progress.',
-  alternates: { canonical: '/achievements', languages: langAlternates(`${site.url}/achievements`) },
-  robots: { index: true, follow: true }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: 'Achievements', description: 'Every GameVerse badge, earned only by real play sessions, reviews and favorites. See holder counts and your own progress.', alternates: await localizedAlternates('/achievements'), robots: { index: true, follow: true } };
+}
 
 type Row = { key: string; name: string; name_ar: string; description: string; description_ar: string; icon: string; threshold: number; holders: string };
 

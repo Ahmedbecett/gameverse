@@ -7,9 +7,15 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "audit": "node scripts/audit-catalog.mjs",
     "migrate": "node scripts/migrate.mjs",
     "seed": "node scripts/seed.mjs",
-    "test:functional": "node tests/run.mjs"
+    "test:functional": "node tests/run.mjs",
+    "audit:catalog": "node scripts/audit-catalog.mjs",
+    "test:engine": "node tests/meteor-catch.mjs",
+    "test:database": "node tests/database.mjs",
+    "test:webhooks": "node tests/webhooks.mjs",
+    "test:zip": "node tests/zip.mjs"
   },
   "dependencies": {
     "firebase": "^13.0.0",
@@ -21,6 +27,7 @@
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "22.10.2",
     "@types/pg": "8.15.4",

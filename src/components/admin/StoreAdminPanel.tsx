@@ -56,7 +56,7 @@ export default function StoreAdminPanel({ products, orders, money }: { products:
     const res = await fetch(`/api/admin/store/orders/${orderId}/refund`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: 'admin-refund' }) });
     const j = await res.json();
     setMsg(res.ok ? `refund ${j.status}` : (j.error ?? 'failed'));
-    if (res.ok) setOrderRows((rs) => rs.map((r) => (r.id === orderId ? { ...r, status: 'refunded' } : r)));
+    if (res.ok && j.status === 'COMPLETED') setOrderRows((rs) => rs.map((r) => (r.id === orderId ? { ...r, status: 'refunded' } : r)));
   }
 
   return (
