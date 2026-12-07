@@ -29,7 +29,12 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'tokyo-drift': () => import('@/games/engines/tokyo-drift').then((m) => m.default),
   'cyber-striker': () => import('@/games/engines/cyber-striker').then((m) => m.default),
   'iron-vanguard': () => import('@/games/engines/iron-vanguard').then((m) => m.default),
-  'blade-blitz': () => import('@/games/engines/blade-blitz').then((m) => m.default)
+  'blade-blitz': () => import('@/games/engines/blade-blitz').then((m) => m.default),
+  'neon-snake': () => import('@/games/engines/neon-snake').then((m) => m.default),
+  'quantum-fall': () => import('@/games/engines/quantum-fall').then((m) => m.default),
+  'volt-hopper': () => import('@/games/engines/volt-hopper').then((m) => m.default),
+  'mine-sweep': () => import('@/games/engines/mine-sweep').then((m) => m.default),
+  'paddle-clash': () => import('@/games/engines/paddle-clash').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
