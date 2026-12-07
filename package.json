@@ -17,6 +17,7 @@
     "test:webhooks": "node tests/webhooks.mjs",
     "test:zip": "node tests/zip.mjs",
     "test:multiplayer": "node tests/multiplayer.mjs",
+    "test:progression": "node tests/progression.mjs",
     "realtime": "node scripts/realtime-server.mjs"
   },
   "dependencies": {

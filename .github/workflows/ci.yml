@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, arena/**]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck · Tests · Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Catalog audit
+        run: npm run audit
+
+      - name: Engine smoke suite
+        run: node tests/wave3-smoke.mjs
+
+      - name: Multiplayer unit tests
+        run: node tests/multiplayer.mjs
+
+      - name: Progression unit tests
+        run: node tests/progression.mjs
+
+      - name: Functional suite
+        run: npm run test:functional
+        continue-on-error: true
