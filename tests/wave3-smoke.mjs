@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
 
-// Headless start/tick/stop smoke for Wave 3 engines (quantum-fall, volt-hopper, mine-sweep, paddle-clash).
+// Headless start/tick/stop smoke for Wave 3+4 engines.
 function loadEngine(slug) {
   const code = ts.transpileModule(readFileSync(`src/games/engines/${slug}.ts`, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 }
@@ -55,7 +55,10 @@ function loadEngine(slug) {
   return { exports, events, getTick: () => tick, wasStopped: () => stopped };
 }
 
-for (const slug of ['quantum-fall', 'volt-hopper', 'mine-sweep', 'paddle-clash']) {
+for (const slug of [
+  'quantum-fall', 'volt-hopper', 'mine-sweep', 'paddle-clash',
+  'neon-runner', 'mole-mayhem', 'beat-drop', 'labyrinth-escape', 'sky-stack'
+]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);
   const scores = [], ended = [];

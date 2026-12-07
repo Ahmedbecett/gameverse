@@ -35,6 +35,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'volt-hopper': () => import('@/games/engines/volt-hopper').then((m) => m.default),
   'mine-sweep': () => import('@/games/engines/mine-sweep').then((m) => m.default),
   'paddle-clash': () => import('@/games/engines/paddle-clash').then((m) => m.default),
+  'neon-runner': () => import('@/games/engines/neon-runner').then((m) => m.default),
+  'mole-mayhem': () => import('@/games/engines/mole-mayhem').then((m) => m.default),
+  'beat-drop': () => import('@/games/engines/beat-drop').then((m) => m.default),
+  'labyrinth-escape': () => import('@/games/engines/labyrinth-escape').then((m) => m.default),
+  'sky-stack': () => import('@/games/engines/sky-stack').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };

@@ -58,7 +58,7 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
               instructions={g.instructions}
               labels={labels}
               signedIn={Boolean(user)}
-              touch={['pixel-trail', 'neon-lane', 'pixel-peaks', 'star-siege', 'meteor-catch', 'tokyo-drift', 'cyber-striker', 'iron-vanguard', 'neon-snake', 'quantum-fall', 'volt-hopper', 'paddle-clash'].includes(g.engine ?? '')}
+              touch={['pixel-trail', 'neon-lane', 'pixel-peaks', 'star-siege', 'meteor-catch', 'tokyo-drift', 'cyber-striker', 'iron-vanguard', 'neon-snake', 'quantum-fall', 'volt-hopper', 'paddle-clash', 'neon-runner', 'mole-mayhem', 'beat-drop', 'labyrinth-escape', 'sky-stack'].includes(g.engine ?? '')}
             />
           ) : g.play_kind === 'external' && g.play_url ? (
             <iframe
