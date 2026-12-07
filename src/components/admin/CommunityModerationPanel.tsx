@@ -1,5 +1,5 @@
 'use client';
-/* G6 — moderation queue: review/dismiss reports (with optional content removal)
+/* moderation queue: review/dismiss reports (with optional content removal)
    and soft-delete posts directly. All actions go through admin-guarded APIs. */
 import { useState } from 'react';
 

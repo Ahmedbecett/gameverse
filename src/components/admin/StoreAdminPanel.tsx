@@ -1,5 +1,5 @@
 'use client';
-/* G6 — store admin: product create/edit/publish, order refunds. Every action hits
+/* store admin: product create/edit/publish, order refunds. Every action hits
    admin-guarded APIs; refunds execute a REAL PayPal refund server-side. */
 import { useState } from 'react';
 

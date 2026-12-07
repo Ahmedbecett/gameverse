@@ -1,5 +1,5 @@
 'use client';
-/* G1 — Add to cart (client). Stores only ids/quantities; the server owns all pricing. */
+/* Add to cart (client). Stores only ids/quantities; the server owns all pricing. */
 import { useState } from 'react';
 import { addToCart } from './cart';
 

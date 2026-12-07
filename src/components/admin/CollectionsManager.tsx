@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 export type CollRow = { id: number; slug: string; title: string; active: boolean; position: number | null; note: string | null; game_slug: string | null; game_title: string | null };
 
-/* Owner curation console (R116): add a published game to a collection with a curator
+/* Admin curation console: add a published game to a collection with a curator
    note, remove an item, or hide/show a whole collection. Writes go through the
    admin-only API; the server re-checks the role on every request. */
 export default function CollectionsManager({ rows, available, labels }: {

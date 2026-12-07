@@ -1,5 +1,5 @@
 'use client';
-/* G4 — studio stats strip + per-submission asset manager (screenshots/covers).
+/* studio stats strip + per-submission asset manager (screenshots/covers).
    Uploads are validated server-side (mime whitelist, magic bytes, 2 MB cap). */
 import { useEffect, useState } from 'react';
 

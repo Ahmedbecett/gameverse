@@ -1,4 +1,4 @@
-/* G4 — developer stats + promotional assets. Assets live in DB bytes (serverless-safe).
+/* developer stats + promotional assets. Assets live in DB bytes (serverless-safe).
    Uploads are validated server-side: mime whitelist + magic bytes + 2 MB cap. */
 import { q, one, exec } from './db';
 
@@ -53,7 +53,7 @@ export async function getDevAsset(id: number) {
     `SELECT id, mime, data, submission_id FROM gameverse.dev_assets WHERE id = $1`, [id]);
 }
 
-/* G5 — news CMS helpers (admin writes, public reads). */
+/* news CMS helpers (admin writes, public reads). */
 export type NewsRow = {
   id: number; title_en: string; title_ar: string; title_fr: string;
   body_en: string; body_ar: string; body_fr: string; kind: string; slug: string | null;

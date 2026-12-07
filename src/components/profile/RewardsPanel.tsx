@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 type Status = { current: number; longest: number; points: number; lastClaim: string | null; canClaim: boolean; todayPoints: number };
 
-/* R114 — daily reward + streak card on /profile. */
+/* daily reward + streak card on /profile. */
 export default function RewardsPanel({ labels }: { labels: Record<string, string> }) {
   const [st, setSt] = useState<Status | null>(null);
   const [msg, setMsg] = useState<string | null>(null);

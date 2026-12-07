@@ -325,7 +325,7 @@ const dict = {
   empty_continue: { en: 'Play any live game once and it will appear here for a one-tap return.', ar: 'العب أي لعبة مباشرة مرة وستظهر هنا لعودة بلمسة واحدة.', fr: 'Jouez une fois à un jeu en direct et il apparaîtra ici pour y revenir en un geste.' },
   empty_backlog: { en: 'No untouched favorites — your saved list is fully explored.', ar: 'لا مفضلة لم تُمس — قائمة محفوظاتك مستكشفة بالكامل.', fr: 'Aucun favori intact — votre liste enregistrée est entièrement explorée.' },
   recommendations_learn: { en: 'Recommendations sharpen after your first plays, favorites and reviews.', ar: 'تصبح الاقتراحات أدق بعد أول لعب ومفضلة وتقييمات.', fr: 'Les recommandations s’affinent après vos premières parties, favoris et avis.' },
-  /* G1 — Global platform: store, checkout, library, memberships */
+  /* Global platform: store, checkout, library, memberships */
   nav_store: { en: 'Store', ar: 'المتجر', fr: 'Boutique' },
   nav_game_store: { en: 'Game Store', ar: 'متجر الألعاب', fr: 'Boutique de jeux' },
   game_store_eyebrow: { en: 'GAMEVERSE GAME STORE', ar: 'متجر ألعاب GameVerse', fr: 'BOUTIQUE DE JEUX GAMEVERSE' },
@@ -391,7 +391,7 @@ const dict = {
   membership_active: { en: 'Your membership is active.', ar: 'عضويتك فعّالة الآن.', fr: 'Votre abonnement est actif.' },
   membership_pending: { en: 'Waiting for PayPal confirmation — refresh in a minute.', ar: 'بانتظار تأكيد PayPal — حدّث الصفحة بعد دقيقة.', fr: 'En attente de confirmation PayPal — actualisez dans une minute.' },
   membership_fail: { en: 'The subscription was not completed. No charge was made.', ar: 'لم يكتمل الاشتراك. لم تُخصم أي مبالغ.', fr: 'Abonnement non abouti. Aucun débit.' },
-  /* G3 — community */
+  /* community */
   nav_community: { en: 'Community', ar: 'المجتمع', fr: 'Communauté' },
   nav_browser: { en: 'Browser Games', ar: 'ألعاب المتصفح', fr: 'Jeux navigateur' },
   nav_more: { en: 'More', ar: 'المزيد', fr: 'Plus' },

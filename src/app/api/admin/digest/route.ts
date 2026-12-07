@@ -4,7 +4,7 @@ import { q } from '@/lib/db';
 import { runWeeklyDigest } from '@/lib/digest';
 import { limits } from '@/lib/rate-limit';
 
-/* Owner-triggered weekly run: only users who opted in AND were not sent anything
+/* Admin-triggered weekly run: only users who opted in AND were not sent anything
    in the last 6 days. Every send is logged; counts returned honestly. */
 export async function POST() {
   const admin = await currentAdmin();

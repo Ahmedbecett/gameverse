@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 
-/* R114 — transparent global delivery: shows which edge region answered the ping. */
+/* transparent global delivery: shows which edge region answered the ping. */
 export default function EdgeCard({ labels }: { labels: Record<string, string> }) {
   const [region, setRegion] = useState<string | null>(null);
   const [ms, setMs] = useState<number | null>(null);

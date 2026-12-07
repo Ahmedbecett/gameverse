@@ -6,7 +6,7 @@ import CollectionsManager, { type CollRow } from '@/components/admin/Collections
 
 export const dynamic = 'force-dynamic';
 
-/* Owner curation console: the curated sets behind /collections and the home picks row. */
+/* Admin curation console: the curated sets behind /collections and the home picks row. */
 export default async function AdminCollectionsPage() {
   const { lang } = await prefs();
   const [rows, games] = await Promise.all([

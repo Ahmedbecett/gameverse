@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { q } from '@/lib/db';
 
-/* R101-C1: public leaderboards from real recorded play sessions only. */
+/* public leaderboards from real recorded play sessions only. */
 export const dynamic = 'force-dynamic';
 
 type Row = { username: string | null; score: number; completed_at: string };

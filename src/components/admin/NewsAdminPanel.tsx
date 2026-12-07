@@ -1,5 +1,5 @@
 'use client';
-/* G5/G6 — trilingual news editor: create / edit / delete, slug auto-generated when empty. */
+/* trilingual news editor: create / edit / delete, slug auto-generated when empty. */
 import { useState } from 'react';
 
 type Row = { id: number; kind: string; title_en: string; slug: string | null; created_at: string };

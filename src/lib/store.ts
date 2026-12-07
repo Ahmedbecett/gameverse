@@ -1,4 +1,4 @@
-/* G1 — premium store core. Prices are ALWAYS recomputed server-side from the products
+/* premium store core. Prices are ALWAYS recomputed server-side from the products
    table; client-supplied totals are ignored. Fulfilment is idempotent (unique capture id). */
 import { one, q, exec, transaction } from './db';
 import type { SessionUser } from './auth';

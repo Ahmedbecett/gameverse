@@ -1,5 +1,5 @@
 'use client';
-/* G1 — PayPal return handler: asks the SERVER to verify+capture. Never trusts the redirect. */
+/* PayPal return handler: asks the SERVER to verify+capture. Never trusts the redirect. */
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 

@@ -4,7 +4,7 @@ import { q, exec, one } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 import { z } from 'zod';
 
-/* Owner-only curation API (R116): add/remove games in a collection, reorder is by
+/* Admin-only curation API: add/remove games in a collection, reorder is by
    position on insert, and toggle a collection's visibility. Every write is audited
    by the admin rate-limit key; nothing here touches visitor data. */
 const schema = z.object({

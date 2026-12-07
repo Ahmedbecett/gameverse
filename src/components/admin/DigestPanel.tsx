@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-/* Owner control for the opt-in weekly digest: shows how many users opted in and
+/* Admin control for the opt-in weekly digest: shows how many users opted in and
    triggers the run; the API only mails opted-in users not sent in the last 6 days
    and reports accepted/failed counts honestly. */
 export default function DigestPanel({ optedIn }: { optedIn: number }) {

@@ -3,7 +3,7 @@ import { currentUser } from '@/lib/auth';
 import { activeSubscriptionFor, syncSubscriptionFromPaypal } from '@/lib/membership';
 import { cancelSubscription, paypalConfigured } from '@/lib/paypal';
 
-/* Owner-initiated cancellation: cancels at PayPal first, then mirrors the real state. */
+/* User-initiated cancellation: cancels at PayPal first, then mirrors the real state. */
 export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: 'auth-required' }, { status: 401 });

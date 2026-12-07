@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { exec } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 
-/* Self-hosted lite analytics (R101-A4): one row per real pageview, visitor country
+/* Self-hosted lite analytics: one row per real pageview, visitor country
    from the Vercel edge header. No third-party tracker, no sampling, no fake data. */
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for') ?? 'local';
