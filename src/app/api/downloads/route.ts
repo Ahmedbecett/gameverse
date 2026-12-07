@@ -4,10 +4,10 @@ import { one, exec } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 import { downloadSchema } from '@/lib/validation';
 
-/* Logs a real download click and returns the official artifact URL for the browser to open. */
+/* Logs a real download click and returns the official artifact URL for the browser to open.
+   Open to both signed-in players and guests so official open-source downloads work immediately. */
 export async function POST(req: NextRequest) {
   const user = await currentUser();
-  if (!user) return NextResponse.json({ error: 'Sign in required.' }, { status: 401 });
   const ip = req.headers.get('x-forwarded-for') ?? 'local';
   if (!(await limits.downloadLog(ip))) return NextResponse.json({ error: 'Too many requests.' }, { status: 429 });
   const parsed = downloadSchema.safeParse(await req.json().catch(() => ({})));
@@ -19,7 +19,11 @@ export async function POST(req: NextRequest) {
   if (!game) return NextResponse.json({ error: 'Game not found.' }, { status: 404 });
   const assets = Array.isArray(game.download_assets) ? game.download_assets : [];
   const url = assets[parsed.data.assetIndex ?? 0]?.url ?? game.download_url;
-  if (!url) return NextResponse.json({ error: 'No official source for this game.' }, { status: 404 });
-  await exec(`INSERT INTO gameverse.downloads (user_id, game_id, source_url) VALUES ($1, $2, $3)`, [user?.id ?? null, game.id, url]);
+  if (!url || !/^https?:\/\//i.test(url)) return NextResponse.json({ error: 'No official source for this game.' }, { status: 404 });
+  try {
+    await exec(`INSERT INTO gameverse.downloads (user_id, game_id, source_url) VALUES ($1, $2, $3)`, [user?.id ?? null, game.id, url]);
+  } catch (err) {
+    console.error('[download-log]', err);
+  }
   return NextResponse.json({ ok: true, url });
 }

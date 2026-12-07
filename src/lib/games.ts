@@ -21,14 +21,41 @@ const SELECT = `
     LEFT JOIN LATERAL (SELECT count(*) AS play_count FROM gameverse.play_sessions p WHERE p.game_id = g.id) ps ON true
     LEFT JOIN LATERAL (SELECT avg(r.rating) AS rating_avg, count(*) AS rating_count FROM gameverse.reviews r WHERE r.game_id = g.id) rv ON true`;
 
+export type CategoryRow = { id: number; name: string; slug: string; description: string; game_count: string };
+
+export async function listCategories(): Promise<CategoryRow[]> {
+  return q<CategoryRow>(
+    `SELECT c.id, c.name, c.slug, c.description, count(g.id)::text AS game_count
+       FROM gameverse.categories c
+       JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
+      GROUP BY c.id, c.name, c.slug, c.description ORDER BY c.name`
+  );
+}
+
+export async function getCategory(slug: string): Promise<CategoryRow | null> {
+  return one<CategoryRow>(
+    `SELECT c.id, c.name, c.slug, c.description, count(g.id)::text AS game_count
+       FROM gameverse.categories c
+       JOIN gameverse.games g ON g.category_id = c.id AND g.status = 'published'
+      WHERE c.slug = $1 GROUP BY c.id, c.name, c.slug, c.description HAVING count(g.id) > 0`,
+    [slug]
+  );
+}
+
 export type ListOpts = { q?: string; category?: string; platform?: string; sort?: string; type?: string; original?: boolean; limit?: number; offset?: number };
 
 /* Defensive row normalization: legacy/inserted rows may carry json objects
-   where arrays are expected (download_assets '{}') — never crash the UI. */
+   where arrays are expected, and bogus automated Wikimedia OpenRA matches are stripped. */
 function normGame(g: GameRow): GameRow {
+  if (g && !g.cover_image?.trim()) g.cover_image = '/covers/fallback.svg';
   if (g && !Array.isArray(g.download_assets)) g.download_assets = [];
   if (g && !Array.isArray(g.platforms)) g.platforms = [];
   if (g && !Array.isArray(g.screenshots)) g.screenshots = [];
+  if (g?.screenshots?.length) {
+    g.screenshots = g.screenshots.filter(
+      (s) => s?.path && !s.path.includes('/openra-') && !s.source?.includes('An-124_VDA_RA-82043') && !s.source?.includes('Baliuag')
+    );
+  }
   return g;
 }
 
@@ -41,9 +68,9 @@ export async function listGames(o: ListOpts = {}): Promise<GameRow[]> {
   if (o.type) { params.push(o.type); where.push(`g.game_type = $${params.length}`); }
   if (o.original) where.push(`g.engine IS NOT NULL`);
   const sort = o.sort === 'plays' ? 'play_count::int DESC' : o.sort === 'rating' ? 'rating_avg::float DESC NULLS LAST' : 'g.created_at DESC';
-  const limit = Math.min(Number(o.limit ?? 60) || 60, 100);
-  const offset = Math.max(Number(o.offset ?? 0) || 0, 0);
-  return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort} LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
+  const limit = Number.isFinite(Number(o.limit)) ? Math.max(1, Math.min(Math.floor(Number(o.limit)), 100)) : 60;
+  const offset = Number.isFinite(Number(o.offset)) ? Math.max(0, Math.min(Math.floor(Number(o.offset)), 1000000)) : 0;
+  return (await q<GameRow>(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${sort}, g.id DESC LIMIT ${limit} OFFSET ${offset}`, params)).map(normGame);
 }
 
 export async function getGame(slug: string): Promise<GameRow | null> {
@@ -52,10 +79,10 @@ export async function getGame(slug: string): Promise<GameRow | null> {
 }
 
 export async function relatedGames(g: GameRow, limit = 4): Promise<GameRow[]> {
-  return q<GameRow>(
+  return (await q<GameRow>(
     `${SELECT} WHERE g.status='published' AND g.id <> $1 AND (g.category_id = $2 OR $2 IS NULL) ORDER BY play_count::int DESC LIMIT $3`,
     [g.id, g.category_id, limit]
-  );
+  )).map(normGame);
 }
 
 export async function homeStats() {
@@ -64,5 +91,16 @@ export async function homeStats() {
             (SELECT count(*) FROM gameverse.play_sessions)::text AS sessions,
             (SELECT count(*) FROM gameverse.downloads)::text AS downloads,
             (SELECT count(*) FROM gameverse.users)::text AS users`
+  );
+}
+
+export async function storeCounts() {
+  return one<{ games: string; playable: string; downloadable: string; android: string; pc: string }>(
+    `SELECT count(*)::text AS games,
+            count(*) FILTER (WHERE game_type <> 'download')::text AS playable,
+            count(*) FILTER (WHERE game_type <> 'play')::text AS downloadable,
+            count(*) FILTER (WHERE 'Android' = ANY(platforms))::text AS android,
+            count(*) FILTER (WHERE platforms && ARRAY['Windows','macOS','Linux'])::text AS pc
+       FROM gameverse.games WHERE status = 'published'`
   );
 }

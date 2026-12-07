@@ -1,7 +1,6 @@
 'use client';
-/* G1 — cart view. Product data (and therefore all prices) is fetched from the server API;
-   the local cart holds ids + quantities only. */
 import { useEffect, useMemo, useState } from 'react';
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { getCart, saveCart, clearCart, type CartLine } from './cart';
 import { useCartCheckout } from './BuyButton';
@@ -49,7 +48,7 @@ export default function CartView({ labels }: { labels: { title: string; empty: s
             {joined.map(({ line, product }) => (
               <div key={line.productId} className="flex flex-wrap items-center gap-3 p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={product!.cover_image || '/covers/fallback.svg'} alt="" width={72} height={40} style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 6 }} />
+                <GameCover src={product!.cover_image || '/covers/fallback.svg'} alt="" width={72} height={40} style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 6 }} />
                 <Link href={`/store/${product!.slug}`} className="flex-1 font-bold" style={{ color: 'var(--text)' }}>{product!.localized?.title ?? product!.title}</Link>
                 <div className="flex items-center gap-1">
                   <button type="button" className="btn ghost small" onClick={() => updateQty(line.productId, -1)} aria-label="-">−</button>

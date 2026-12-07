@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProductBySlug, libraryFor } from '@/lib/store';
@@ -44,7 +45,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </div>
       <div className="panel mt-4 grid gap-6 p-6 md:grid-cols-2" data-testid="product-detail">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={p.cover_image || '/covers/fallback.svg'} alt={`${p.title} cover`} width={640} height={360}
+        <GameCover src={p.cover_image || '/covers/fallback.svg'} alt={`${p.title} cover`} width={640} height={360}
           style={{ width: '100%', height: 'auto', borderRadius: 12, objectFit: 'cover' }} />
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl font-extrabold">{p.localized?.title ?? p.title}</h1>

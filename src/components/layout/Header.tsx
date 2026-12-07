@@ -37,8 +37,10 @@ export default async function Header() {
             originals: t(lang, 'nav_originals'), profile: t(lang, 'nav_profile'), admin: t(lang, 'nav_admin'),
             categories: t(lang, 'categories'), news: t(lang, 'nav_news'), forYou: t(lang, 'nav_for_you'),
             challenges: t(lang, 'nav_challenges'), developers: t(lang, 'nav_dev'), browserGames: t(lang, 'nav_browser'),
-            store: t(lang, 'nav_store'), cart: t(lang, 'cart_title'), library: t(lang, 'nav_library'), membership: t(lang, 'nav_membership'),
-            community: t(lang, 'nav_community'), notifications: t(lang, 'notifications_title'), more: t(lang, 'nav_more'), support: t(lang, 'footer_support'),
+            store: t(lang, 'nav_store'), gameStore: t(lang, 'nav_game_store'), cart: t(lang, 'cart_title'),
+            library: t(lang, 'nav_library'), membership: t(lang, 'nav_membership'),
+            community: t(lang, 'nav_community'), notifications: t(lang, 'notifications_title'),
+            more: t(lang, 'nav_more'), support: t(lang, 'footer_support'),
             search: t(lang, 'search_placeholder'), signIn: t(lang, 'enter_login'), signOut: t(lang, 'sign_out'),
             language: t(lang, 'language'), theme: t(lang, 'theme'), dark: t(lang, 'dark'), light: t(lang, 'light')
           }}

@@ -4,8 +4,6 @@ import Link from 'next/link';
 
 export type Slide = { title: string; sub: string; cover: string; href: string; cta: string };
 
-/* Mockup hero: rotating art carousel with arrows + dots, neon overlay, CTA buttons.
-   Mobile: native-feel touch swipe (horizontal delta > 45px) + swipe edge fades. */
 export default function HeroCarousel({ slides, browse, isRtl = false }: { slides: Slide[]; browse: string; isRtl?: boolean }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -40,7 +38,6 @@ export default function HeroCarousel({ slides, browse, isRtl = false }: { slides
   return (
     <div className="hero-carousel relative overflow-hidden" style={{ borderRadius: 20, border: '1px solid var(--line)', touchAction: 'pan-y' }}
       data-testid="hero-carousel" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-      {/* swipe edge fades (visible cue that the banner is swipeable) */}
       <div aria-hidden="true" className="swipe-fade" style={{ insetInlineStart: 0 }} />
       <div aria-hidden="true" className="swipe-fade flip" style={{ insetInlineEnd: 0 }} />
       {slides.map((sl, idx) => (
@@ -55,8 +52,8 @@ export default function HeroCarousel({ slides, browse, isRtl = false }: { slides
       ))}
       <div className="hero-scrim" aria-hidden="true" />
       <div className="hero-slide-body relative flex flex-col justify-center">
-        <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl" style={{ maxWidth: 560, lineHeight: 1.15 }}>{s.title}</h2>
-        <p className="mt-3 font-semibold" style={{ color: 'var(--electric)', maxWidth: 520, lineHeight: 1.5 }}>{s.sub}</p>
+        <h2 className="text-3xl font-extrabold tracking-tight md:text-5xl" style={{ maxWidth: 580, lineHeight: 1.15 }}>{s.title}</h2>
+        <p className="mt-3 font-semibold" style={{ color: 'var(--electric)', maxWidth: 540, lineHeight: 1.55 }}>{s.sub}</p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link className="btn" href={s.href}>
             <span>{s.cta}</span>

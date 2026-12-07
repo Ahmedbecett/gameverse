@@ -1,18 +1,23 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { listGames } from '@/lib/games';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import Breadcrumbs from '@/components/seo/Breadcrumbs';
+import { originalCover } from '@/lib/cover';
 import GameActions from '@/components/games/GameActions';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Downloads', description: 'Official installers for open-source games, verified links, real versions and sizes.', alternates: { canonical: '/downloads' } };
+export const metadata: Metadata = {
+  title: 'Downloads',
+  description: 'Official installers for open-source games, verified links, real versions and sizes.',
+  alternates: { canonical: '/downloads' }
+};
 
 const fmtBytes = (n?: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '');
 const VALID_PLATFORMS = ['Android', 'Windows', 'Linux', 'macOS'] as const;
 
-/* Mockup download-games screen: header + search, Official Android APK card, platform chips, card grid with green download actions. */
 export default async function DownloadsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { lang } = await prefs();
@@ -80,7 +85,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
             <article key={g.id} className="panel card-game">
               <Link href={`/games/${g.slug}`} aria-label={g.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.cover_image} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 140, objectFit: 'cover', display: 'block' }} />
+                <GameCover src={originalCover(g.cover_image)} alt={`${g.title} cover art`} width={640} height={360} loading="lazy" style={{ width: '100%', height: 148, objectFit: 'cover', display: 'block' }} />
               </Link>
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <div className="flex items-center justify-between gap-2">
@@ -95,7 +100,7 @@ export default async function DownloadsPage({ searchParams }: { searchParams: Pr
                   {g.file_size_bytes ? <span className="badge">{fmtBytes(g.file_size_bytes)}</span> : null}
                 </div>
                 <div className="mt-auto pt-2">
-                  <GameActions gameId={g.id} slug={g.slug} gameType="download" assets={g.download_assets} lang={lang}
+                  <GameActions gameId={g.id} slug={g.slug} gameType="download" assets={g.download_assets} hasSource={!!g.download_url} lang={lang}
                     labels={{ play: t(lang, 'play_now'), download: t(lang, 'download'), fav: t(lang, 'add_favorite'), unfav: t(lang, 'remove_favorite'), report: t(lang, 'report'), reason: t(lang, 'report_reason'), submit: t(lang, 'submit'), signIn: t(lang, 'sign_in_hint') }} />
                 </div>
               </div>

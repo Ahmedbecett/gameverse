@@ -2,14 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getGame } from '@/lib/games';
-import { redirect } from 'next/navigation';
 import { currentUser } from '@/lib/auth';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
 import { site } from '@/lib/seo';
 import GameCanvas from '@/components/games/GameCanvas';
-import AuthPanel from '@/components/auth/AuthPanel';
-import AdSlot from '@/components/ads/AdSlot';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,13 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const g = await getGame(slug);
   if (!g || g.status !== 'published' || g.game_type === 'download') return { robots: { index: false, follow: false } };
-  return { title: `Play ${g.title}`, description: g.description, alternates: { canonical: `/play/${g.slug}` } };
+  return { title: `Play ${g.title}`, description: g.description, alternates: { canonical: `/games/${g.slug}` }, robots: { index: false, follow: true } };
 }
 
 const fmtBytes = (n: number | null) => (n ? `${(n / 1048576).toFixed(1)} MB` : '');
 
-/* Mockup live-game screen: title + badges + CTA, game area, right column with
-   "game info" rows and a controls keycap panel. */
 export default async function PlayPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const user = await currentUser();
@@ -51,25 +46,21 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
             <span className="badge">{plays} {t(lang, 'play_sessions')}</span>
           </div>
         </div>
-        <a className="btn" href="#game">{t(lang, 'play_now')} ←</a>
+        <Link className="btn ghost small" href={`/games/${g.slug}`}>{t(lang, 'game_details')}</Link>
       </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_300px]">
         <div id="game">
-          {!user ? (
-            /* Owner rule: browsing is public, playing is not — Gmail code gate before any engine runs. */
-            <div className="panel glow mx-auto max-w-md p-6" data-testid="play-gate">
-              <h2 className="text-lg font-bold">{t(lang, 'gate_title')}</h2>
-              <p className="mut tiny mt-2">{t(lang, 'gate_sub')}</p>
-              <div className="mt-4">
-                <AuthPanel labels={{ captcha: t(lang, 'captcha_label'), mail: t(lang, 'email_label'), mailSend: t(lang, 'email_send'), verify: t(lang, 'phone_verify'), hint: t(lang, 'captcha_hint'), back: t(lang, 'edit_code') }} />
-              </div>
-            </div>
-          ) : g.play_kind === 'original' && g.engine ? (
-            <GameCanvas engineKey={g.engine} slug={g.slug} instructions={g.instructions} labels={labels} touch={['pixel-trail', 'neon-lane', 'pixel-peaks', 'star-siege'].includes(g.engine ?? '')} />
+          {g.play_kind === 'original' && g.engine ? (
+            <GameCanvas
+              engineKey={g.engine}
+              slug={g.slug}
+              instructions={g.instructions}
+              labels={labels}
+              signedIn={Boolean(user)}
+              touch={['pixel-trail', 'neon-lane', 'pixel-peaks', 'star-siege', 'meteor-catch', 'tokyo-drift', 'cyber-striker', 'iron-vanguard'].includes(g.engine ?? '')}
+            />
           ) : g.play_kind === 'external' && g.play_url ? (
-            /* External HTML5 games run in a fully sandboxed frame: no same-origin access,
-               no cookies, no popups — isolated from the GameVerse session by design. */
             <iframe
               title={g.title}
               src={g.play_url}
@@ -79,7 +70,14 @@ export default async function PlayPage({ params }: { params: Promise<{ slug: str
               allow="fullscreen"
             />
           ) : null}
-          <AdSlot slot="play_below" />
+          {!user ? (
+            <p className="mut tiny mt-3">
+              {t(lang, 'sign_in_hint')}{' '}
+              <Link className="navlink" style={{ color: 'var(--electric)' }} href={`/login?next=${encodeURIComponent(`/play/${g.slug}`)}`}>
+                {t(lang, 'sign_in')} →
+              </Link>
+            </p>
+          ) : null}
         </div>
 
         <aside className="flex flex-col gap-4">

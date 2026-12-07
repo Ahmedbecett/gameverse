@@ -7,16 +7,16 @@
 # 🎮 GameVerse — العالم كله في مكان واحد
 ### **منصة الألعاب العالمية المتكاملة: لعب فوري بالمتصفح • تنزيلات رسمية موثقة • متجر عالمي واشتراكات • مجتمع وبوابة مطورين**
 
-[![Live Platform](https://img.shields.io/badge/🌐_المنصة_الحية-gameverse--henna.vercel.app-22d3ee?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app)
-[![Android APK](https://img.shields.io/badge/📱_تطبيق_أندرويد-v2.7.0_APK-34d399?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk)
+[![Live Platform](https://img.shields.io/badge/🌐_المنصة_الحية-gameverse.dpdns.org-22d3ee?style=for-the-badge&labelColor=0b1220)](https://gameverse.dpdns.org)
+[![Android APK](https://img.shields.io/badge/📱_تطبيق_أندرويد-v2.7.0_APK-34d399?style=for-the-badge&labelColor=0b1220)](https://gameverse.dpdns.org/dl/gameverse-2.7.0.apk)
 [![Video Intro](https://img.shields.io/badge/🎬_فيديو_تعريفي_بالصوت-Full_HD_1080p-a78bfa?style=for-the-badge&labelColor=0b1220)](./docs/media/gameverse-showcase-ar.mp4)
-[![Press Kit](https://img.shields.io/badge/📰_الملف_الإعلامي-/press-fbbf24?style=for-the-badge&labelColor=0b1220)](https://gameverse-henna.vercel.app/press)
+[![Press Kit](https://img.shields.io/badge/📰_الملف_الإعلامي-/press-fbbf24?style=for-the-badge&labelColor=0b1220)](https://gameverse.dpdns.org/press)
 
 ![Next.js 15](https://img.shields.io/badge/Next.js-15.5_App_Router-000000?style=flat-square&logo=next.js)
 ![React 19](https://img.shields.io/badge/React-19.1-38bdf8?style=flat-square&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9_Strict-3178c6?style=flat-square&logo=typescript)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.1-06b6d4?style=flat-square&logo=tailwindcss)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon_(23_Migrations)-336791?style=flat-square&logo=postgresql)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon_(33_Migrations)-336791?style=flat-square&logo=postgresql)
 ![PayPal](https://img.shields.io/badge/PayPal-Orders_v2_&_Subscriptions-00457C?style=flat-square&logo=paypal)
 ![Languages](https://img.shields.io/badge/Locales-7_Languages_+_RTL-8b5cf6?style=flat-square)
 ![E2E Suite](https://img.shields.io/badge/E2E_Checks-370+_Verified-22c55e?style=flat-square)
@@ -79,13 +79,13 @@
 - **صفر بيانات أو أرقام وهمية (`Zero Fake Metrics`)**: كل عدّاد يظهر في الموقع (عدد الألعاب، جلسات اللعب، التنزيلات، التقييمات، المتصدرين، الأعضاء، والإيرادات) يُقرأ حياً ومباشراً من جداول `PostgreSQL` لأحداث حقيقية مسجلة فعلياً.
 - **حوكمة قانونية صارمة للمحتوى (`Source Governance`)**: لا تعيد المنصة استضافة أي ملفات تنفيذية تابعة لطرف ثالث دون ترخيص؛ بل تربط مباشرة بالإصدارات الرسمية (`GitHub Releases` أو المتاجر المعتمدة) مع توثيق نوع الترخيص وإثبات الإذن (`permission_proof`).
 - **الخادم هو مصدر الحقيقة الوحيد (`Server-Side Truth`)**: لا يُوثق بأي سعر أو حالة دفع أو رتبة عضوية قادمة من المتصفح؛ تُعاد الحسبة والتحقق بالكامل على الخادم قبل أي تفعيل.
-- **خصوصية اللاعب وحرية بياناته (`Privacy & Control`)**: موافقة صريحة للإعلانات وفق معيار `Google Consent Mode v2`، إمكانية جعل الملف الشخصي عاماً أو خاصاً، إدارة الجلسات النشطة، وحذف الحساب وجميع بياناته ذاتياً وبشكل فوري من الإعدادات.
+- **خصوصية اللاعب وحرية بياناته (`Privacy & Control`)**: تجربة خالية تماماً من الإعلانات والشبكات الإعلانية الخارجية بنسبة 100%، إمكانية جعل الملف الشخصي عاماً أو خاصاً، إدارة الجلسات النشطة، وحذف الحساب وجميع بياناته ذاتياً وبشكل فوري من الإعدادات.
 
 ---
 
-## 🎮 منظومة الألعاب المتكاملة (+45 لعبة متجددة)
+## 🎮 منظومة الألعاب المتكاملة (52 لعبة منشورة — منها 26 لعبة أصلية)
 
-تضم المنصة **أكثر من 45 لعبة منشورة ومتجددة باستمرار** عبر **6 تصنيفات رئيسية** (*الألغاز Puzzle، المغامرات Adventure، السباقات Racing، الاستراتيجية Strategy، الأكشن Action، والعوالم المفتوحة Sandbox*)، مع إمكانية إضافة ألعاب جديدة مباشرة وفي أي وقت عبر **لوحة الإدارة (`/admin/games/new`)** أو **بوابة المطورين (`/dev`)**.
+تضم المنصة **52 لعبة منشورة ومتجددة باستمرار** عبر **6 تصنيفات رئيسية** (*الألغاز Puzzle، المغامرات Adventure، السباقات Racing، الاستراتيجية Strategy، الأكشن Action، والعوالم المفتوحة Sandbox*)، مع إمكانية إضافة ألعاب جديدة مباشرة وفي أي وقت عبر **لوحة الإدارة (`/admin/games/new`)** أو **بوابة المطورين (`/dev`)**.
 
 <div align="center">
   <img src="./docs/media/originals-showcase.jpg" alt="ألعاب المتصفح الفورية وإبداعات استوديو GameVerse الأصلية" width="100%" />
@@ -193,7 +193,7 @@
 - **🌍 دعم 7 لغات عالمية مع اتجاه `RTL` كامل للعربية**:
   تدعم واجهة المنصة ووصف الألعاب **7 لغات**: **العربية (`ar` مع تخطيط كامل من اليمين إلى اليسار)**، **الإنجليزية (`en`)**، **الفرنسية (`fr`)**، **الإسبانية (`es`)**، **البرتغالية البرازيلية (`pt-BR`)**، **التركية (`tr`)**، و**الإندونيسية (`id`)**، مع تبديل فوري للمظهر الداكن والفاتح (`Dark / Light Themes`) وروابط `hreflang` لمحركات البحث.
 - **📲 تطبيق أندرويد الأصلي (`android-app/` — الإصدار `v2.7.0`) + `PWA`**:
-  - مبني بلغة `Java` كغلاف أصلي خفيف وسريع بدون مكتبات خارجية متضخمة (`app.gameverse.mobile`، متوافق مع `Android SDK 34`)، ومتاح للتنزيل المباشر عبر [`/dl/gameverse-2.7.0.apk`](https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk).
+  - مبني بلغة `Java` كغلاف أصلي خفيف وسريع بدون مكتبات خارجية متضخمة (`app.gameverse.mobile`، متوافق مع `Android SDK 34`)، ومتاح للتنزيل المباشر عبر [`/dl/gameverse-2.7.0.apk`](https://gameverse.dpdns.org/dl/gameverse-2.7.0.apk).
   - يتحدث تلقائياً وفورياً مع كل نشر جديد للمنصة على الويب دون حاجة لتحديث التطبيق يدوياً، ويدمج `DownloadManager` الأصلي لتنزيل الألعاب، منتقي الملفات لرفع حزم المطورين، وشاشة إعادة محاولة ذكية عند انقطاع الإنترنت (`assets/offline.html` تعيد الاتصال كل 6 ثوانٍ).
   - كما تدعم نسخة الويب التثبيت كتطبيق ويب تقدمي (`PWA`) عبر `manifest.webmanifest` و `sw.js`.
 - **📈 تحسين محركات البحث والإعلانات المسؤولة**:
@@ -295,14 +295,14 @@ npm run build
 npm run start
 
 # تشغيل حزمة الاختبارات التكاملية الشاملة (370+ فحصاً للمسارات العامة والمحمية)
-npm run test:functional https://gameverse-henna.vercel.app
+npm run test:functional https://gameverse.dpdns.org
 ```
 
 ---
 
 ## 🇬🇧 English Overview
 
-**GameVerse** ([gameverse-henna.vercel.app](https://gameverse-henna.vercel.app)) is an independent, full-stack global gaming ecosystem built by **Ahmed Becetti** and **GameVerse Studio**. It unifies four core pillars in one production platform:
+**GameVerse** ([gameverse.dpdns.org](https://gameverse.dpdns.org)) is an independent, full-stack global gaming ecosystem built by **Ahmed Becetti** and **GameVerse Studio**. It unifies four core pillars in one production platform:
 
 1. **Instant Browser Play (`/play/[slug]`, `/original-games`)**: Over **45+ published and continuously expanding games**, featuring **17 in-house HTML5 Canvas & procedural WebAudio originals** (`Brick Storm`, `Rune Bastion`, `Star Siege`, `Shadow Dash`, `Nitro Street`, `Pixel Peaks`, `Jewel Quest`, `Silver Tilt`, `Nova Horde`, `Dune Duel`, `Pocket Putt`, `Orbit Catch`, `Crate Courier`, `Memory Grid`, `NumFuse`, `Pixel Trail`, `Neon Lane`) alongside open-source web titles and community indie builds.
 2. **Verified Open-Source & Official Downloads (`/downloads`)**: Curated multi-platform releases (`Windows`, `macOS`, `Linux`, `Android`) such as `0 A.D.`, `Mindustry`, `SuperTuxKart`, `Veloren`, `Xonotic`, `OpenTTD`, `OpenRA`, `Warzone 2100`, `Unciv`, `SuperTux`, and more — linked strictly to official release artifacts with automated HTTP link-health checks and full license attribution.
@@ -318,10 +318,10 @@ npm run test:functional https://gameverse-henna.vercel.app
 
 | القناة | الرابط المباشر |
 | :--- | :--- |
-| 🌐 **المنصة الرسمية الحية** | [https://gameverse-henna.vercel.app](https://gameverse-henna.vercel.app) |
-| 📱 **تنزيل تطبيق أندرويد الرسمي (`APK`)** | [gameverse-2.7.0.apk](https://gameverse-henna.vercel.app/dl/gameverse-2.7.0.apk) |
-| 📰 **الملف الإعلامي والصحفي (`Press Kit`)** | [https://gameverse-henna.vercel.app/press](https://gameverse-henna.vercel.app/press) |
-| 📡 **حالة الخوادم والفحص الحي (`System Status`)** | [https://gameverse-henna.vercel.app/status](https://gameverse-henna.vercel.app/status) |
+| 🌐 **المنصة الرسمية الحية** | [https://gameverse.dpdns.org](https://gameverse.dpdns.org) |
+| 📱 **تنزيل تطبيق أندرويد الرسمي (`APK`)** | [gameverse-2.7.0.apk](https://gameverse.dpdns.org/dl/gameverse-2.7.0.apk) |
+| 📰 **الملف الإعلامي والصحفي (`Press Kit`)** | [https://gameverse.dpdns.org/press](https://gameverse.dpdns.org/press) |
+| 📡 **حالة الخوادم والفحص الحي (`System Status`)** | [https://gameverse.dpdns.org/status](https://gameverse.dpdns.org/status) |
 | 📧 **البريد الرسمي للأعمال والشراكات** | [ahmedbecetti41@gmail.com](mailto:ahmedbecetti41@gmail.com) |
 | 💬 **قناة تيليجرام الرسمية** | [t.me/GameVerseGames](https://t.me/GameVerseGames) |
 | 📞 **واتساب الأعمال** | [+213 784 302 071](https://wa.me/213784302071) |

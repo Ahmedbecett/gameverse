@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import GameCover from '@/components/games/GameCover';
 import Link from 'next/link';
 import { prefs } from '@/lib/prefs';
 import { t } from '@/lib/i18n';
@@ -46,7 +47,7 @@ export default async function LibraryPage() {
           {items.map((it) => (
             <article key={it.id} className="panel card-game">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={it.product.cover_image || '/covers/fallback.svg'} alt="" width={640} height={360} loading="lazy"
+              <GameCover src={it.product.cover_image || '/covers/fallback.svg'} alt="" width={640} height={360} loading="lazy"
                 style={{ width: '100%', height: 130, objectFit: 'cover', display: 'block' }} />
               <div className="flex flex-1 flex-col gap-2 p-4">
                 <h3 className="font-bold" style={{ fontSize: 15 }}>{it.product.localized?.title ?? it.product.title}</h3>

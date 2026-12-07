@@ -1,3 +1,4 @@
+import GameCover from '@/components/games/GameCover';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { currentUser } from '@/lib/auth';
@@ -8,6 +9,7 @@ import { t } from '@/lib/i18n';
 import { userAchievements } from '@/lib/achievements';
 import { membershipFor } from '@/lib/membership';
 import MemberBadge from '@/components/membership/MemberBadge';
+import { originalCover } from '@/lib/cover';
 import AccountDelete from '@/components/profile/AccountDelete';
 import SettingsPanel from '@/components/profile/SettingsPanel';
 import SessionsPanel from '@/components/profile/SessionsPanel';
@@ -16,7 +18,6 @@ import RewardsPanel from '@/components/profile/RewardsPanel';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Profile', robots: { index: false, follow: false } };
 
-/* Mockup account screen: left menu card (avatar + sections + settings) and row lists on the right. */
 export default async function ProfilePage() {
   const { lang } = await prefs();
   const user = await currentUser();
@@ -102,7 +103,7 @@ export default async function ProfilePage() {
               {favorites.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f.cover_image} alt={`${f.title} cover art`} width={96} height={54} loading="lazy" style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} />
+                  <GameCover src={originalCover(f.cover_image)} alt={`${f.title} cover art`} width={96} height={54} loading="lazy" style={{ width: 72, height: 40, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--line)' }} />
                   <Link href={`/games/${f.slug}`} className="no-underline" style={{ color: 'var(--text)' }}><strong style={{ fontSize: 14 }}>{f.title}</strong></Link>
                   <span className="flex gap-1">{f.platforms.slice(0, 2).map((p) => <span key={p} className="badge">{p}</span>)}</span>
                   <span className="mut ms-auto" aria-hidden="true" style={{ color: 'var(--violet)' }}>♥</span>
@@ -138,7 +139,7 @@ export default async function ProfilePage() {
             </ul>
           )}
         </section>
-          <SessionsPanel labels={{ title: t(lang, 'sessions_title'), current: t(lang, 'current_session'), revoke: t(lang, 'revoke'), revokeOthers: t(lang, 'revoke_others'), none: t(lang, 'no_sessions'), unknown: t(lang, 'session_unknown') }} />
+        <SessionsPanel labels={{ title: t(lang, 'sessions_title'), current: t(lang, 'current_session'), revoke: t(lang, 'revoke'), revokeOthers: t(lang, 'revoke_others'), none: t(lang, 'no_sessions'), unknown: t(lang, 'session_unknown') }} />
         <RewardsPanel labels={{ rw_title: t(lang, 'rw_title'), rw_sub: t(lang, 'rw_sub'), rw_claim: t(lang, 'rw_claim'), rw_claimed: t(lang, 'rw_claimed'), rw_streak: t(lang, 'rw_streak'), rw_longest: t(lang, 'rw_longest'), rw_points: t(lang, 'rw_points'), rw_next: t(lang, 'rw_next'), rw_got: t(lang, 'rw_got') }} />
       </div>
     </div>

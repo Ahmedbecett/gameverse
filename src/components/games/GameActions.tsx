@@ -9,9 +9,9 @@ type Labels = Record<string, string>;
 export default function GameActions(props: {
   gameId: number; slug: string; gameType: string;
   assets: { label: string; url: string; size_bytes?: number }[];
-  lang: Lang; labels: Labels; reviewOnly?: boolean;
+  lang: Lang; labels: Labels; reviewOnly?: boolean; hasSource?: boolean;
 }) {
-  const { gameId, slug, gameType, assets, labels, reviewOnly } = props;
+  const { gameId, slug, gameType, assets, labels, reviewOnly, hasSource } = props;
   const [me, setMe] = useState<{ id: string; role: string } | null>(null);
   const [favId, setFavId] = useState<number | null>(null);
   const [rating, setRating] = useState(5);
@@ -30,7 +30,7 @@ export default function GameActions(props: {
   }, [gameId]);
 
   const toggleFav = async () => {
-    if (!me) { window.location.href = '/login'; return; }
+    if (!me) { window.location.href = `/login?next=${encodeURIComponent(`/games/${slug}`)}`; return; }
     if (favId) {
       await fetch(`/api/favorites/${favId}`, { method: 'DELETE' });
       setFavId(null);
@@ -41,10 +41,14 @@ export default function GameActions(props: {
     }
   };
 
-  const logDownload = async (index: number, url: string) => {
-    if (!me) { window.location.href = '/login'; return; }
-    await fetch('/api/downloads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, assetIndex: index }) }).catch(() => undefined);
-    window.open(url, '_blank', 'noopener');
+  const logDownload = async (index: number) => {
+    try {
+      const r = await fetch('/api/downloads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug, assetIndex: index }) });
+      const data = await r.json();
+      if (!r.ok || !data.url) throw new Error(data.error || 'Download unavailable.');
+      // Same-tab navigation avoids pop-up blockers after the asynchronous request.
+      window.location.assign(data.url);
+    } catch (error) { setMsg({ ok: false, text: error instanceof Error ? error.message : 'Download unavailable.' }); }
   };
 
   const submitReview = async (e: React.FormEvent) => {
@@ -87,10 +91,11 @@ export default function GameActions(props: {
     <div className="flex flex-wrap items-center gap-2">
       {gameType !== 'download' ? <Link className="btn" href={`/play/${slug}`}>{labels.play}</Link> : null}
       {assets.map((a, i) => (
-        <button key={a.url} className="btn green" onClick={() => logDownload(i, a.url)}>
+        <button key={a.url} className="btn green" onClick={() => logDownload(i)}>
           {labels.download}: {a.label}{a.size_bytes ? ` (${(a.size_bytes / 1048576).toFixed(0)} MB)` : ''}
         </button>
       ))}
+      {assets.length === 0 && hasSource && gameType !== 'play' ? <button className="btn green" onClick={() => logDownload(0)}>{labels.download}</button> : null}
       <button className="btn ghost" onClick={toggleFav}>{favId ? labels.unfav : labels.fav}</button>
       <button className="btn ghost" onClick={() => setShowReport(!showReport)}>{labels.report}</button>
       {msg ? <span className={msg.ok ? 'ok-msg' : 'err'} role={msg.ok ? 'status' : 'alert'}>{msg.text}</span> : null}

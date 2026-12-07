@@ -34,7 +34,7 @@ export default function InquiryForm() {
       <h2 className="text-xl font-bold">Partnership inquiry</h2>
       <p className="mut tiny mt-1">
         Studios, publishers and distribution networks: tell us what you have in mind. Your inquiry is stored securely and
-        routed to <strong>ahmedbecetti41@gmail.com</strong>. Privacy: we use your details only to evaluate and answer this
+        routed to our business inbox. Privacy: we use your details only to evaluate and answer this
         inquiry — see the <a className="navlink" href="/privacy">privacy policy</a>.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

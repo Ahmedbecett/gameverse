@@ -5,7 +5,7 @@ import Breadcrumbs from '@/components/seo/Breadcrumbs';
 import CartView from '@/components/store/CartView';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Cart — GameVerse', alternates: { canonical: '/cart' } };
+export const metadata: Metadata = { title: 'Cart — GameVerse', alternates: { canonical: '/cart' }, robots: { index: false, follow: true } };
 
 export default async function CartPage() {
   const { lang } = await prefs();

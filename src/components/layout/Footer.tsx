@@ -39,15 +39,15 @@ export default async function Footer() {
           </p>
           <p className="mut tiny mt-2">{t(lang, 'tagline')}</p>
           <div className="mt-4 flex gap-2">
-            <a className="panel flex items-center justify-center no-underline" href="https://wa.me/213784302071" rel="noopener" aria-label="WhatsApp"
+            <a className="panel flex items-center justify-center no-underline" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener" aria-label="WhatsApp"
               style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z" /><path d="M9 9.5c.4 2.6 2.9 5 5.5 5.4l1-1.4 2 .9-.4 1.6c-3.6.6-8.6-4.3-8-8l1.6-.4.9 2z" /></svg>
             </a>
-            <a className="panel flex items-center justify-center no-underline" href="mailto:ahmedbecetti41@gmail.com" aria-label="Email"
+            <a className="panel flex items-center justify-center no-underline" href={`mailto:${site.contactEmail}`} aria-label="Email"
               style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--electric)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 6h16v12H4zM4 7l8 6 8-6" /></svg>
             </a>
-            <a className="panel flex items-center justify-center no-underline" href="https://t.me/GameVerseGames" rel="noopener" aria-label="Telegram — GameVerse | Play More"
+            <a className="panel flex items-center justify-center no-underline" href={site.telegramUrl} rel="noopener" aria-label="Telegram — GameVerse | Play More"
               style={{ width: 40, height: 40, borderRadius: 12 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" fill="#229ED9" />
@@ -79,9 +79,9 @@ export default async function Footer() {
           <Link className="navlink" href="/support#faq">{t(lang, 'help_faq')}</Link>
           <Link className="navlink" href="/support#report">{t(lang, 'help_report')}</Link>
           <Link className="navlink" href="/status">{t(lang, 'status_page')}</Link>
-          <a className="navlink" href="mailto:ahmedbecetti41@gmail.com">ahmedbecetti41@gmail.com</a>
-          <a className="navlink" href="https://wa.me/213784302071" rel="noopener">WhatsApp +213 784 302 071</a>
-          <a className="navlink" href="https://t.me/GameVerseGames" rel="noopener">Telegram — GameVerse | Play More</a>
+          <a className="navlink" href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          <a className="navlink" href={`https://wa.me/${site.contactWhatsapp}`} rel="noopener">WhatsApp {site.contactWhatsappDisplay}</a>
+          <a className="navlink" href={site.telegramUrl} rel="noopener">Telegram — GameVerse | Play More</a>
         </nav>
         <nav className="foot-col" aria-label={t(lang, 'legal_col')}>
           <p className="foot-head">{t(lang, 'legal_col')}</p>

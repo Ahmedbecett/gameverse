@@ -34,8 +34,9 @@ NS records at Cloudflare (free plan), then add `www`/root as a **proxied** CNAME
   current baseline (suites + manual TTFB samples).
 - Do not enable "Cache Everything" on HTML — it would serve one visitor's personalized
   shell to everyone (the exact bug class our tests guard against).
-- Keep `gameverse-henna.vercel.app` alive as the direct origin for rollback; the
-  Cloudflare domain is an acceleration layer, not a migration.
+- Keep the verified Vercel host `gameverse-henna.vercel.app` attached and serving
+  until `gamevers.is-pro.dev` is verified and switched over. Cloudflare is only
+  the DNS layer, not a separate origin; do not change the accepted CNAME.
 
 ## 5. Post-switch verification (10 minutes)
 1. `curl -sI https://<domain>/covers/pixel-peaks.jpg | grep -i 'cf-cache-status'` → HIT/MISS then HIT.

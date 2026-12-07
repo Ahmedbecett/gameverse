@@ -4,7 +4,7 @@
    3. Fulfilment re-checks the order with the Orders API — webhook payload is a trigger, never proof. */
 import { NextResponse } from 'next/server';
 import { one, exec } from '@/lib/db';
-import { settleOrder, refundOrder } from '@/lib/store';
+import { settleOrder } from '@/lib/store';
 import { verifyWebhookSignature, paypalConfigured } from '@/lib/paypal';
 
 export async function POST(req: Request) {
@@ -30,20 +30,21 @@ export async function POST(req: Request) {
     switch (event.event_type) {
       case 'CHECKOUT.ORDER.APPROVED':
       case 'PAYMENT.CAPTURE.COMPLETED': {
-        const referenceId = event.resource?.supplementary_data?.related_ids?.order_id
-          ?? event.resource?.purchase_units?.[0]?.reference_id
-          ?? (await orderIdByPaypalId(event.resource?.id ?? ''));
-        if (referenceId) await settleOrder(referenceId).catch((e) => console.error('webhook settle', e));
+        // PayPal's related order ID is not our database UUID.
+        const paypalOrderId = event.event_type === 'CHECKOUT.ORDER.APPROVED'
+          ? event.resource?.id : event.resource?.supplementary_data?.related_ids?.order_id;
+        const orderId = await orderIdByPaypalId(paypalOrderId ?? '');
+        if (!orderId) throw new Error('paypal-order-not-found');
+        const result = await settleOrder(orderId);
+        if (!result.fulfilled && result.status !== 'refunded') throw new Error('payment-not-yet-fulfilled');
         break;
       }
       case 'PAYMENT.CAPTURE.REFUNDED':
       case 'PAYMENT.CAPTURE.REVERSED': {
-        const orderId = await orderIdByCapture(event.resource?.id ?? '');
-        if (orderId) {
-          const order = await one<{ status: string }>(`SELECT status FROM gameverse.orders WHERE id = $1`, [orderId]);
-          if (order && order.status !== 'refunded') await refundOrder(orderId, 'paypal-webhook-refund').catch((e) => console.error('webhook refund', e));
-        }
-        break;
+        // Never issue a new refund in response to a refund notification. The
+        // original capture, amount and full/partial status require reconciliation.
+        // Leave the event unprocessed and return 500 for retry/manual review.
+        throw new Error('refund-reconciliation-required');
       }
       case 'BILLING.SUBSCRIPTION.ACTIVATED':
       case 'BILLING.SUBSCRIPTION.UPDATED':
@@ -51,10 +52,10 @@ export async function POST(req: Request) {
       case 'BILLING.SUBSCRIPTION.CANCELLED':
       case 'BILLING.SUBSCRIPTION.EXPIRED':
       case 'PAYMENT.SALE.COMPLETED': {
-        const subId = event.resource?.id ?? event.resource?.billing_agreement_id ?? '';
+        const subId = event.event_type === 'PAYMENT.SALE.COMPLETED' ? event.resource?.billing_agreement_id : event.resource?.id;
         if (subId) {
           const { syncSubscriptionFromPaypal } = await import('@/lib/membership');
-          await syncSubscriptionFromPaypal(subId).catch((e) => console.error('webhook subscription sync', e));
+          await syncSubscriptionFromPaypal(subId);
         }
         break;
       }
@@ -73,10 +74,4 @@ async function orderIdByPaypalId(paypalOrderId: string): Promise<string | null> 
   if (!paypalOrderId) return null;
   const r = await one<{ id: string }>(`SELECT id FROM gameverse.orders WHERE paypal_order_id = $1`, [paypalOrderId]);
   return r?.id ?? null;
-}
-
-async function orderIdByCapture(captureId: string): Promise<string | null> {
-  if (!captureId) return null;
-  const r = await one<{ order_id: string }>(`SELECT order_id FROM gameverse.payments WHERE paypal_capture_id = $1`, [captureId]);
-  return r?.order_id ?? null;
 }
