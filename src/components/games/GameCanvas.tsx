@@ -50,6 +50,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'zombie-block': () => import('@/games/engines/zombie-block').then((m) => m.default),
   'dots-link': () => import('@/games/engines/dots-link').then((m) => m.default),
   'astro-miner': () => import('@/games/engines/astro-miner').then((m) => m.default),
+  'fruit-slicer': () => import('@/games/engines/fruit-slicer').then((m) => m.default),
+  'tower-king': () => import('@/games/engines/tower-king').then((m) => m.default),
+  'hex-bonds': () => import('@/games/engines/hex-bonds').then((m) => m.default),
+  'phantom-heist': () => import('@/games/engines/phantom-heist').then((m) => m.default),
+  'cookie-click': () => import('@/games/engines/cookie-click').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
