@@ -60,6 +60,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'space-farm': () => import('@/games/engines/space-farm').then((m) => m.default),
   'neon-mines': () => import('@/games/engines/neon-mines').then((m) => m.default),
   'boss-rush-arena': () => import('@/games/engines/boss-rush-arena').then((m) => m.default),
+  'deep-dive': () => import('@/games/engines/deep-dive').then((m) => m.default),
+  'memory-flux': () => import('@/games/engines/memory-flux').then((m) => m.default),
+  'siege-archer': () => import('@/games/engines/siege-archer').then((m) => m.default),
+  'snake-pit': () => import('@/games/engines/snake-pit').then((m) => m.default),
+  'star-lanes': () => import('@/games/engines/star-lanes').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
