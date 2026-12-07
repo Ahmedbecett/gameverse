@@ -15,7 +15,9 @@
     "test:engine": "node tests/meteor-catch.mjs",
     "test:database": "node tests/database.mjs",
     "test:webhooks": "node tests/webhooks.mjs",
-    "test:zip": "node tests/zip.mjs"
+    "test:zip": "node tests/zip.mjs",
+    "test:multiplayer": "node tests/multiplayer.mjs",
+    "realtime": "node scripts/realtime-server.mjs"
   },
   "dependencies": {
     "@types/three": "^0.170.0",
@@ -26,6 +28,7 @@
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "three": "^0.170.0",
+    "ws": "^8.18.0",
     "zod": "3.25.76"
   },
   "devDependencies": {
@@ -35,6 +38,7 @@
     "@types/pg": "8.15.4",
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.4",
+    "@types/ws": "^8.5.13",
     "tailwindcss": "^4.1.0",
     "typescript": "5.9.3"
   }
