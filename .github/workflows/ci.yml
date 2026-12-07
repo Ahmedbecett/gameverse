@@ -41,6 +41,9 @@ jobs:
       - name: Social + observability tests
         run: node tests/social.mjs
 
+      - name: Affiliate unit tests
+        run: node tests/affiliate.mjs
+
       - name: Functional suite
         run: npm run test:functional
         continue-on-error: true

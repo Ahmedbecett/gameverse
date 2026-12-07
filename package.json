@@ -19,7 +19,8 @@
     "test:multiplayer": "node tests/multiplayer.mjs",
     "test:progression": "node tests/progression.mjs",
     "realtime": "node scripts/realtime-server.mjs",
-    "test:social": "node tests/social.mjs"
+    "test:social": "node tests/social.mjs",
+    "test:affiliate": "node tests/affiliate.mjs"
   },
   "dependencies": {
     "@types/three": "^0.170.0",
