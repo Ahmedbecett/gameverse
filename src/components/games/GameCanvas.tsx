@@ -65,6 +65,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'siege-archer': () => import('@/games/engines/siege-archer').then((m) => m.default),
   'snake-pit': () => import('@/games/engines/snake-pit').then((m) => m.default),
   'star-lanes': () => import('@/games/engines/star-lanes').then((m) => m.default),
+  'cargo-drop': () => import('@/games/engines/cargo-drop').then((m) => m.default),
+  'ninja-wall': () => import('@/games/engines/ninja-wall').then((m) => m.default),
+  'quiz-blitz': () => import('@/games/engines/quiz-blitz').then((m) => m.default),
+  'pipe-dreams': () => import('@/games/engines/pipe-dreams').then((m) => m.default),
+  'meteor-miner': () => import('@/games/engines/meteor-miner').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };

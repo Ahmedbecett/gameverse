@@ -64,7 +64,8 @@ for (const slug of [
   'ice-break', 'rally-points', 'zombie-block', 'dots-link', 'astro-miner',
   'fruit-slicer', 'tower-king', 'hex-bonds', 'phantom-heist', 'cookie-click',
   'laser-grid', 'kart-rush', 'space-farm', 'neon-mines', 'boss-rush-arena',
-  'deep-dive', 'memory-flux', 'siege-archer', 'snake-pit', 'star-lanes'
+  'deep-dive', 'memory-flux', 'siege-archer', 'snake-pit', 'star-lanes',
+  'cargo-drop', 'ninja-wall', 'quiz-blitz', 'pipe-dreams', 'meteor-miner'
 ]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);
