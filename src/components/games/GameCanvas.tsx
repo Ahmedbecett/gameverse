@@ -55,6 +55,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'hex-bonds': () => import('@/games/engines/hex-bonds').then((m) => m.default),
   'phantom-heist': () => import('@/games/engines/phantom-heist').then((m) => m.default),
   'cookie-click': () => import('@/games/engines/cookie-click').then((m) => m.default),
+  'laser-grid': () => import('@/games/engines/laser-grid').then((m) => m.default),
+  'kart-rush': () => import('@/games/engines/kart-rush').then((m) => m.default),
+  'space-farm': () => import('@/games/engines/space-farm').then((m) => m.default),
+  'neon-mines': () => import('@/games/engines/neon-mines').then((m) => m.default),
+  'boss-rush-arena': () => import('@/games/engines/boss-rush-arena').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
