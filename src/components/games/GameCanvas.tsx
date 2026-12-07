@@ -45,6 +45,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'turbo-rally': () => import('@/games/engines/turbo-rally').then((m) => m.default),
   'orb-defense': () => import('@/games/engines/orb-defense').then((m) => m.default),
   'chess-tactics': () => import('@/games/engines/chess-tactics').then((m) => m.default),
+  'ice-break': () => import('@/games/engines/ice-break').then((m) => m.default),
+  'rally-points': () => import('@/games/engines/rally-points').then((m) => m.default),
+  'zombie-block': () => import('@/games/engines/zombie-block').then((m) => m.default),
+  'dots-link': () => import('@/games/engines/dots-link').then((m) => m.default),
+  'astro-miner': () => import('@/games/engines/astro-miner').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
