@@ -348,3 +348,20 @@ body * { max-width: 100vw; }
 .foot-head { font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .foot-col { display: flex; flex-direction: column; gap: 2px; }
 .foot-col .navlink { min-height: 36px; display: inline-flex; align-items: center; }
+
+/* P9 a11y depth — Windows High Contrast / forced colors and stronger contrast. */
+@media (forced-colors: active) {
+  .btn, .chip, .badge, .panel, .nav-dd, .navlink { border: 1px solid ButtonText; }
+  .btn:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible,
+  select:focus-visible, textarea:focus-visible, .navlink:focus-visible { outline: 2px solid Highlight; }
+  .btn.primary, .art-cta { border: 1px solid ButtonText; }
+  .site-header, .foot-head { border-color: ButtonText; }
+  /* backgrounds collapse to the system canvas — force readable foregrounds */
+  .mut, .tiny.mut, .badge { color: CanvasText; }
+}
+@media (prefers-contrast: more) {
+  :root { --muted: #c6cdf2; --line: #46538c; }
+  html[data-theme="light"] { --muted: #333c66; --line: #9aa5d4; }
+  .mut { color: var(--muted); }
+  .btn, .chip, .badge, .panel { border-color: var(--line); }
+}

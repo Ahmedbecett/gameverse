@@ -8,6 +8,8 @@ import JsonLd from '@/components/seo/JsonLd';
 import { prefs } from '@/lib/prefs';
 import PageBeacon from '@/components/layout/PageBeacon';
 import SwRegister from '@/components/layout/SwRegister';
+import RouteAnnouncer from '@/components/layout/RouteAnnouncer';
+import PwaInstall from '@/components/layout/PwaInstall';
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -35,7 +37,8 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       apple: '/icons/icon-192.png',
       shortcut: '/favicon.ico'
-    }
+    },
+    appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'GameVerse' }
   };
 }
 
@@ -73,6 +76,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <JsonLd data={websiteJsonLd()} />
           <PageBeacon />
           <SwRegister />
+          <PwaInstall />
+          <RouteAnnouncer />
         </div>
       </body>
     </html>

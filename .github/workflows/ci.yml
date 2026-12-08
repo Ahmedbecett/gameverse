@@ -44,6 +44,9 @@ jobs:
       - name: Affiliate unit tests
         run: node tests/affiliate.mjs
 
+      - name: A11y + PWA suite
+        run: node tests/a11y-pwa.mjs
+
       - name: Functional suite
         run: npm run test:functional
         continue-on-error: true

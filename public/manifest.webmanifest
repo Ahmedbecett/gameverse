@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "GameVerse — Play & Download Games",
   "short_name": "GameVerse",
   "description": "Play original browser games instantly and discover curated web games. All games run live in your browser.",
@@ -9,9 +10,16 @@
   "background_color": "#0b0e1a",
   "theme_color": "#0b0e1a",
   "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Play games", "short_name": "Play", "url": "/games", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Originals", "short_name": "Originals", "url": "/original-games", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Leaderboards", "short_name": "Ranks", "url": "/leaderboards", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Downloads", "short_name": "Downloads", "url": "/downloads", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
