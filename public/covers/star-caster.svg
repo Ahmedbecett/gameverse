@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="star-caster">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a0f1e"/>
+      <stop offset="1" stop-color="#152038"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <circle cx="520" cy="70" r="120" fill="amber #fde047" opacity="0.13"/>
+  <circle cx="90" cy="300" r="90" fill="amber #fde047" opacity="0.1"/>
+  <text x="48" y="250" font-family="ui-sans-serif,system-ui,sans-serif" font-size="50" font-weight="800" fill="#ffffff">star-caster</text>
+  <text x="48" y="292" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" fill="#94a3b8">space fishing stars boat</text>
+  <rect x="48" y="312" width="140" height="6" rx="3" fill="amber #fde047"/>
+</svg>

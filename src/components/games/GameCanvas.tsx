@@ -103,6 +103,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'frost-frenzy': () => import('@/games/engines/frost-frenzy').then((m) => m.default),
   'orbit-ops': () => import('@/games/engines/orbit-ops').then((m) => m.default),
   'dungeon-dash': () => import('@/games/engines/dungeon-dash').then((m) => m.default),
+  'brick-breaker': () => import('@/games/engines/brick-breaker').then((m) => m.default),
+  'star-caster': () => import('@/games/engines/star-caster').then((m) => m.default),
+  'bloom-battle': () => import('@/games/engines/bloom-battle').then((m) => m.default),
+  'word-wright': () => import('@/games/engines/word-wright').then((m) => m.default),
+  'megalodon': () => import('@/games/engines/megalodon').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
