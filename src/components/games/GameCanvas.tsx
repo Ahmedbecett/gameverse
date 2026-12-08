@@ -108,6 +108,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'bloom-battle': () => import('@/games/engines/bloom-battle').then((m) => m.default),
   'word-wright': () => import('@/games/engines/word-wright').then((m) => m.default),
   'megalodon': () => import('@/games/engines/megalodon').then((m) => m.default),
+  'rail-runner': () => import('@/games/engines/rail-runner').then((m) => m.default),
+  'tap-temple': () => import('@/games/engines/tap-temple').then((m) => m.default),
+  'lava-leap': () => import('@/games/engines/lava-leap').then((m) => m.default),
+  'space-trader': () => import('@/games/engines/space-trader').then((m) => m.default),
+  'pinball-punk': () => import('@/games/engines/pinball-punk').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
