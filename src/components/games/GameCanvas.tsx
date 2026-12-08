@@ -98,6 +98,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'robo-rescue': () => import('@/games/engines/robo-rescue').then((m) => m.default),
   'candy-cascade': () => import('@/games/engines/candy-cascade').then((m) => m.default),
   'sub-siege': () => import('@/games/engines/sub-siege').then((m) => m.default),
+  'neon-racer': () => import('@/games/engines/neon-racer').then((m) => m.default),
+  'idol-island': () => import('@/games/engines/idol-island').then((m) => m.default),
+  'frost-frenzy': () => import('@/games/engines/frost-frenzy').then((m) => m.default),
+  'orbit-ops': () => import('@/games/engines/orbit-ops').then((m) => m.default),
+  'dungeon-dash': () => import('@/games/engines/dungeon-dash').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
