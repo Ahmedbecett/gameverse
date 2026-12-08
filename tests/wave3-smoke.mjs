@@ -71,7 +71,8 @@ for (const slug of [
   'word-forge', 'sky-courier', 'stack-king', 'bubble-raid', 'orb-weaver',
   'void-runner-3d', 'asteroid-drift-3d', 'tower-blocks-3d',
   'rune-collect', 'tap-titan', 'hex-path', 'blaster-bay', 'fruit-fall',
-  'sky-stack-deluxe', 'circuit-logic', 'pirate-plunder', 'maze-munch', 'rocket-ride'
+  'sky-stack-deluxe', 'circuit-logic', 'pirate-plunder', 'maze-munch', 'rocket-ride',
+  'lantern-light', 'dune-drifter', 'slot-royale', 'hex-blast', 'avalanche-ace'
 ]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);

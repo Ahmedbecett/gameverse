@@ -88,6 +88,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'pirate-plunder': () => import('@/games/engines/pirate-plunder').then((m) => m.default),
   'maze-munch': () => import('@/games/engines/maze-munch').then((m) => m.default),
   'rocket-ride': () => import('@/games/engines/rocket-ride').then((m) => m.default),
+  'lantern-light': () => import('@/games/engines/lantern-light').then((m) => m.default),
+  'dune-drifter': () => import('@/games/engines/dune-drifter').then((m) => m.default),
+  'slot-royale': () => import('@/games/engines/slot-royale').then((m) => m.default),
+  'hex-blast': () => import('@/games/engines/hex-blast').then((m) => m.default),
+  'avalanche-ace': () => import('@/games/engines/avalanche-ace').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
