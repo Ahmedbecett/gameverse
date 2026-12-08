@@ -3,13 +3,13 @@ import {
   FlatList, Image, Pressable, RefreshControl,
   StyleSheet, Text, TextInput, View
 } from 'react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useGames } from '../hooks/useGames';
 import { colors, radius, spacing, type } from '../theme/colors';
-import type { RootStackParams } from '../navigation/RootNavigator';
 
-type Props = NativeStackScreenProps<RootStackParams, 'Tabs'> & {
-  navigation: any;
+type Props = {
+  navigation: {
+    navigate: (name: string, params?: Record<string, unknown>) => void;
+  };
 };
 
 const CATEGORIES = ['all', 'arcade', 'puzzle', 'action', 'sports', 'trivia'];
@@ -27,7 +27,9 @@ export default function HomeScreen({ navigation }: Props) {
     setRefreshing(true);
     reload();
     // small courtesy delay so the spinner is visible
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 400);
+    });
     setRefreshing(false);
   };
 

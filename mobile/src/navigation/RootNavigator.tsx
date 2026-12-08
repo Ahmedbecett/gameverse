@@ -23,7 +23,12 @@ export type TabParams = {
 };
 
 const Stack = createNativeStackNavigator<RootStackParams>();
-const Tabs = createBottomTabNavigator<TabParams>();
+const Tabs = createBottomTabNavigator<TabParams>() as unknown as React.ComponentType<{
+  screenOptions?: Record<string, unknown>;
+  children?: React.ReactNode;
+}> & {
+  Screen: React.ComponentType<Record<string, unknown>>;
+};
 
 const navTheme = {
   ...DarkTheme,
@@ -61,7 +66,9 @@ function MainTabs() {
         component={HomeScreen}
         options={{
           title: 'GameVerse',
-          tabBarIcon: ({ focused }) => <TabIcon glyph="⌂" focused={focused} />
+          tabBarIcon: ({ focused }: { focused: boolean }) => (
+            <TabIcon glyph="⌂" focused={focused} />
+          )
         }}
       />
       <Tabs.Screen
@@ -69,7 +76,9 @@ function MainTabs() {
         component={FriendsScreen}
         options={{
           title: 'Friends',
-          tabBarIcon: ({ focused }) => <TabIcon glyph="☺" focused={focused} />
+          tabBarIcon: ({ focused }: { focused: boolean }) => (
+            <TabIcon glyph="☺" focused={focused} />
+          )
         }}
       />
       <Tabs.Screen
@@ -77,7 +86,9 @@ function MainTabs() {
         component={ProfileScreen}
         options={{
           title: 'Profile',
-          tabBarIcon: ({ focused }) => <TabIcon glyph="★" focused={focused} />
+          tabBarIcon: ({ focused }: { focused: boolean }) => (
+            <TabIcon glyph="★" focused={focused} />
+          )
         }}
       />
     </Tabs>

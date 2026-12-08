@@ -1,6 +1,8 @@
 /* GameVerse mobile API client — talks to the Next.js backend.
    BASE_URL is injected at build time via expo constants or defaults to prod. */
 
+declare const process: { env: Record<string, string | undefined> };
+
 const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? 'https://gameverse.dpdns.org';
 
