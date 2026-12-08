@@ -5,6 +5,7 @@ import { q } from '@/lib/db';
 import { getStudioForUser, listStudioSubmissions, type Submission } from '@/lib/devportal';
 import DevPortal from '@/components/dev/DevPortal';
 import DevAssetsAndStats from '@/components/dev/DevAssetsAndStats';
+import DevIntegrations from '@/components/dev/DevIntegrations';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Developer dashboard', robots: { index: false, follow: false } };
@@ -40,6 +41,7 @@ export default async function DevPage() {
       categories={categories}
     />
       <DevAssetsAndStats />
+      <DevIntegrations studioId={studio?.id ?? null} />
     </>
   );
 }

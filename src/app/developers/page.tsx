@@ -38,6 +38,9 @@ export default async function DevelopersPage() {
         Publish your HTML5 game on GameVerse — a self-service portal, not a contact form.
         Register a studio, upload your build, track the review, and watch real player statistics after launch.
       </p>
+      <p className="mt-3">
+        <Link className="btn ghost" href="/developers/api">Read the API reference →</Link>
+      </p>
       <p className="mut tiny mt-1" data-testid="dev-real-counts">
         {counts ? `${counts.studios} registered studios · ${counts.published} community games published through the portal` : ''}
       </p>

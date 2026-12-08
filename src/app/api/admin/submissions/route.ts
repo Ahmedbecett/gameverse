@@ -3,6 +3,7 @@ import { currentAdmin } from '@/lib/auth';
 import { q, exec, one } from '@/lib/db';
 import { limits } from '@/lib/rate-limit';
 import { getSubmission, logSubmissionEvent, submissionEvents, publishSubmission } from '@/lib/devportal';
+import { dispatchSubmissionEvent } from '@/lib/devkeys';
 import { logSystemEvent } from '@/lib/achievements';
 import { z } from 'zod';
 
@@ -47,6 +48,10 @@ export async function POST(req: NextRequest) {
       [...Object.values(extra), submissionId]);
     await logSubmissionEvent(submissionId, admin.email, action, notes ?? '');
     await logSystemEvent('dev_review_action', { submissionId, action, admin: admin.email, notes: (notes ?? '').slice(0, 200) });
+    // Notify the studio's webhooks (best-effort, never blocks the review action).
+    void dispatchSubmissionEvent(submissionId, 'submission.updated', {
+      status, action, notes: (notes ?? '').slice(0, 500), by: 'admin'
+    });
   };
 
   switch (action) {
@@ -74,6 +79,9 @@ export async function POST(req: NextRequest) {
         await logSubmissionEvent(submissionId, admin.email, 'published', `Catalog game id ${gameId}`);
         await logSystemEvent('dev_published', { submissionId, gameId, admin: admin.email });
         const game = await one<{ slug: string }>(`SELECT slug FROM gameverse.games WHERE id = $1`, [gameId]);
+        void dispatchSubmissionEvent(submissionId, 'submission.published', {
+          status: 'published', game_id: gameId, slug: game?.slug ?? null
+        });
         return NextResponse.json({ ok: true, gameId, slug: game?.slug });
       } catch (err) {
         await logSystemEvent('dev_publish_error', { submissionId, message: String(err).slice(0, 300) });
@@ -94,6 +102,8 @@ export async function POST(req: NextRequest) {
       if (s.published_game_id) {
         await exec(`DELETE FROM gameverse.games WHERE id = $1`, [s.published_game_id]);
       }
+      // notify before the row disappears (the dispatcher joins on it)
+      void dispatchSubmissionEvent(submissionId, 'submission.removed', { status: 'removed', action: 'remove' });
       await exec(`DELETE FROM gameverse.dev_submissions WHERE id = $1`, [submissionId]);
       await logSystemEvent('dev_removed', { submissionId, admin: admin.email, notes: (notes ?? '').slice(0, 200) });
       break;
