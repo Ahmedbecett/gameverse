@@ -76,7 +76,8 @@ for (const slug of [
   'prism-plumber', 'cloud-hopper', 'robo-rescue', 'candy-cascade', 'sub-siege',
   'neon-racer', 'idol-island', 'frost-frenzy', 'orbit-ops', 'dungeon-dash',
   'brick-breaker', 'star-caster', 'bloom-battle', 'word-wright', 'megalodon',
-  'rail-runner', 'tap-temple', 'lava-leap', 'space-trader', 'pinball-punk'
+  'rail-runner', 'tap-temple', 'lava-leap', 'space-trader', 'pinball-punk',
+  'echo-cave', 'sky-salvage', 'cipher-shock', 'koi-pond', 'metro-merge'
 ]) {
   const { exports, events, getTick, wasStopped } = loadEngine(slug);
   assert.equal(typeof exports.default?.start, 'function', `${slug} default-exports start`);

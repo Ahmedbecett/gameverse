@@ -113,6 +113,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'lava-leap': () => import('@/games/engines/lava-leap').then((m) => m.default),
   'space-trader': () => import('@/games/engines/space-trader').then((m) => m.default),
   'pinball-punk': () => import('@/games/engines/pinball-punk').then((m) => m.default),
+  'echo-cave': () => import('@/games/engines/echo-cave').then((m) => m.default),
+  'sky-salvage': () => import('@/games/engines/sky-salvage').then((m) => m.default),
+  'cipher-shock': () => import('@/games/engines/cipher-shock').then((m) => m.default),
+  'koi-pond': () => import('@/games/engines/koi-pond').then((m) => m.default),
+  'metro-merge': () => import('@/games/engines/metro-merge').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
