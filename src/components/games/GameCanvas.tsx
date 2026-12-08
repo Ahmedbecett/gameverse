@@ -93,6 +93,11 @@ const MODULES: Record<string, () => Promise<EngineModule>> = {
   'slot-royale': () => import('@/games/engines/slot-royale').then((m) => m.default),
   'hex-blast': () => import('@/games/engines/hex-blast').then((m) => m.default),
   'avalanche-ace': () => import('@/games/engines/avalanche-ace').then((m) => m.default),
+  'prism-plumber': () => import('@/games/engines/prism-plumber').then((m) => m.default),
+  'cloud-hopper': () => import('@/games/engines/cloud-hopper').then((m) => m.default),
+  'robo-rescue': () => import('@/games/engines/robo-rescue').then((m) => m.default),
+  'candy-cascade': () => import('@/games/engines/candy-cascade').then((m) => m.default),
+  'sub-siege': () => import('@/games/engines/sub-siege').then((m) => m.default),
 };
 
 type Labels = { score: string; restart: string; pause: string; fullscreen: string; game_over: string; loading: string; failed: string; controls: string; sound: string; ach_unlocked?: string; lang?: string };
